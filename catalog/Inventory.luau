@@ -1,6 +1,6 @@
 local Inventory = {}
 function Inventory.new()
-    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {}}
+    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},allShop={enabled=false,added={}}}
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]
@@ -31,9 +31,49 @@ function Inventory.clear(state, id)
             removed[key] = {item = row.item, count = row.count}
             if state.removeEquipment then state.removeEquipment(key) end
             state.items[key] = nil
+            if state.allShop then state.allShop.added[key]=nil end
         end
     end
     if next(removed) then state.lastClear = removed end
+    if state.allShop and next(state.allShop.added)==nil then state.allShop.enabled=false end
+    return true
+end
+function Inventory.setAllShop(state,items,enabled)
+    local group=state.allShop
+    local undo=state.lastClear
+    local function release()
+        local ids={};for id in pairs(group.added)do table.insert(ids,id)end
+        for _,id in ipairs(ids)do
+            local row=state.items[id]
+            if row and row.count>1 then
+                if state.native then
+                    local ok,err=state.native:sync(row.item,row.count-1,row.tool and row.tool.Parent~=nil,row.equipped)
+                    if not ok then return false,err end
+                end
+                row.count-=1
+            elseif row then
+                local ok,err=Inventory.clear(state,id)
+                if not ok then return false,err end
+            end
+            group.added[id]=nil
+        end
+        group.enabled=false
+        return true
+    end
+    if not enabled then
+        local ok,err=release();state.lastClear=undo;return ok,err
+    end
+    for _,item in ipairs(items)do
+        if item.category=="Permanent"and not state.items[item.id]then
+            local ok,err=Inventory.add(state,item)
+            if not ok then
+                local restored,why=release();state.lastClear=undo
+                return false,tostring(err)..(restored and ""or " / rollback: "..tostring(why))
+            end
+            group.added[item.id]=true
+        end
+    end
+    group.enabled=true
     return true
 end
 function Inventory.undoClear(state)
@@ -72,7 +112,8 @@ function Inventory.shopPrice(state,price)
 end
 function Inventory.gift(state, item, username)
     username = username:match("^%s*(.-)%s*$")
-    if item.category ~= "Permanent" or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
+    if not (item.category == "Permanent" or item.category == "Premium" and item.shopGift == true)
+        or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
     table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username})
     if #state.gifts > 50 then table.remove(state.gifts) end
     return true

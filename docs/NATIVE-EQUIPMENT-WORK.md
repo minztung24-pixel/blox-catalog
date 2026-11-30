@@ -24,6 +24,15 @@ Outer Shop gift selection/Store into Inventory currently unsupported. Any future
 
 Latest user observation: base Fruits lack models only for Oni, Magnet, Celestial, Dragon (East), Venom. Other fruits have models with mixed animation/VFX coverage. Fruit Skins remain a separate incomplete audit. Previous dated asset-load failures do not override this newer user observation.
 
+Latest scope correction: pursue only the physical Magnet model; defer physical Oni, Celestial, Dragon (East) and Venom at the user's request. Prioritize native motion/VFX on existing models. The current session's bounded replicated-resource scan finds Magnet arms but no physical Magnet model; arms must not substitute for the fruit.
+
+## v12.28 controls and Shop preview
+
+- All Shop uses native Shop PRODUCT.ALL Fruit offerings, preserves manual entries, avoids duplicate ON additions and removes only its own contribution on OFF. It changes local inventory/cache, not server ownership, and does not equip the batch.
+- T and Right Shift hide/show the panel and an open detail modal without losing selection; typing T in a focused text box is ignored. Refresh preserves scroll within the current view. Permanent cards show Equip/Equipped for local selections.
+- Gift preview resolves native giftable products and atlas sprites through cached Shop and ItemConfig. EXP, Fragments, Products, game passes and Simulation Data use the same guarded local checkout. Non-giftable and unknown products fail closed; native current flags mark Instant Mastery, Respawn Bosses and Change Race non-giftable. Store into Inventory is not implemented by this preview.
+- Checkout remains visibly labeled as a local simulation. No real purchase, gift, stat increase or game-pass grant is performed.
+
 ## Verification
 
 - Add focused regressions for native state restoration, favorite actions, category generation and missing-metadata fallback.

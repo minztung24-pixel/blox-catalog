@@ -1,5 +1,17 @@
 local NativeItems = {}
 
+function NativeItems.shopPermanents(items, products)
+    local result = {}
+    for _, item in ipairs(items) do
+        local name = (item.storageKey or ""):gsub("^Permanent%s+", "")
+        local product = products[name]
+        if item.category == "Permanent" and product and product.subtype == "Fruit" then
+            table.insert(result, item)
+        end
+    end
+    return result
+end
+
 function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
@@ -393,7 +405,12 @@ function NativeItems.connect(onEquip)
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
     -- This inspected module only defines UI state helpers; loading it does not invoke an action.
     local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
-    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    function bridge:shopPermanents(items)
+        local library=cached("Shop")
+        return NativeItems.shopPermanents(items,library.mapToLegacy(library.LIBRARY.PRODUCT.ALL))
+    end
+    return bridge
 end
 
 return NativeItems

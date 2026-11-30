@@ -1,4 +1,4 @@
--- Blox Catalog v12.27 simulator. Snapshot place version 4632.
+-- Blox Catalog v12.28 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -539,6 +539,18 @@ end)()
 local NativeItems = (function()
 local NativeItems = {}
 
+function NativeItems.shopPermanents(items, products)
+    local result = {}
+    for _, item in ipairs(items) do
+        local name = (item.storageKey or ""):gsub("^Permanent%s+", "")
+        local product = products[name]
+        if item.category == "Permanent" and product and product.subtype == "Fruit" then
+            table.insert(result, item)
+        end
+    end
+    return result
+end
+
 function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
@@ -932,7 +944,12 @@ function NativeItems.connect(onEquip)
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
     -- This inspected module only defines UI state helpers; loading it does not invoke an action.
     local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
-    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    function bridge:shopPermanents(items)
+        local library=cached("Shop")
+        return NativeItems.shopPermanents(items,library.mapToLegacy(library.LIBRARY.PRODUCT.ALL))
+    end
+    return bridge
 end
 
 return NativeItems
@@ -2369,7 +2386,7 @@ end)()
 local Inventory = (function()
 local Inventory = {}
 function Inventory.new()
-    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {}}
+    return {items = {}, balance = {robux = 0, applied = false, plusDiscount = false}, gifts = {},allShop={enabled=false,added={}}}
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]
@@ -2400,9 +2417,49 @@ function Inventory.clear(state, id)
             removed[key] = {item = row.item, count = row.count}
             if state.removeEquipment then state.removeEquipment(key) end
             state.items[key] = nil
+            if state.allShop then state.allShop.added[key]=nil end
         end
     end
     if next(removed) then state.lastClear = removed end
+    if state.allShop and next(state.allShop.added)==nil then state.allShop.enabled=false end
+    return true
+end
+function Inventory.setAllShop(state,items,enabled)
+    local group=state.allShop
+    local undo=state.lastClear
+    local function release()
+        local ids={};for id in pairs(group.added)do table.insert(ids,id)end
+        for _,id in ipairs(ids)do
+            local row=state.items[id]
+            if row and row.count>1 then
+                if state.native then
+                    local ok,err=state.native:sync(row.item,row.count-1,row.tool and row.tool.Parent~=nil,row.equipped)
+                    if not ok then return false,err end
+                end
+                row.count-=1
+            elseif row then
+                local ok,err=Inventory.clear(state,id)
+                if not ok then return false,err end
+            end
+            group.added[id]=nil
+        end
+        group.enabled=false
+        return true
+    end
+    if not enabled then
+        local ok,err=release();state.lastClear=undo;return ok,err
+    end
+    for _,item in ipairs(items)do
+        if item.category=="Permanent"and not state.items[item.id]then
+            local ok,err=Inventory.add(state,item)
+            if not ok then
+                local restored,why=release();state.lastClear=undo
+                return false,tostring(err)..(restored and ""or " / rollback: "..tostring(why))
+            end
+            group.added[item.id]=true
+        end
+    end
+    group.enabled=true
     return true
 end
 function Inventory.undoClear(state)
@@ -2441,7 +2498,8 @@ function Inventory.shopPrice(state,price)
 end
 function Inventory.gift(state, item, username)
     username = username:match("^%s*(.-)%s*$")
-    if item.category ~= "Permanent" or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
+    if not (item.category == "Permanent" or item.category == "Premium" and item.shopGift == true)
+        or #username < 3 or #username > 20 or not username:match("^[A-Za-z0-9_]+$") then return false end
     table.insert(state.gifts, 1, {id = item.id, name = item.name, recipient = username})
     if #state.gifts > 50 then table.remove(state.gifts) end
     return true
@@ -2761,8 +2819,56 @@ local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
 
-function NativeShop.new(playerGui,state,onChange,enabled)
+function NativeShop.giftProducts(products,config)
+    local result={}
+    for name,product in pairs(products)do
+        if product.gift==true and product.IsForSale~=false then
+            local definition=config.tryGet(product.ItemId)
+            local display=definition and definition.Display
+            local sprite=display and display.Sprite
+            if definition and definition.Index.IdType=="Redeemable"and sprite and type(sprite.Image)=="string"then
+                local item={id=tostring(definition.Index.ItemId),name=display.Name or definition.Index.StorageKey,
+                    storageKey=definition.Index.StorageKey,category=product.subtype=="Fruit"and "Permanent"or "Premium",
+                    idType="Redeemable",icon=sprite.Image,shopGift=true}
+                if typeof(sprite.ImageRectOffset)=="Vector2"then item.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+                if typeof(sprite.ImageRectSize)=="Vector2"then item.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+                result[name]=item
+            end
+        end
+    end
+    return result
+end
+
+function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
     local binding={phase="Idle"}
+    local products
+    local function productNamed(name)
+        if not name then return nil end
+        if resolveProduct then return resolveProduct(name)end
+        for _,item in ipairs(Catalog.databases.Permanent)do if item.name==name then return item end end
+        if not products and type(getloadedmodules)=="function"then
+            local storage=game:GetService("ReplicatedStorage")
+            local shop,config=storage:FindFirstChild("Shop"),storage:FindFirstChild("ItemConfig")
+            local loaded={};for _,node in pairs(getloadedmodules())do loaded[node]=true end
+            if loaded[shop]and loaded[config]then
+                local ok,result=pcall(function()
+                    local library=require(shop)
+                    return NativeShop.giftProducts(library.mapToLegacy(library.LIBRARY.ALL),require(config))
+                end)
+                if ok then products=result end
+            end
+        end
+        if not products then return nil end
+        local item=products[name]
+        if item then return item end
+        for _,candidate in pairs(products)do
+            if candidate.name==name then
+                if item and item.id~=candidate.id then return nil end
+                item=candidate
+            end
+        end
+        return item
+    end
     local original,overlay,connection,savedVisible,savedInteractable,savedSelectable
     local checkout,view,quote,processing,heartbeat
     local pendingNotice
@@ -2825,13 +2931,7 @@ function NativeShop.new(playerGui,state,onChange,enabled)
             -- The observed native context appends a literal } inside the product delimiter.
             if name then name=name:gsub("}%s*$",""):match("^%s*(.-)%s*$")end
         end
-        local item
-        for _,candidate in ipairs(Catalog.search("","Permanent"))do
-            if candidate.name==name then
-                if item then item=nil;break end
-                item=candidate
-            end
-        end
+        local item=productNamed(name)
         local plain=label.Text:gsub("<[^>]*>","")
         local digits=plain:match("(%d[%d,%s]*)%s*$")
         local price=digits and tonumber((digits:gsub("[,%s]","")))
@@ -2970,7 +3070,7 @@ function NativeShop.new(playerGui,state,onChange,enabled)
         local frame=active() and window()
         if not frame then return false end
         local button,_,item,username,price=selection(frame)
-        local message="Select a player and a supported permanent fruit."
+        local message="Select a player and a native giftable product. Store and non-giftable products are unavailable in this preview."
         if button==original and item and username then
             local cost=Inventory.shopPrice(state,price)
             if not cost then message="Shop price unavailable."
@@ -3103,7 +3203,7 @@ function UI.start()
     end
     local function button(parent, name, value, position, size, callback, color)
         local object = make("TextButton", parent, {Name = name, Text = value, Position = position, Size = size,
-            BackgroundColor3 = color or colors.surface, TextColor3 = colors.text, TextSize = 12,
+            BackgroundColor3 = color or colors.surface, TextColor3 = colors.text, TextSize = 13,
             Font = Enum.Font.GothamMedium, BorderSizePixel = 0, Selectable = true})
         round(object, true)
         object.Activated:Connect(callback)
@@ -3125,28 +3225,40 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.27", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.27")
+    text(panel, "Title", "BLOX CATALOG v12.28", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.28")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton
-    button(panel, "Hide", "Hide", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function()
-        panel.Visible = false; openButton.Visible = true
-    end)
+    local function setVisible(visible)
+        panel.Visible = visible
+        if modal then modal.Visible = visible end
+        openButton.Visible = not visible
+        gui:SetAttribute("Hidden", not visible)
+    end
+    button(panel, "Hide", "Hide · T", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function() setVisible(false) end)
     button(panel, "Close", "X", UDim2.new(1, -54, 0, 4), UDim2.fromOffset(44, 38), function() gui:Destroy() end, colors.red)
-    openButton = button(gui, "Reopen", "Catalog", UDim2.fromOffset(12, 60), UDim2.fromOffset(100, 44), function()
-        panel.Visible = true; openButton.Visible = false
-    end)
+    openButton = button(gui, "Reopen", "Catalog · T", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
     openButton.Visible = false
     local nav = make("Frame", panel, {Name = "Navigation", BackgroundTransparency = 1})
     local info = text(panel, "SnapshotInfo", Catalog.count .. " records / local simulation", UDim2.new(), UDim2.new(), 11, true)
     local search = box(panel, "Search", "Search name / ID / rarity", UDim2.new(), UDim2.new())
     local tabs = make("Frame", panel, {Name = "Categories", BackgroundTransparency = 1})
+    local quickActions = make("Frame", panel, {Name = "QuickActions", BackgroundTransparency = 1, Visible = false})
     local content = make("ScrollingFrame", panel, {Name = "Items", BackgroundTransparency = 1, BorderSizePixel = 0,
         ScrollBarThickness = 5, ScrollBarImageColor3 = colors.edge, CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
-    local status = text(panel, "Status", "Simulation / Right Shift: show or hide", UDim2.new(), UDim2.new(), 11, true)
+    local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local function layoutContent()
+        local top = gui.AbsoluteSize.Y < 540 and 164 or 210
+        quickActions.Visible = tab == "Inventory" and category == "Permanent"
+        quickActions.Position = UDim2.fromOffset(12, top)
+        quickActions.Size = UDim2.new(1, -24, 0, 44)
+        if quickActions.Visible then top += 52 end
+        content.Position = UDim2.fromOffset(12, top)
+        content.Size = UDim2.new(1, -24, 1, -top - 64)
+    end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
             local module=game:GetService("ReplicatedStorage"):FindFirstChild("Notification")
@@ -3376,11 +3488,32 @@ function UI.start()
         gui:SetAttribute("LocalQuantity", count)
     end
 
+    local scrollContext, allShopBusy
     render = function()
         if not alive then return end
-        nav:ClearAllChildren(); tabs:ClearAllChildren(); content:ClearAllChildren(); footer:ClearAllChildren()
-        content.CanvasPosition = Vector2.zero
+        local context = table.concat({tab, category, query, tostring(page)}, "\0")
+        local scroll = context == scrollContext and content.CanvasPosition or Vector2.zero
+        scrollContext = context
+        nav:ClearAllChildren(); tabs:ClearAllChildren(); quickActions:ClearAllChildren(); content:ClearAllChildren(); footer:ClearAllChildren()
+        layoutContent()
+        task.defer(function() if alive and scrollContext == context then content.CanvasPosition = scroll end end)
         gui:SetAttribute("Tab", tab); gui:SetAttribute("Category", category)
+        gui:SetAttribute("AllShopEnabled", state.allShop.enabled)
+        if quickActions.Visible then
+            button(quickActions, "AllShop", "All Shop: " .. (state.allShop.enabled and "ON" or "OFF"), UDim2.new(), UDim2.new(0.4, -4, 1, 0), function()
+                if allShopBusy then return end
+                if not state.native then tell("Open the game Shop and Items, then press Rescan first."); return end
+                allShopBusy = true
+                local loaded, items = pcall(state.native.shopPermanents, state.native, Catalog.databases.Permanent)
+                allShopBusy = false
+                if not alive then return end
+                if not loaded or #items == 0 then tell("Shop list unavailable: " .. tostring(items)); return end
+                local ok, err = Inventory.setAllShop(state, items, not state.allShop.enabled)
+                updateQuantity(); render()
+                tell(ok and (state.allShop.enabled and ("All Shop ON · " .. #items .. " Permanent Fruit owned locally") or "All Shop OFF · manual items kept") or ("All Shop failed: " .. tostring(err)))
+            end, state.allShop.enabled and colors.green or colors.surface)
+            text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
+        end
         local navigation = {"Inventory", "Added"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
             if flags[key] then table.insert(navigation, key) end
@@ -3491,23 +3624,24 @@ function UI.start()
             card:SetAttribute("ItemId", item.id); round(card, false)
             if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 12)
+            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id, UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
                 text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() equip(item) end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
                 end, colors.red)
             else
                 button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
+                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift"
+                    or item.category == "Permanent" and stock and (stock.equipped and "Equipped"or "Equip") or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)
                         else
-                            if item.category=="Permanent"and state.items[item.id]then equip(item);return end
+                            if item.category=="Permanent"and state.items[item.id]then if not state.items[item.id].equipped then equip(item)end;return end
                             local ok, err = Inventory.add(state, item)
                             if ok then
                                 updateQuantity()
@@ -3617,7 +3751,7 @@ function UI.start()
     table.insert(connections, Input.InputBegan:Connect(function(key, processed)
         if processed or Input:GetFocusedTextBox() then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.RightShift then panel.Visible = not panel.Visible; openButton.Visible = not panel.Visible
+        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(not panel.Visible)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
     local dragging, origin, start, moved
@@ -3649,7 +3783,7 @@ function UI.start()
         info.Visible = not compact; info.Position = UDim2.fromOffset(14, 92); info.Size = UDim2.new(1, -28, 0, 18)
         search.Position = UDim2.fromOffset(12, compact and 86 or 116); search.Size = UDim2.new(1, -24, 0, compact and 32 or 40)
         tabs.Position = UDim2.fromOffset(12, compact and 124 or 164); tabs.Size = UDim2.new(1, -24, 0, compact and 32 or 38)
-        content.Position = UDim2.fromOffset(12, compact and 164 or 210); content.Size = UDim2.new(1, -24, 1, compact and -224 or -274)
+        layoutContent()
         footer.Position = UDim2.new(0, 12, 1, -58); footer.Size = UDim2.new(1, -24, 0, 34)
         status.Position = UDim2.new(0, 14, 1, -22); status.Size = UDim2.new(1, -28, 0, 20)
         panel.Position = moved and clamp(panel.Position) or UDim2.fromScale(0.5,0.5)

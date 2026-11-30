@@ -54,7 +54,7 @@ function UI.start()
     end
     local function button(parent, name, value, position, size, callback, color)
         local object = make("TextButton", parent, {Name = name, Text = value, Position = position, Size = size,
-            BackgroundColor3 = color or colors.surface, TextColor3 = colors.text, TextSize = 12,
+            BackgroundColor3 = color or colors.surface, TextColor3 = colors.text, TextSize = 13,
             Font = Enum.Font.GothamMedium, BorderSizePixel = 0, Selectable = true})
         round(object, true)
         object.Activated:Connect(callback)
@@ -76,28 +76,40 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.27", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.27")
+    text(panel, "Title", "BLOX CATALOG v12.28", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.28")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton
-    button(panel, "Hide", "Hide", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function()
-        panel.Visible = false; openButton.Visible = true
-    end)
+    local function setVisible(visible)
+        panel.Visible = visible
+        if modal then modal.Visible = visible end
+        openButton.Visible = not visible
+        gui:SetAttribute("Hidden", not visible)
+    end
+    button(panel, "Hide", "Hide · T", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function() setVisible(false) end)
     button(panel, "Close", "X", UDim2.new(1, -54, 0, 4), UDim2.fromOffset(44, 38), function() gui:Destroy() end, colors.red)
-    openButton = button(gui, "Reopen", "Catalog", UDim2.fromOffset(12, 60), UDim2.fromOffset(100, 44), function()
-        panel.Visible = true; openButton.Visible = false
-    end)
+    openButton = button(gui, "Reopen", "Catalog · T", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
     openButton.Visible = false
     local nav = make("Frame", panel, {Name = "Navigation", BackgroundTransparency = 1})
     local info = text(panel, "SnapshotInfo", Catalog.count .. " records / local simulation", UDim2.new(), UDim2.new(), 11, true)
     local search = box(panel, "Search", "Search name / ID / rarity", UDim2.new(), UDim2.new())
     local tabs = make("Frame", panel, {Name = "Categories", BackgroundTransparency = 1})
+    local quickActions = make("Frame", panel, {Name = "QuickActions", BackgroundTransparency = 1, Visible = false})
     local content = make("ScrollingFrame", panel, {Name = "Items", BackgroundTransparency = 1, BorderSizePixel = 0,
         ScrollBarThickness = 5, ScrollBarImageColor3 = colors.edge, CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
-    local status = text(panel, "Status", "Simulation / Right Shift: show or hide", UDim2.new(), UDim2.new(), 11, true)
+    local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local function layoutContent()
+        local top = gui.AbsoluteSize.Y < 540 and 164 or 210
+        quickActions.Visible = tab == "Inventory" and category == "Permanent"
+        quickActions.Position = UDim2.fromOffset(12, top)
+        quickActions.Size = UDim2.new(1, -24, 0, 44)
+        if quickActions.Visible then top += 52 end
+        content.Position = UDim2.fromOffset(12, top)
+        content.Size = UDim2.new(1, -24, 1, -top - 64)
+    end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
             local module=game:GetService("ReplicatedStorage"):FindFirstChild("Notification")
@@ -327,11 +339,32 @@ function UI.start()
         gui:SetAttribute("LocalQuantity", count)
     end
 
+    local scrollContext, allShopBusy
     render = function()
         if not alive then return end
-        nav:ClearAllChildren(); tabs:ClearAllChildren(); content:ClearAllChildren(); footer:ClearAllChildren()
-        content.CanvasPosition = Vector2.zero
+        local context = table.concat({tab, category, query, tostring(page)}, "\0")
+        local scroll = context == scrollContext and content.CanvasPosition or Vector2.zero
+        scrollContext = context
+        nav:ClearAllChildren(); tabs:ClearAllChildren(); quickActions:ClearAllChildren(); content:ClearAllChildren(); footer:ClearAllChildren()
+        layoutContent()
+        task.defer(function() if alive and scrollContext == context then content.CanvasPosition = scroll end end)
         gui:SetAttribute("Tab", tab); gui:SetAttribute("Category", category)
+        gui:SetAttribute("AllShopEnabled", state.allShop.enabled)
+        if quickActions.Visible then
+            button(quickActions, "AllShop", "All Shop: " .. (state.allShop.enabled and "ON" or "OFF"), UDim2.new(), UDim2.new(0.4, -4, 1, 0), function()
+                if allShopBusy then return end
+                if not state.native then tell("Open the game Shop and Items, then press Rescan first."); return end
+                allShopBusy = true
+                local loaded, items = pcall(state.native.shopPermanents, state.native, Catalog.databases.Permanent)
+                allShopBusy = false
+                if not alive then return end
+                if not loaded or #items == 0 then tell("Shop list unavailable: " .. tostring(items)); return end
+                local ok, err = Inventory.setAllShop(state, items, not state.allShop.enabled)
+                updateQuantity(); render()
+                tell(ok and (state.allShop.enabled and ("All Shop ON · " .. #items .. " Permanent Fruit owned locally") or "All Shop OFF · manual items kept") or ("All Shop failed: " .. tostring(err)))
+            end, state.allShop.enabled and colors.green or colors.surface)
+            text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
+        end
         local navigation = {"Inventory", "Added"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
             if flags[key] then table.insert(navigation, key) end
@@ -442,23 +475,24 @@ function UI.start()
             card:SetAttribute("ItemId", item.id); round(card, false)
             if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 12)
+            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id, UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
                 text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() equip(item) end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
                 end, colors.red)
             else
                 button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
+                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift"
+                    or item.category == "Permanent" and stock and (stock.equipped and "Equipped"or "Equip") or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)
                         else
-                            if item.category=="Permanent"and state.items[item.id]then equip(item);return end
+                            if item.category=="Permanent"and state.items[item.id]then if not state.items[item.id].equipped then equip(item)end;return end
                             local ok, err = Inventory.add(state, item)
                             if ok then
                                 updateQuantity()
@@ -568,7 +602,7 @@ function UI.start()
     table.insert(connections, Input.InputBegan:Connect(function(key, processed)
         if processed or Input:GetFocusedTextBox() then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.RightShift then panel.Visible = not panel.Visible; openButton.Visible = not panel.Visible
+        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(not panel.Visible)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
     local dragging, origin, start, moved
@@ -600,7 +634,7 @@ function UI.start()
         info.Visible = not compact; info.Position = UDim2.fromOffset(14, 92); info.Size = UDim2.new(1, -28, 0, 18)
         search.Position = UDim2.fromOffset(12, compact and 86 or 116); search.Size = UDim2.new(1, -24, 0, compact and 32 or 40)
         tabs.Position = UDim2.fromOffset(12, compact and 124 or 164); tabs.Size = UDim2.new(1, -24, 0, compact and 32 or 38)
-        content.Position = UDim2.fromOffset(12, compact and 164 or 210); content.Size = UDim2.new(1, -24, 1, compact and -224 or -274)
+        layoutContent()
         footer.Position = UDim2.new(0, 12, 1, -58); footer.Size = UDim2.new(1, -24, 0, 34)
         status.Position = UDim2.new(0, 14, 1, -22); status.Size = UDim2.new(1, -28, 0, 20)
         panel.Position = moved and clamp(panel.Position) or UDim2.fromScale(0.5,0.5)

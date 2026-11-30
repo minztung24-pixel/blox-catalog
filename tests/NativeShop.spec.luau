@@ -25,6 +25,7 @@ return function(NativeShop,Inventory)
         return {{Enabled=true,Function=function()nativeCloses+=1;gui.Enabled=false end}}
     end
     local enabled=true
+    local generic
     local binding=NativeShop.new(pg,state,function(_,notice)changes+=1;if notice then table.insert(notices,notice)end end,function()return enabled end)
     local function buy()
         if binding.phase=="Idle"then gui.Enabled=true;binding:refresh()end
@@ -184,7 +185,18 @@ return function(NativeShop,Inventory)
         assert(purchase.Visible and purchase.Interactable and not buttons:FindFirstChild("BloxCatalogVisualPurchase"))
         binding:refresh();assert(not buttons:FindFirstChild("BloxCatalogVisualPurchase"))
         assert(changes>0)
+        local pass={id="255",name="Dark Blade",category="Premium",shopGift=true,icon="rbxassetid://1"}
+        generic=NativeShop.new(pg,state,function()end,function()return true end,function(name)
+            if name==pass.name then return pass end
+        end)
+        Inventory.setBalance(state,"10000");context.Text="Gifting [Player_123] <Dark Blade> ";price.Text="1200";gui.Enabled=true
+        generic:refresh();assert(generic:buy());generic:step(.33);generic:step(2.8)
+        assert(pg.BloxCatalogCheckout.Shade.Dialog.Product.Text=="Dark Blade")
+        assert(generic:confirm());generic:step(.33)
+        assert(state.balance.robux==8800 and state.gifts[1].id=="255"and state.gifts[1].cost==1200,"Outer Shop products use the same guarded local checkout")
+        generic:cancel();gui.Enabled=true;context.Text="Gifting [Player_123] <Unsupported mastery> "
+        generic:refresh();assert(not generic:buy()and state.balance.robux==8800,"Unsupported native gift flags fail closed")
     end)
-    binding:close();pg:Destroy();moduleEnv.getconnections=savedGetConnections;assert(ok,err)
+    binding:close();if generic then generic:close()end;pg:Destroy();moduleEnv.getconnections=savedGetConnections;assert(ok,err)
     return "Native shop assertions passed: native processing, timed Buy guard, delayed single charge, Gift closure, stale selection, cancel/reset and cleanup"
 end

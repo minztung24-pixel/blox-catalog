@@ -8,9 +8,21 @@ Modular Luau catalog and local inventory simulator. This repository is separate 
 loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/blox-catalog/main/load.lua"))()
 ```
 
-Open Items in Blox Fruits, press Rescan, and wait for `Items linked locally`. Add a fruit, open Added, and press Equip. A fruit with a model becomes a local Tool; the game's own hotbar displays it. There is no separate catalog hotbar. Right Shift hides/shows the catalog panel; Tools enables/disables utilities.
+Open Items in Blox Fruits, press Rescan, and wait for `Items linked locally`. Add a fruit, open Added, and press Equip. A fruit with a model becomes a local Tool; the game's own hotbar displays it. There is no separate catalog hotbar. T or Right Shift hides/shows the panel and its detail modal; typing in a text box does not toggle it. Tools enables/disables utilities.
 
 The client, inventory entries, Visual Robux balance and gifts are local simulations. They do not grant server items, combat abilities, Robux products or permanent ownership. Icon/ID data does not contain 3D models; missing models are reported without consuming local stock.
+
+## v12.28 All Shop, T shortcut and main Shop gift preview
+
+Inventory → Permanent has an All Shop ON/OFF control. ON reads the native Shop's actual Permanent Fruit offerings and adds missing local entries without equipping them or duplicating previous entries. OFF removes only the bulk operation's contribution, preserving manual additions and the existing Undo Clear batch. Native Owned remains a local cache preview, not permanent server ownership.
+
+Refreshing the current view preserves scroll. Permanent cards show Equip/Equipped after local additions, and controls use larger text. T hides/restores an open detail modal together with the panel while preserving its selection.
+
+Main-Shop gifts now resolve the genuine cached Shop/ItemConfig gift flags, names and atlas sprites. Supported giftable game passes, products, EXP boosts, Fragments and Simulation Data use the existing guarded local checkout. Unknown, off-sale and non-giftable entries remain blocked. Current native flags disable gifting for Instant Mastery, Respawn Bosses and Change Race; Store into Inventory is not implemented by this preview. Checkout keeps its local-simulation label and never submits a transaction.
+
+Five focused Studio suites pass, including an outer-Shop game-pass checkout, unsupported-product rejection and shared balance guards. Studio UI input checks cover All Shop ON/OFF, modal hide/show, preserved category and typing T in Search. Model and appearance work remains separate: the latest replicated-resource scan found Magnet arms but no physical Magnet fruit model. Physical Oni, Celestial, Dragon (East) and Venom models are deferred at the user's request. Existing fruit/skin motion and character appearance limitations remain unresolved.
+
+Live v12.28 verification passed for all 42 eligible Permanent Fruit: native local Owned is set for every entry, OFF restores the sampled quantity/owned/equipped fields and local quantity, and all seven requested giftable product groups resolve through native metadata. The existing seven equipment/favorite/variant checks also passed with cleanup. See `data/all-shop-check-2026-12-01.json`; these checks do not establish missing 3D/VFX coverage.
 
 ## v12.27 native item states and Wardrobe
 

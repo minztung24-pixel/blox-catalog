@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "version": "12.28",
+  "scope": "Live original-game local UI/cache verification; no server grants or purchases",
+  "eligiblePermanentFruit": 42,
+  "allOwnedLocally": true,
+  "offRestoredQuantity": true,
+  "offRestoredSampledNativeFields": true,
+  "nativeGiftGroupsResolved": ["Fruit", "GamePass", "Exp Product", "Fragment Product", "Named Product", "Stored Product", "Dungeon Product"],
+  "nativeNonGiftableEntriesRejected": ["Instant Mastery", "Respawn Bosses", "Change Race"],
+  "studioSuitesPassed": 5,
+  "pythonBuilderTestsPassed": 8,
+  "studioUiChecks": ["All Shop ON/OFF", "T hides panel and open detail modal", "T restores selection and modal", "typing T in Search keeps panel visible"],
+  "unresolved": ["physical Magnet fruit model", "remaining fruit/skin motion and VFX", "missing equipment held/stowed and wardrobe/body appearance", "Store into Inventory checkout preview"],
+  "passed": true
+}

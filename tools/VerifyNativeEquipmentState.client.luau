@@ -21,7 +21,7 @@ local function sample()
     return values
 end
 local function click(button)
-    assert(button and button:IsDescendantOf(gui)and gui:GetAttribute("Version")=="12.27","Only own v12.27 UI callbacks are allowed")
+    assert(button and button:IsDescendantOf(gui)and gui:GetAttribute("Version")=="12.28","Only own v12.28 UI callbacks are allowed")
     local callbacks=getconnections(button.Activated)
     assert(#callbacks==1 and type(callbacks[1].Function)=="function","Ambiguous local UI callback")
     callbacks[1].Function();task.wait(.2)
@@ -41,7 +41,7 @@ end
 local ok,message=xpcall(function()
     service=require(storage.ItemReplicationService);config=require(storage.ItemConfig)
     before=sample()
-    gui=assert(loadstring(readfile("blox-catalog-sim-v12.27.lua"),"BloxCatalog12.27"))()
+    gui=assert(loadstring(readfile("blox-catalog-sim-v12.28.lua"),"BloxCatalog12.28"))()
     local deadline=os.clock()+10
     repeat task.wait(.1)until gui.Panel.SnapshotInfo:GetAttribute("ItemsLinked")or os.clock()>deadline
     assert(gui.Panel.SnapshotInfo:GetAttribute("ItemsLinked"),gui.Panel.Status.Text)

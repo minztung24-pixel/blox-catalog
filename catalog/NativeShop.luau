@@ -5,8 +5,56 @@ local Collection=game:GetService("CollectionService")
 local Run=game:GetService("RunService")
 local NativeShop={}
 
-function NativeShop.new(playerGui,state,onChange,enabled)
+function NativeShop.giftProducts(products,config)
+    local result={}
+    for name,product in pairs(products)do
+        if product.gift==true and product.IsForSale~=false then
+            local definition=config.tryGet(product.ItemId)
+            local display=definition and definition.Display
+            local sprite=display and display.Sprite
+            if definition and definition.Index.IdType=="Redeemable"and sprite and type(sprite.Image)=="string"then
+                local item={id=tostring(definition.Index.ItemId),name=display.Name or definition.Index.StorageKey,
+                    storageKey=definition.Index.StorageKey,category=product.subtype=="Fruit"and "Permanent"or "Premium",
+                    idType="Redeemable",icon=sprite.Image,shopGift=true}
+                if typeof(sprite.ImageRectOffset)=="Vector2"then item.iconRectOffset={sprite.ImageRectOffset.X,sprite.ImageRectOffset.Y}end
+                if typeof(sprite.ImageRectSize)=="Vector2"then item.iconRectSize={sprite.ImageRectSize.X,sprite.ImageRectSize.Y}end
+                result[name]=item
+            end
+        end
+    end
+    return result
+end
+
+function NativeShop.new(playerGui,state,onChange,enabled,resolveProduct)
     local binding={phase="Idle"}
+    local products
+    local function productNamed(name)
+        if not name then return nil end
+        if resolveProduct then return resolveProduct(name)end
+        for _,item in ipairs(Catalog.databases.Permanent)do if item.name==name then return item end end
+        if not products and type(getloadedmodules)=="function"then
+            local storage=game:GetService("ReplicatedStorage")
+            local shop,config=storage:FindFirstChild("Shop"),storage:FindFirstChild("ItemConfig")
+            local loaded={};for _,node in pairs(getloadedmodules())do loaded[node]=true end
+            if loaded[shop]and loaded[config]then
+                local ok,result=pcall(function()
+                    local library=require(shop)
+                    return NativeShop.giftProducts(library.mapToLegacy(library.LIBRARY.ALL),require(config))
+                end)
+                if ok then products=result end
+            end
+        end
+        if not products then return nil end
+        local item=products[name]
+        if item then return item end
+        for _,candidate in pairs(products)do
+            if candidate.name==name then
+                if item and item.id~=candidate.id then return nil end
+                item=candidate
+            end
+        end
+        return item
+    end
     local original,overlay,connection,savedVisible,savedInteractable,savedSelectable
     local checkout,view,quote,processing,heartbeat
     local pendingNotice
@@ -69,13 +117,7 @@ function NativeShop.new(playerGui,state,onChange,enabled)
             -- The observed native context appends a literal } inside the product delimiter.
             if name then name=name:gsub("}%s*$",""):match("^%s*(.-)%s*$")end
         end
-        local item
-        for _,candidate in ipairs(Catalog.search("","Permanent"))do
-            if candidate.name==name then
-                if item then item=nil;break end
-                item=candidate
-            end
-        end
+        local item=productNamed(name)
         local plain=label.Text:gsub("<[^>]*>","")
         local digits=plain:match("(%d[%d,%s]*)%s*$")
         local price=digits and tonumber((digits:gsub("[,%s]","")))
@@ -214,7 +256,7 @@ function NativeShop.new(playerGui,state,onChange,enabled)
         local frame=active() and window()
         if not frame then return false end
         local button,_,item,username,price=selection(frame)
-        local message="Select a player and a supported permanent fruit."
+        local message="Select a player and a native giftable product. Store and non-giftable products are unavailable in this preview."
         if button==original and item and username then
             local cost=Inventory.shopPrice(state,price)
             if not cost then message="Shop price unavailable."
