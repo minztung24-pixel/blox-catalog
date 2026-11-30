@@ -1,6 +1,6 @@
 local NativeItems = {}
 
-function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook)
+function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
     assert(typeof(Future.from) == "function" and typeof(Result.ok) == "function" and typeof(Result.err) == "function", "Native action result API unavailable")
@@ -37,6 +37,109 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             error("Native write verification failed: " .. tostring(key) .. " / ID " .. id
                 .. " / expected " .. scalar(value) .. " / actual " .. scalar(actual), 0)
         end
+    end
+    local function writeField(id,key,desired,before)
+        local attempt={}
+        local ok,message=pcall(write,id,desired,attempt,key)
+        if not ok then
+            if not attempt.observed then
+                local readable,actual=pcall(read,id,key)
+                if readable and actual==desired then attempt.after=actual;attempt.observed=true end
+            end
+            local restored=true
+            if attempt.observed and attempt.after~=before then
+                restored=pcall(function()if read(id,key)==attempt.after then write(id,before,nil,key)end end)
+            end
+            return false,message,not restored,attempt.after
+        end
+        return true
+    end
+    local function favorite(id,entry)
+        local key=assert(keys.IS_FAVORITED,"Native favorite key unavailable")
+        local before=read(id,key)
+        assert(before==nil or type(before)=="boolean","Invalid native favorite state")
+        if not entry.favoriteTracked or before~=entry.favoriteWritten then entry.favoriteOriginal=before end
+        local desired=not before or nil
+        local ok,message,pendingRestore,actual=writeField(id,key,desired,before)
+        if not ok then
+            if pendingRestore then entry.favoriteTracked=true;entry.favoriteWritten=actual end
+            error(message,0)
+        end
+        entry.favoriteTracked=true;entry.favoriteWritten=desired
+    end
+    local function flag(entry,id,name,value)
+        local key=assert(keys[name],"Native state key unavailable: "..name)
+        local fields=entry.fields or {};entry.fields=fields
+        local token=tostring(id)..":"..name
+        local field=fields[token]or {id=id,key=key,name=name}
+        local before=read(id,key)
+        if not fields[token]or before~=field.written then field.original=before end
+        local desired=value or nil
+        local ok,message,pendingRestore,actual=writeField(id,key,desired,before)
+        if not ok then
+            if pendingRestore then field.written=actual;fields[token]=field end
+            error(message,0)
+        end
+        field.written=desired;fields[token]=field
+    end
+    local function restoreFields(entry,only)
+        for token,field in pairs(entry.fields or {})do
+            if not only or field.name==only then
+                if read(field.id,field.key)==field.written then write(field.id,field.original,nil,field.key)end
+                entry.fields[token]=nil
+            end
+        end
+    end
+    function bridge:clearEquipped(item)
+        local entry=self.entries[tonumber(item.id)]
+        if not entry then return true end
+        local ok,message=pcall(function()
+            restoreFields(entry,"IS_EQUIPPED")
+            local fruit=entry.fruit
+            if fruit and fruit.node.Parent and fruit.node.Value==fruit.written then
+                fruit.node.Value=fruit.original
+                if fruit.dragonTracked and fruit.node:GetAttribute("DragonType")==fruit.dragonWritten then
+                    fruit.node:SetAttribute("DragonType",fruit.dragonOriginal)
+                end
+            end
+            entry.fruit=nil
+        end)
+        return ok,message
+    end
+    function bridge:equipPreview(item,metadata)
+        local entry=assert(self.entries[tonumber(item.id)],"Add the item first")
+        local kinds={ ["Blox Fruit"]="Fruit",Melee="FightingStyle",Sword="Sword",Gun="Gun",Wear="Accessory" }
+        local kind=assert(kinds[metadata.tooltip],"Unknown equipment category")
+        local ok,message=pcall(function()
+            if config then
+                for _,row in ipairs(service:GetItems(keys.IS_EQUIPPED))do
+                    local native=config.tryGet(row.ItemId)
+                    local nativeKind=native and (native.Index.IdType=="Accessory"and "Accessory"or native.Moveset and native.Moveset.Type)
+                    if row.NetworkedUID==nil and row.Value==true and nativeKind==kind and row.ItemId~=metadata.id then
+                        flag(entry,row.ItemId,"IS_EQUIPPED",false)
+                    end
+                end
+            end
+            flag(entry,metadata.id,"IS_EQUIPPED",true)
+            if item.category=="Permanent"and player then
+                local data=player:FindFirstChild("Data")
+                local fruit=data and data:FindFirstChild("DevilFruit")
+                if fruit and fruit:IsA("StringValue")then
+                    if not entry.fruit or fruit.Value~=entry.fruit.written then entry.fruit={node=fruit,original=fruit.Value}end
+                    entry.fruit.written=metadata.name;fruit.Value=metadata.name
+                    if metadata.dragonType then
+                        local saved=entry.fruit
+                        if not saved.dragonTracked or fruit:GetAttribute("DragonType")~=saved.dragonWritten then
+                            saved.dragonOriginal=fruit:GetAttribute("DragonType")
+                        end
+                        saved.dragonTracked=true;saved.dragonWritten=metadata.dragonType
+                        fruit:SetAttribute("DragonType",metadata.dragonType)
+                    end
+                end
+            end
+        end)
+        if not ok then self:clearEquipped(item)end
+        return ok,message
     end
     function bridge:sync(item, count, outsideStock)
         self.lastFailure = nil
@@ -79,6 +182,25 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
+        if item.category=="Swords"or item.category=="Guns"or item.category=="Wardrobe"then
+            local owned,message=pcall(flag,entry,id,"IS_OWNED",true)
+            if not owned then
+                local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        elseif item.category=="Permanent"and config then
+            local owned,message=pcall(function()
+                local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
+                if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
+                if native and native.Index.IdType=="Moveset"then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
+            end)
+            if not owned then
+                local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        end
         if keys.MASTERY and (item.category=="Fruits"or item.isPhysicalFruit)and read(id,keys.MASTERY)==nil then
             local initialized,message=pcall(write,id,1,nil,keys.MASTERY)
             entry.masteryWritten=1
@@ -101,6 +223,11 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         local entry = self.entries[id]
         if not entry then return true end
         local ok, err = pcall(function()
+            local restored,message=self:clearEquipped(item);assert(restored,message)
+            restoreFields(entry)
+            if entry.favoriteTracked and read(id,keys.IS_FAVORITED)==entry.favoriteWritten then
+                write(id,entry.favoriteOriginal,nil,keys.IS_FAVORITED)
+            end
             if entry.masteryWritten and read(id,keys.MASTERY)==entry.masteryWritten then write(id,nil,nil,keys.MASTERY)end
             -- Keep a replication update that superseded this script's local value.
             if read(id) == entry.written then write(id, entry.original) end
@@ -110,6 +237,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         return true
     end
     local target, original = remote.invokeAction, remote.invokeAction
+    local function equipQueued(item,unequip,variant)
+        if bridge.closed then return true,false,"Catalog closed"end
+        if #pending>=16 then return true,false,"Equip queue is busy; try again"end
+        local request={item=item,unequip=unequip==true,variant=variant};table.insert(pending,request)
+        while not request.result and not bridge.closed do task.wait()end
+        if not request.result then return true,false,"Catalog closed"end
+        return table.unpack(request.result,1,request.result.n)
+    end
     local handler = function(action, id, uid, equipped)
         local entry = bridge.entries[id]
         if not entry or uid ~= nil then return original(action, id, uid, equipped) end
@@ -118,14 +253,13 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         -- RemoteUtil returns Future<Result>; synthetic actions stay entirely local.
         return Future.from(function()
+            if favoriteAction~=nil and action==favoriteAction then
+                if bridge.closed then return Result.err("Catalog closed")end
+                local ok,message=pcall(favorite,id,entry)
+                return ok and Result.ok()or Result.err(tostring(message))
+            end
             if equipActions[action] then
-                if bridge.closed then return Result.err("Catalog closed") end
-                if #pending>=16 then return Result.err("Equip queue is busy; try again") end
-                local request={item=entry.item}
-                table.insert(pending,request)
-                while not request.result and not bridge.closed do task.wait() end
-                if not request.result then return Result.err("Catalog closed") end
-                local called, ok, err = table.unpack(request.result,1,request.result.n)
+                local called,ok,err=equipQueued(entry.item,equipped)
                 if called and ok then return Result.ok() end
                 return Result.err(tostring(called and err or ok))
             end
@@ -134,6 +268,70 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     end
     if hook then original = hook(target, handler); assert(typeof(original) == "function", "Action hook failed")
     else remote.invokeAction = handler end
+    local switchTarget,switchOriginal,switchHandler
+    local shopTarget,shopOriginal,shopHandler
+    if type(remote.invokeFruitSwitch)=="function"then
+        switchTarget=remote.invokeFruitSwitch;switchOriginal=switchTarget
+        switchHandler=function(name,...)
+            local match
+            if type(name)=="string"then
+                for _,entry in pairs(bridge.entries)do
+                    if entry.item.category=="Permanent"and (entry.item.storageKey==name or entry.item.name==name)then
+                        if match then return Future.from(function()error("Ambiguous local permanent selection")end)end
+                        match=entry.item
+                    end
+                end
+            end
+            if not match then return switchOriginal(name,...)end
+            return Future.from(function()
+                local called,ok,message=equipQueued(match)
+                assert(called and ok,tostring(message or ok))
+                local storageName=name:gsub("Permanent ","");return storageName
+            end)
+        end
+        local installed,message=pcall(function()
+            if hook then switchOriginal=hook(switchTarget,switchHandler);assert(type(switchOriginal)=="function","Fruit switch hook failed")
+            else remote.invokeFruitSwitch=switchHandler end
+        end)
+        if not installed then
+            if hook then hook(target,original)else remote.invokeAction=original end
+            error(message,0)
+        end
+    end
+    if shop and type(shop.tryEquipFruit)=="function"then
+        shopTarget=shop.tryEquipFruit;shopOriginal=shopTarget
+        shopHandler=function(name,variant)
+            local match
+            if type(name)=="string"then
+                for _,entry in pairs(bridge.entries)do
+                    local item=entry.item
+                    if item.category=="Permanent"and ((item.storageKey or ""):gsub("^Permanent%s+","")==name
+                        or item.name:gsub("^Permanent%s+","")==name)then
+                        if match then return false,"Ambiguous local permanent selection"end
+                        match=item
+                    end
+                end
+            end
+            if not match then return shopOriginal(name,variant)end
+            if variant~=nil and (name~="Dragon-Dragon"or variant~="East"and variant~="West")then
+                return false,"Unsupported local dragon variant"
+            end
+            if player and player.Character and type(shop.getIfTransformed)=="function"and shop.getIfTransformed(player.Character)then
+                return false,"Cannot equip a new fruit while transformed"
+            end
+            local called,ok,message=equipQueued(match,false,variant)
+            return called and ok==true,tostring(message or (not called and ok)or "")
+        end
+        local installed,message=pcall(function()
+            if hook then shopOriginal=hook(shopTarget,shopHandler);assert(type(shopOriginal)=="function","Shop Equip hook failed")
+            else shop.tryEquipFruit=shopHandler end
+        end)
+        if not installed then
+            if hook then hook(target,original);if switchTarget then hook(switchTarget,switchOriginal)end
+            else remote.invokeAction=original;if switchTarget then remote.invokeFruitSwitch=switchOriginal end end
+            error(message,0)
+        end
+    end
     function bridge:close()
         self.closed=true
         table.clear(pending)
@@ -146,6 +344,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         local ok, err = pcall(function()
             if hook then hook(target, original)
             elseif remote.invokeAction == handler then remote.invokeAction = original end
+            if switchTarget then
+                if hook then hook(switchTarget,switchOriginal)
+                elseif remote.invokeFruitSwitch==switchHandler then remote.invokeFruitSwitch=switchOriginal end
+            end
+            if shopTarget then
+                if hook then hook(shopTarget,shopOriginal)
+                elseif shop.tryEquipFruit==shopHandler then shop.tryEquipFruit=shopOriginal end
+            end
         end)
         return ok, err
     end
@@ -153,7 +359,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     task.spawn(function()
         while not bridge.closed do
             local request=table.remove(pending,1)
-            if request then request.result=table.pack(pcall(onEquip,request.item)) end
+            if request then request.result=table.pack(pcall(onEquip,request.item,request.unequip,request.variant)) end
             task.wait(.03)
         end
     end)
@@ -165,10 +371,10 @@ function NativeItems.connect(onEquip)
     local loaded = {}
     for _, module in pairs(getloadedmodules()) do loaded[module] = true end
     local storage = game:GetService("ReplicatedStorage")
-    local function cached(path)
+    local function cached(path,allowLoad)
         local module = storage
         for name in path:gmatch("[^.]+") do module = module and module:FindFirstChild(name) end
-        assert(module and module:IsA("ModuleScript") and loaded[module], "Open Items, then Rescan: " .. path .. " not cached")
+        assert(module and module:IsA("ModuleScript") and (loaded[module]or allowLoad), "Open Items, then Rescan: " .. path .. " not cached")
         local result
         local worker = task.spawn(function() result = table.pack(pcall(require, module)) end)
         local deadline = os.clock() + 3
@@ -178,13 +384,16 @@ function NativeItems.connect(onEquip)
         return result[2]
     end
     local service = cached("ItemReplicationService")
+    local config = cached("ItemConfig")
     local remote = cached("Controllers.UI.Inventory.RemoteUtil")
     local Future, Result, enums = cached("Packages.Future"), cached("Packages.Result"), cached("PseudoEnum")
     local actions = {}
     actions[assert(enums.InventoryAction.EquipFruit)] = true
     actions[assert(enums.InventoryAction.EquipItem)] = true
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
-    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook)
+    -- This inspected module only defines UI state helpers; loading it does not invoke an action.
+    local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
+    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
 end
 
 return NativeItems

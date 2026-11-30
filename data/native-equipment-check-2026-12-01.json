@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "complete": true,
+  "passed": true,
+  "restored": true,
+  "cleaned": true,
+  "checks": [
+    {
+      "name": "605 permanent hotbar/ownership/equipped",
+      "ok": true
+    },
+    {
+      "name": "606 permanent hotbar/ownership/equipped",
+      "ok": true
+    },
+    {
+      "name": "Bazooka native hotbar metadata",
+      "ok": true
+    },
+    {
+      "name": "Wardrobe Add reaches native Items",
+      "ok": true
+    },
+    {
+      "name": "Native favorite action",
+      "ok": true
+    },
+    {
+      "name": "Native Fruit Shop local Equip",
+      "ok": true
+    },
+    {
+      "name": "Native Dragon East/West UI and hotbar state",
+      "ok": true
+    }
+  ],
+  "itemsLinked": true,
+  "observedDate": "2026-12-01",
+  "version": "12.27",
+  "scope": "Local UI/cache integration, no server ownership or combat grant; no purchases, Drop or Eat"
+}

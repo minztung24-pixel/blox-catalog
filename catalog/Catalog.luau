@@ -1,5 +1,5 @@
 local Database = require(script.Parent.Data)
-local Catalog = {byId = {}, byToolName = {}, count = 0, databases = Database, categories = {"Fruits", "Permanent", "Fruit Skins", "Premium", "Swords", "Guns", "Skills"}}
+local Catalog = {byId = {}, byToolName = {}, count = 0, databases = Database, categories = {"Fruits", "Permanent", "Fruit Skins", "Premium", "Swords", "Guns", "Skills", "Wardrobe"}}
 local function toolName(name, id)
     local previous = Catalog.byToolName[name]
     if previous == nil then Catalog.byToolName[name] = id

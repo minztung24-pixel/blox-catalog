@@ -11,7 +11,8 @@ function Equipment.findExistingTool(player, item)
     names[normalized(item.name .. suffix)] = true
     names[normalized((item.storageKey or item.name) .. suffix)] = true
     local fallback
-    for _, root in pairs({player:FindFirstChildOfClass("Backpack"), player.Character}) do
+    local pg=player:FindFirstChildOfClass("PlayerGui")
+    for _, root in pairs({player:FindFirstChildOfClass("Backpack"), player.Character,pg and pg:FindFirstChild("BloxCatalogAbilityStash")}) do
         for _, tool in ipairs(root:GetChildren()) do
             if tool:IsA("Tool") and not tool:GetAttribute("BloxCatalogOwned") and not tool:GetAttribute("ClientCatalogOwned") then
                 local id = tool:GetAttribute("ItemId")
@@ -334,8 +335,8 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         handle.CanTouch=true
         return true
     end
-    function controller:equip(item)
-        if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item)end
+    function controller:equip(item,variant)
+        if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item,variant)end
         local row = state.items[item.id]
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -343,6 +344,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         if not humanoid or humanoid.Health <= 0 or not backpack then return false, "Wait for your character to spawn" end
         local existing = Equipment.findExistingTool(player, item)
         if existing then
+            if abilities and (item.category=="Swords"or item.category=="Guns")then abilities:removeCategory(item)end
             if row and row.tool then
                 if state.native then
                     local synced, message = state.native:sync(item, row.count, false, false)
@@ -354,6 +356,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
             if not ok or existing.Parent ~= character then return false, tostring(message or "Existing Tool did not equip") end
             return true, nil, "existing"
         end
+        if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item)end
         if not row or row.count < 1 then return false, "Add the item first" end
         local tool = row.tool
         local created=false

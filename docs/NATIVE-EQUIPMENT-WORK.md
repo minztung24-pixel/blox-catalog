@@ -1,0 +1,43 @@
+# Native equipment work — 2026-12-01
+
+User approved implementation after finishing the requirements list. Use existing native UI, metadata and authored assets; keep local previews reversible and preserve real inventory/replication updates. Do not spend Robux, roll, eat or drop real items during verification.
+
+## Permanent shop and equipment
+
+- Synchronize local Permanent ownership, Equip/Equipped, corner E and slot 2.
+- Support native Dragon East/West variant selection, activation text and cleanup.
+- Investigate native Magnet arms and Kitsune tails; do not invent missing models or transforms.
+- Permanent Celestial 605 and Oni 606 need slot-2 support; distinct from physical 1428/1429 placeholders.
+
+## Inventory and wardrobe
+
+- Local favorites use native star/corner UI, with toggle off and restoration.
+- Swords and Guns need native metadata, hotbar, skill panel, authored held/stowed appearance and switching.
+- Add Wardrobe from original Accessory metadata, native Items actions and appearance resources.
+- Preserve genuine ownership and server updates on reset/clear/close.
+
+## Shop gift preview
+
+Outer Shop gift selection/Store into Inventory currently unsupported. Any future preview must remain visibly distinguishable from a real purchase/gift; do not disguise it as Roblox payment confirmation.
+
+## Fruit resources
+
+Latest user observation: base Fruits lack models only for Oni, Magnet, Celestial, Dragon (East), Venom. Other fruits have models with mixed animation/VFX coverage. Fruit Skins remain a separate incomplete audit. Previous dated asset-load failures do not override this newer user observation.
+
+## Verification
+
+- Add focused regressions for native state restoration, favorite actions, category generation and missing-metadata fallback.
+- Run Python builder checks and Luau/Studio tests where available.
+- Record separately what was verified in a live client, what passed a fixture, and what remains unavailable.
+
+## Implemented in v12.27
+
+- Eight categories/440 records, including 89 native Wardrobe accessories.
+- Native local favorite toggle, ownership/equipped fields and restoration.
+- Guarded native Fruit Shop Equip and legacy Items fruit switching for tracked local Permanents.
+- Permanent Celestial/Oni slot 2; metadata-only Swords slot 3 and Guns slot 4; original Tools preserved.
+- Dragon variant forwarding uses the native DevilFruit/Tool DragonType attributes, native slot-2 icon updates and activation notification renderer.
+- Five focused Client Play suites and eight Python builder checks passed.
+- Live UI/cache verification passed for seven behaviors, including both Dragon variants and restoration. All 41 normal sword movesets and 14 guns passed the separate disabled metadata hotbar sweep; one non-moveset admin Tool is excluded.
+
+Still incomplete: held/stowed appearance for missing equipment, wardrobe appearance mounting, Magnet arms/Kitsune tails, missing base fruit/skin models and motion. Native normal Preview supplied a Bazooka model but not the separately authored equipped/stowed pose data. No replacement assets or arbitrary native-looking grip are claimed complete.

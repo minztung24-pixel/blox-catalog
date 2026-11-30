@@ -1,5 +1,13 @@
 # DIAG — Model và chuyển động của Fruits
 
+## Cập nhật UI và trang bị ngày 01/12/2026
+
+Catalog v12.27 thêm 89 Accessory vào Wardrobe, dấu sao local theo cache native, Owned/Equipped, hotbar cho Permanent Celestial/Oni và hoán đổi Swords/Guns bằng metadata khi thiếu model. Trạng thái Dragon East/West dùng thuộc tính DragonType trên DevilFruit và Tool mà shop/hotbar gốc đang theo dõi. Không cấp quyền sở hữu hay kỹ năng trên server.
+
+Người dùng báo Fruits cơ bản chỉ còn thiếu model Celestial, Oni, Magnet, Dragon (East), Venom; các trái khác đã có model nhưng chuyển động/VFX chưa đều. Đây là quan sát mới của người dùng, không phải kết quả quét render toàn bộ. Các số liệu 27–28/11 bên dưới được giữ như lịch sử kiểm chứng.
+
+Nguồn Preview gốc đã trả về model Bazooka thật. Pose gắn cầm/cất được game gửi riêng; chưa gọi metadata hotbar là model hoàn chỉnh. Model trang phục, tay Magnet, đuôi Kitsune và chuyển động/skin còn thiếu vẫn chưa được xác nhận hoàn tất. Xem phạm vi đang làm trong NATIVE-EQUIPMENT-WORK.md.
+
 Cập nhật ngày 28/11/2026, Catalog v12.26. Trong 81 trái vật phẩm: **45 nạp được từ bộ file gốc, 34 chưa có nguồn khớp, Rocket đã có archive nhưng kiểm tra render chưa đạt, 1 Empyrean bị chặn vì sai model**. Số nạp được không xác nhận model hiện hành là đúng; Control được người dùng xác nhận là bản cũ. Thống kê toàn bộ giữ mốc 27/11; các lượt đối chứng 28/11 ghi riêng bên dưới. Xem bảng theo ItemId trong [ASSET_AUDIT.md](ASSET_AUDIT.md).
 
 ## Rocket đã có nguồn thật, kiểm chứng render chưa đạt

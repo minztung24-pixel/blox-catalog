@@ -22,6 +22,17 @@ class BuildCatalogTests(unittest.TestCase):
         config["Display"].update(Name="Permanent Buddha", RibbonText="Permanent")
         self.assertEqual(self.module.normalize(config)["category"], "Permanent")
 
+    def test_accessories_keep_native_ids_and_atlas_in_wardrobe(self):
+        config = {"Index": {"ItemId": 1120, "IdType": "Accessory", "StorageKey": "Coat"},
+                  "Display": {"Category": "Accessory", "Sprite": {"Image": "rbxassetid://123",
+                    "ImageRectOffset": {"x": 305, "y": 609}, "ImageRectSize": {"x": 150, "y": 150}}},
+                  "Quality": {"Rarity": "Rare"}}
+        item = self.module.normalize(config)
+        self.assertIsNotNone(item, "Native Wardrobe records must not be discarded")
+        self.assertEqual((item["id"], item["name"], item["category"]), ("1120", "Coat", "Wardrobe"))
+        self.assertEqual(item["iconRectOffset"], [305, 609])
+        self.assertIn("Wardrobe", self.module.CATEGORIES)
+
     def test_missing_metadata_is_explicit_and_unknown_categories_are_skipped(self):
         config = {"Index": {"ItemId": 1152, "IdType": "Ability", "StorageKey": "Last Resort"},
                   "Display": {"Category": "Ability"}, "Quality": []}

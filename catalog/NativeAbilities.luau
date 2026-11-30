@@ -1,8 +1,16 @@
 local NativeAbilities={}
+local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
+
+function NativeAbilities.hotbarFallback(item)
+    local definition=item.category=="Permanent"and hotbarFallback[item.id]
+    if not definition then return nil end
+    return {id=definition.id,name=definition.name,tooltip="Blox Fruit",mastery=1,exp=0,hotbarOnly=true}
+end
 
 function NativeAbilities.supports(item)
-    return item.category=="Skills"or item.category=="Permanent"
+    return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
+local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
 
 local function connect(player)
     assert(type(getloadedmodules)=="function"and type(hookfunction)=="function"
@@ -81,23 +89,39 @@ local function connect(player)
         until self.closed or os.clock()>=deadline
         return false,"Native hotbar row unavailable"
     end
-    function api:resolve(item)
+    function api:resolve(item,variant)
         local moveset=config.tryGet(tonumber(item.id))
         if item.category=="Permanent"then
             moveset=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=tonumber(item.id)}}):asNullable()
         end
+        local fallback=NativeAbilities.hotbarFallback(item)
+        if not moveset and fallback then
+            local native=config.tryGet(fallback.id)
+            assert(native and native.Index.IdType=="Moveset"and native.Index.StorageKey==fallback.name
+                and native.Moveset.Type=="Fruit","Native fallback metadata changed: "..item.name)
+            return fallback
+        end
         assert(moveset and moveset.Index.IdType=="Moveset","Native moveset metadata unavailable: "..item.name)
         local definition=moveset.Moveset
         local name=moveset.Index.StorageKey
-        local tooltip=definition.Type=="Fruit"and "Blox Fruit"or definition.Type=="FightingStyle"and "Melee"
-        assert(tooltip and skills[name]and skills[name][1],"Native skill list unavailable: "..name)
+        local dragonType
+        if name=="Dragon-Dragon"then
+            local data=player:FindFirstChild("Data")
+            local fruit=data and data:FindFirstChild("DevilFruit")
+            dragonType=variant or fruit and fruit:GetAttribute("DragonType")
+            assert(dragonType==nil or dragonType=="East"or dragonType=="West","Invalid native DragonType")
+        end
+        local weapon=item.category=="Swords"or item.category=="Guns"
+        local tooltip=({Fruit="Blox Fruit",FightingStyle="Melee",Sword="Sword",Gun="Gun"})[definition.Type]
+        assert(tooltip and (weapon or skills[name]and skills[name][1]),"Native skill list unavailable: "..name)
         local id=moveset.Index.ItemId
         local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)
-        assert(type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
-            and type(combat.Cost)=="table"and type(combat.Cap)=="number","Native combat data unavailable: "..name)
+        local validCombat=type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
+            and type(combat.Cost)=="table"and type(combat.Cap)=="number"
+        assert(weapon or validCombat,"Native combat data unavailable: "..name)
         local mastery=service:ReadItem(service.KEYS.MASTERY,id,nil)or 1
         assert(type(mastery)=="number"and mastery>=1 and mastery<=600 and mastery%1==0,"Invalid native mastery")
-        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=combat}
+        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon,dragonType=dragonType}
     end
     function api:close()
         if self.closed then return end
@@ -109,8 +133,16 @@ end
 function NativeAbilities.new(state,player,connector)
     local binding={slots={}}
     local api,stash
+    function binding:removeCategory(item)
+        local entry=self.slots[slots[item.category]]
+        if entry then return self:remove(entry.id)end
+        return false
+    end
     function binding:remove(id)
         for slot,entry in pairs(self.slots)do if entry.id==id then
+            if state.native and state.native.clearEquipped then
+                local ok,message=state.native:clearEquipped(entry.item);assert(ok,message)
+            end
             self.slots[slot]=nil
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
@@ -126,7 +158,8 @@ function NativeAbilities.new(state,player,connector)
         end end
         return false
     end
-    function binding:equip(item)
+    function binding:equip(item,variant)
+        local hotbarOnly
         local ok,message=pcall(function()
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
@@ -136,18 +169,21 @@ function NativeAbilities.new(state,player,connector)
             local backpack=player:FindFirstChildOfClass("Backpack")
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
-            local metadata=api:resolve(item)
-            local slot=item.category=="Permanent"and 2 or 1
+            local metadata=api:resolve(item,variant)
+            local slot=slots[item.category]
+            hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
+            if metadata.hotbarOnly then tool:SetAttribute("BloxCatalogHotbarOnly",true)end
+            if metadata.dragonType then tool:SetAttribute("DragonType",metadata.dragonType)end
             tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
-            local entry={id=item.id,tool=tool,originals={}}
+            local entry={id=item.id,item=item,tool=tool,originals={}}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -160,10 +196,13 @@ function NativeAbilities.new(state,player,connector)
             assert(placed,why or "Native slot placement failed")
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
+            if state.native and state.native.equipPreview then
+                local synced,why=state.native:equipPreview(item,metadata);assert(synced,why)
+            end
             row.equipped=true
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
-        return true,nil,"ability"
+        return true,nil,hotbarOnly and "hotbar"or "ability"
     end
     function binding:close(final)
         local ids={}

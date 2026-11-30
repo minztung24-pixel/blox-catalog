@@ -12,6 +12,20 @@ Open Items in Blox Fruits, press Rescan, and wait for `Items linked locally`. Ad
 
 The client, inventory entries, Visual Robux balance and gifts are local simulations. They do not grant server items, combat abilities, Robux products or permanent ownership. Icon/ID data does not contain 3D models; missing models are reported without consuming local stock.
 
+## v12.27 native item states and Wardrobe
+
+Wardrobe now includes 89 genuine Accessory records with their native IDs and atlas icons. Add/Clear/Undo uses the existing native Items bridge. The catalog contains 440 records across eight categories. Added items support the native Favorite action and restore the original favorite state on Clear.
+
+Permanent previews update the native ownership/equipped cache and local DevilFruit value used by Fruit Shop. Native Equip stays on the local worker for tracked additions, with original handlers restored on close. Dragon East/West switching uses the genuine DevilFruit/Tool DragonType attributes observed by native shop controls and hotbar icons. Permanent Celestial/Oni have explicit slot-2 metadata fallbacks. Swords/Guns can swap disabled metadata Tools into slots 3/4 even when their held models are unavailable; genuine existing Tools are reused. Hotbar means metadata only, not a repaired 3D model or unlocked combat ability.
+
+Five focused Studio suites and eight Python builder checks pass, including mismatched native field writes, local Equip/Unequip, original-state restoration and variant forwarding. Native weapon source inspection confirms the normal Preview cache can provide a genuine Bazooka model, while the authored equipped/stowed pose data is supplied separately. No arbitrary grip or replacement mesh is presented as native equipment. Magnet arms, Kitsune tails, arbitrary accessory appearances and the missing fruit/skin motion remain incomplete. Main-Shop gift preview was not extended; simulated checkout must remain distinguishable from a real payment.
+
+The live v12.27 check also passed: both Permanent fallbacks, Bazooka metadata hotbar, native Wardrobe quantity, the awaited native Favorite action, native Fruit Shop Equip, Dragon East/West attributes, local Clear and restoration of the sampled native fields. This verifies UI/cache integration rather than missing held models or combat. See data/native-equipment-check-2026-12-01.json.
+
+A separate live sweep passed for all 41 sword movesets and 14 guns: correct native ItemId, disabled metadata Tool and native hotbar placement, with cleanup after each case. One non-moveset admin Tool is excluded. This is hotbar coverage, not a claim that their held/stowed 3D models are present. See data/weapon-hotbar-check-2026-12-01.json.
+
+The latest user observation lists only five missing base-fruit models: Celestial, Oni, Magnet, Dragon (East), Venom. This is recorded separately from older instrumented asset-load reports; it is not a new full model/VFX verification.
+
 ## Rocket capture verification after v12.26
 
 The source watcher retained a genuine Rocket (physical ItemId 1390) in the user's private archive. A fresh cache imported it successfully: 97 descendants, 10 parts, 5 mesh parts, a real Handle and a rig matching the native reference. This is a real source recovery, not an icon or replacement model. Captured assets are not distributed in this repository.
@@ -330,7 +344,7 @@ Regression tests match the inspected cache behavior. The user has confirmed loca
 
 ## Source and updates
 
-- `catalog/Data/`: seven databases, 351 records from the exported ItemConfig snapshot.
+- `catalog/Data/`: eight databases, 440 records from the exported ItemConfig snapshot.
 - `catalog/`: UI, inventory, local equipment, native cache/Equip adapters and local model imports.
 - `client.lua`: generated standalone client used by the stable loader.
 - `dist/catalog.json`: normalized data and source manifest.

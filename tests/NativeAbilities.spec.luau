@@ -1,4 +1,5 @@
 return function(Abilities)
+    assert(not Abilities.supports({category="Swords",idType="Tool"}),"Admin Tools must not be advertised as native movesets")
     local root=Instance.new("Folder",workspace)
     local player=assert(game:GetService("Players").LocalPlayer,"Run the ability equip suite in a client playtest")
     local character=assert(player.Character)
@@ -9,8 +10,14 @@ return function(Abilities)
     local calls,closed={},0
     local data={Lvl={Z=1},Cost={Z=10},Cooldown={Z=5},Cap=100}
     local api={data={}}
-    function api:resolve(item)
+    function api:resolve(item,variant)
+        local fallback=Abilities.hotbarFallback(item)
+        if fallback then return fallback end
         if item.id=="missing"then error("Native moveset data unavailable")end
+        if item.id=="399"then return {id=254,name="Dragon-Dragon",tooltip="Blox Fruit",mastery=1,exp=0,combat=data,dragonType=variant}end
+        if item.category=="Swords"or item.category=="Guns"then
+            return {id=tonumber(item.id),name=item.name,tooltip=item.category=="Swords"and "Sword"or "Gun",mastery=1,exp=0,hotbarOnly=true}
+        end
         return {id=item.category=="Permanent"and 402 or tonumber(item.id),name=item.category=="Permanent"and "Control-Control"or item.name,
             tooltip=item.category=="Permanent"and "Blox Fruit"or "Melee",mastery=17,exp=0,combat=data}
     end
@@ -37,6 +44,31 @@ return function(Abilities)
         assert(calls[#calls].slot==2 and state.items[second.id].tool.Parent==backpack)
         assert(not binding:equip({id="missing",category="Skills"}),"Unsupported metadata cannot fabricate a moveset")
         assert(binding:remove(permanent.id)and fruit.Parent==backpack and not fruitProxy.Parent)
+        for _,case in ipairs({{id="605",name="Permanent Celestial",moveset=603},{id="606",name="Permanent Oni",moveset=604}})do
+            local item={id=case.id,name=case.name,category="Permanent",icon="rbxassetid://123"}
+            state.items[item.id]={item=item,count=1}
+            assert(binding:equip(item))
+            local placeholder=state.items[item.id].tool
+            assert(calls[#calls].slot==2 and placeholder:GetAttribute("ItemId")==case.moveset)
+            assert(placeholder:GetAttribute("BloxCatalogHotbarOnly")and not placeholder:FindFirstChildWhichIsA("BasePart",true))
+            assert(api.data[placeholder]==nil,"A hotbar placeholder must not invent combat data")
+            assert(binding:remove(item.id)and fruit.Parent==backpack)
+        end
+        for _,case in ipairs({{id="1132",name="Pole (1st Form)",category="Swords",slot=3},{id="1133",name="Bazooka",category="Guns",slot=4}})do
+            state.items[case.id]={item=case,count=1}
+            assert(Abilities.supports(case)and binding:equip(case))
+            assert(calls[#calls].slot==case.slot and state.items[case.id].tool:GetAttribute("ItemId")==tonumber(case.id))
+            assert(state.items[case.id].tool:GetAttribute("BloxCatalogHotbarOnly"),"Missing models must remain explicit")
+            assert(binding:remove(case.id))
+        end
+        local dragon={id="399",name="Permanent Dragon",category="Permanent"}
+        state.items[dragon.id]={item=dragon,count=1}
+        for _,variant in ipairs({"East","West"})do
+            assert(binding:equip(dragon,variant))
+            assert(state.items[dragon.id].tool:GetAttribute("DragonType")==variant and calls[#calls].slot==2,
+                "The native Backpack observes the Tool's DragonType attribute")
+        end
+        assert(binding:remove(dragon.id))
         binding:close(true)
         assert(original.Parent==backpack and original.Name=="Real melee"and original.Enabled and closed==1)
         assert(not state.items[second.id].tool and state.items[second.id].count==1)

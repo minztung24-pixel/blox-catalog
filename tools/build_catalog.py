@@ -1,4 +1,4 @@
-"""Build seven catalog modules and a standalone client from an exported report."""
+"""Build catalog modules and a standalone client from an exported report."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 CATEGORIES = {"Fruits": "Fruits", "Permanent": "Permanent", "Fruit Skins": "FruitSkins",
-              "Premium": "Premium", "Swords": "Swords", "Guns": "Guns", "Skills": "Skills"}
+              "Premium": "Premium", "Swords": "Swords", "Guns": "Guns", "Skills": "Skills", "Wardrobe": "Wardrobe"}
 
 
 def mapping(value):
@@ -26,7 +26,7 @@ def normalize(config):
         group = "Permanent"
     else:
         group = {"Fruit Skin": "Fruit Skins", "Premium": "Premium", "Sword": "Swords", "Gun": "Guns",
-                 "Fighting Style": "Skills", "Ability": "Skills", "Admin Ability": "Skills"}.get(category)
+                 "Fighting Style": "Skills", "Ability": "Skills", "Admin Ability": "Skills", "Accessory": "Wardrobe"}.get(category)
     if group is None:
         return None
     item_id = index.get("ItemId")
@@ -157,7 +157,7 @@ def bundle(snapshot_version=None):
     data_sources = {name: (ROOT / "catalog" / "Data" / (name + ".luau")).read_text(encoding="utf-8") for name in CATEGORIES.values()}
     sources = {name: (ROOT / "catalog" / ("Data/init.luau" if name == "Data" else name + (".client.luau" if name == "Main" else ".luau"))).read_text(encoding="utf-8")
                for name in ("Data", "Catalog", "NativeItems", "NativeEquip", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "UI", "Main")}
-    parts = ["-- Blox Catalog v12.26 simulator. Snapshot place version " + str(snapshot_version) + ".\n"]
+    parts = ["-- Blox Catalog v12.27 simulator. Snapshot place version " + str(snapshot_version) + ".\n"]
     for name, text in data_sources.items():
         parts.append("local Data" + name + " = (function()\n" + text + "\nend)()\n")
     for name in ("Data", "Catalog", "NativeItems", "NativeEquip", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "UI"):

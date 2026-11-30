@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "complete": true,
+  "cleaned": true,
+  "passed": 55,
+  "failed": 0,
+  "excluded": 1,
+  "observedDate": "2026-12-01",
+  "version": "12.27",
+  "scope": "Disabled metadata Tools in the native hotbar; does not verify held 3D models, poses, animation or unlocked combat",
+  "groups": {
+    "Swords": 41,
+    "Guns": 14
+  },
+  "excludedReason": "One non-moveset admin Tool is not treated as a sword moveset"
+}

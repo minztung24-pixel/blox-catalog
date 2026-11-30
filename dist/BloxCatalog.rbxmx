@@ -7,6 +7,7 @@
     ["Swords"] = require(script.Swords),
     ["Guns"] = require(script.Guns),
     ["Skills"] = require(script.Skills),
+    ["Wardrobe"] = require(script.Wardrobe),
 }
 </ProtectedString></Properties><Item class="ModuleScript"><Properties><string name="Name">Fruits</string><ProtectedString name="Source">-- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -380,8 +381,100 @@ return {
 	{["id"] = "1154", ["name"] = "Water Body", ["category"] = "Skills", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Water Body", ["idType"] = "Ability", ["gameCategory"] = "Ability", ["rarity"] = "Unknown", ["icon"] = "", ["title"] = "", ["description"] = "", ["missing"] = {"rarity", "icon"}, ["source"] = "ItemConfig:1154"},
 	{["id"] = "1134", ["name"] = "Water Kung Fu", ["category"] = "Skills", ["nameSource"] = "Display.Name", ["storageKey"] = "Fishman Karate", ["idType"] = "Moveset", ["gameCategory"] = "Fighting Style", ["rarity"] = "Unknown", ["icon"] = "rbxassetid://118058864367599", ["title"] = "", ["description"] = "", ["missing"] = {"rarity"}, ["source"] = "ItemConfig:1134", ["iconRectOffset"] = {711, 1}, ["iconRectSize"] = {100, 100}},
 }
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">Wardrobe</string><ProtectedString name="Source">-- Generated from ItemConfig; update with tools/build_catalog.py.
+return {
+	{["id"] = "1303", ["name"] = "50b Party Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "50b Party Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "For a real, REAL celebration! It's welded to your head while worn.", ["missing"] = {}, ["source"] = "ItemConfig:1303", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1218", ["name"] = "Bandanna (Black)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Bandanna (Black)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A black bandanna made of silk.", ["missing"] = {}, ["source"] = "ItemConfig:1218", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1219", ["name"] = "Bandanna (Green)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Bandanna (Green)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "Looks more blue than green.", ["missing"] = {}, ["source"] = "ItemConfig:1219", ["iconRectOffset"] = {1, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1220", ["name"] = "Bandanna (Red)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Bandanna (Red)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "Should be worn on the chin, not your forehead.", ["missing"] = {}, ["source"] = "ItemConfig:1220", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1229", ["name"] = "Bear Ears", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Bear Ears", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "It's just a hat with stuffed bear ears attached.", ["missing"] = {}, ["source"] = "ItemConfig:1229", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1125", ["name"] = "Black Cape", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Black Cape", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A regular cape, more grey than black. Strengthens the wearer.", ["missing"] = {}, ["source"] = "ItemConfig:1125", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1160", ["name"] = "Black Spikey Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Black Spikey Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "Seems really heavy to carry, but it actually isn't.", ["missing"] = {}, ["source"] = "ItemConfig:1160", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1182", ["name"] = "Blue Spikey Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Blue Spikey Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "Seems someone dropped it in blue paint.", ["missing"] = {}, ["source"] = "ItemConfig:1182", ["iconRectOffset"] = {153, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1293", ["name"] = "Celestial Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Celestial Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A radiant helmet worn by members of the Rip Family during the 50B celebration. Only the chosen may bear it.", ["missing"] = {}, ["source"] = "ItemConfig:1293", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1140", ["name"] = "Choppa", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Choppa", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A strange helmet with antlers sticking out.", ["missing"] = {}, ["source"] = "ItemConfig:1140", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1120", ["name"] = "Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "Quite comfy, woven with luxurious cloth from quality weavers.", ["missing"] = {}, ["source"] = "ItemConfig:1120", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1127", ["name"] = "Cool Shades", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Cool Shades", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "They're as cool as their name, while also preventing eyeburns.", ["missing"] = {}, ["source"] = "ItemConfig:1127", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1578", ["name"] = "Coral Crown", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Coral Crown", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1578", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1335", ["name"] = "Coven Witch Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Coven Witch Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A spoOooOooKy witch hat that hums with faint, unsettling magic.", ["missing"] = {}, ["source"] = "ItemConfig:1335", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1388", ["name"] = "Cracked Egg Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Cracked Egg Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A vibrant egg shell brimming with energy", ["missing"] = {}, ["source"] = "ItemConfig:1388", ["iconRectOffset"] = {609, 457}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1249", ["name"] = "Cupid's Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Cupid's Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A fashionable garment that's sure to make hearts skip a beat.", ["missing"] = {}, ["source"] = "ItemConfig:1249", ["iconRectOffset"] = {761, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1386", ["name"] = "Cupid's Top Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Cupid's Top Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://102862252116726", ["title"] = "", ["description"] = "A lovely top hat worn during Valentine’s season! Love not guaranteed.", ["missing"] = {}, ["source"] = "ItemConfig:1386", ["iconRectOffset"] = {609, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1135", ["name"] = "D.S. Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "D.S. Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "What an old coat, surprising it survived.", ["missing"] = {}, ["source"] = "ItemConfig:1135", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1148", ["name"] = "Dark Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dark Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Coated with the power of darkness, it channels some of the user's hidden potential.", ["missing"] = {}, ["source"] = "ItemConfig:1148", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1274", ["name"] = "Dino Hood", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dino Hood", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Unleash your inner predator, one roar at a time.", ["missing"] = {}, ["source"] = "ItemConfig:1274", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1294", ["name"] = "Divine Cloak", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Divine Cloak", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "A celestial cloak bestowed upon the Rip Family during the 50B celebration. Its presence alone commands reverence.", ["missing"] = {}, ["source"] = "ItemConfig:1294", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1265", ["name"] = "Dojo Belt (Black)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Black)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Mastery achieved, yet endless paths remain.", ["missing"] = {}, ["source"] = "ItemConfig:1265", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1267", ["name"] = "Dojo Belt (Blue)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Blue)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Calm focus, steady progress.", ["missing"] = {}, ["source"] = "ItemConfig:1267", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1268", ["name"] = "Dojo Belt (Green)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Green)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Growth rooted in discipline.", ["missing"] = {}, ["source"] = "ItemConfig:1268", ["iconRectOffset"] = {153, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1269", ["name"] = "Dojo Belt (Orange)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Orange)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Burning brighter with skill.", ["missing"] = {}, ["source"] = "ItemConfig:1269", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1272", ["name"] = "Dojo Belt (Purple)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Purple)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Wisdom forged in combat.", ["missing"] = {}, ["source"] = "ItemConfig:1272", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1266", ["name"] = "Dojo Belt (Red)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Red)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "The fire of true passion burns.", ["missing"] = {}, ["source"] = "ItemConfig:1266", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1271", ["name"] = "Dojo Belt (White)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (White)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "A blank slate, the journey begins.", ["missing"] = {}, ["source"] = "ItemConfig:1271", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1270", ["name"] = "Dojo Belt (Yellow)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dojo Belt (Yellow)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "The first spark of mastery.", ["missing"] = {}, ["source"] = "ItemConfig:1270", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1259", ["name"] = "Dragon Mantle", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Dragon Mantle", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Simple yet regal, this cloak is a mark of honor among Dragon Knights.", ["missing"] = {}, ["source"] = "ItemConfig:1259", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1387", ["name"] = "Easter Bunny Cape", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Easter Bunny Cape", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "Woven with spring magic, leaving behind faint traces of celestial.", ["missing"] = {}, ["source"] = "ItemConfig:1387", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1187", ["name"] = "Elf Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Elf Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "A pointy nightcap with a green base.", ["missing"] = {}, ["source"] = "ItemConfig:1187", ["iconRectOffset"] = {609, 457}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1307", ["name"] = "Feathered Visage", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Feathered Visage", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://137753066734878", ["title"] = "", ["description"] = "A helm decorated with sky-born feathers, once worn by the Tyrant of the Skies as a symbol of dominance over the boundless sky.", ["missing"] = {}, ["source"] = "ItemConfig:1307", ["iconRectOffset"] = {609, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1383", ["name"] = "Frosty Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Frosty Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A helmet infused with unending frost and holiday cheer.", ["missing"] = {}, ["source"] = "ItemConfig:1383", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1178", ["name"] = "Ghoul Mask", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Ghoul Mask", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "This mask can somehow steal life energy.", ["missing"] = {}, ["source"] = "ItemConfig:1178", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1230", ["name"] = "Golden Sunhat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Golden Sunhat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A wide-brimmed hat that protects from the sun, while also looking good.", ["missing"] = {}, ["source"] = "ItemConfig:1230", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1618", ["name"] = "Great Pumpkin Top Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Great Pumpkin Top Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A mysterious top hat once worn by a sinister jack-o'-lantern. An eerie presence still lingers within.", ["missing"] = {}, ["source"] = "ItemConfig:1618", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1286", ["name"] = "Headband (Black)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Black)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Perfect control, endless depth.", ["missing"] = {}, ["source"] = "ItemConfig:1286", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1292", ["name"] = "Headband (Blue)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Blue)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Focus deepens, movements flow like water.", ["missing"] = {}, ["source"] = "ItemConfig:1292", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1287", ["name"] = "Headband (Green)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Green)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Strength grows by learning to move with the current.", ["missing"] = {}, ["source"] = "ItemConfig:1287", ["iconRectOffset"] = {153, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1289", ["name"] = "Headband (Orange)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Orange)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Momentum builds with each practiced strike.", ["missing"] = {}, ["source"] = "ItemConfig:1289", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1288", ["name"] = "Headband (Purple)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Purple)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Experience sharpens power beneath the surface.", ["missing"] = {}, ["source"] = "ItemConfig:1288", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1285", ["name"] = "Headband (Red)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Red)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Fury crashes forward like a breaking tide.", ["missing"] = {}, ["source"] = "ItemConfig:1285", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1291", ["name"] = "Headband (White)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (White)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A clear mind, ready to be shaped.", ["missing"] = {}, ["source"] = "ItemConfig:1291", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1290", ["name"] = "Headband (Yellow)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Headband (Yellow)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Common", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "Awareness awakens with each lesson assumed.", ["missing"] = {}, ["source"] = "ItemConfig:1290", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1247", ["name"] = "Heart Shades", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Heart Shades", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A pair of sunglasses that are shaped like hearts, perfect for adding a touch of love.", ["missing"] = {}, ["source"] = "ItemConfig:1247", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1245", ["name"] = "Holiday Cloak", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Holiday Cloak", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "A thick coat filled with the holiday spirit.", ["missing"] = {}, ["source"] = "ItemConfig:1245", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1231", ["name"] = "Holy Crown", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Holy Crown", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "This small crown has been purified by nature.", ["missing"] = {}, ["source"] = "ItemConfig:1231", ["iconRectOffset"] = {609, 457}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1217", ["name"] = "Hunter Cape (Black)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Hunter Cape (Black)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "It certainly makes the wearer look cool.", ["missing"] = {}, ["source"] = "ItemConfig:1217", ["iconRectOffset"] = {609, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1216", ["name"] = "Hunter Cape (Green)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Hunter Cape (Green)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://85202142060740", ["title"] = "", ["description"] = "It certainly makes the wearer camouflaged.", ["missing"] = {}, ["source"] = "ItemConfig:1216", ["iconRectOffset"] = {761, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1215", ["name"] = "Hunter Cape (Red)", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Hunter Cape (Red)", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "It certainly makes the wearer look fast.", ["missing"] = {}, ["source"] = "ItemConfig:1215", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1207", ["name"] = "Jaw Shield", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Jaw Shield", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "It actually protects your entire body, not just the jaw.", ["missing"] = {}, ["source"] = "ItemConfig:1207", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1260", ["name"] = "Kitsune Mask", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Kitsune Mask", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "Enchanting and elusive.", ["missing"] = {}, ["source"] = "ItemConfig:1260", ["iconRectOffset"] = {1, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1261", ["name"] = "Kitsune Ribbon", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Kitsune Ribbon", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A mystic, enhancing charm, and magical prowess.", ["missing"] = {}, ["source"] = "ItemConfig:1261", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1223", ["name"] = "Lei", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Lei", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A necklace made of Lei flowers, which boosts the wearer's regeneration.", ["missing"] = {}, ["source"] = "ItemConfig:1223", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1254", ["name"] = "Leviathan Crown", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Leviathan Crown", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A crown created by the forces of the sea. Its force compels you...", ["missing"] = {}, ["source"] = "ItemConfig:1254", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1257", ["name"] = "Leviathan Shield", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Leviathan Shield", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A shield forged from the scales of a mystical leviathan. If this breaks, nothing will help you.", ["missing"] = {}, ["source"] = "ItemConfig:1257", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1138", ["name"] = "Marine Cap", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Marine Cap", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "Given to Marine newcomers as a reward for taking down a pirate.", ["missing"] = {}, ["source"] = "ItemConfig:1138", ["iconRectOffset"] = {153, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1121", ["name"] = "Megalo's Coat", ["category"] = "Wardrobe", ["nameSource"] = "Display.Name", ["storageKey"] = "Pink Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1121", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1609", ["name"] = "Mummy Headdress", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Mummy Headdress", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A Headdress straight out of an ancient tomb. The smell is complimentary.", ["missing"] = {}, ["source"] = "ItemConfig:1609", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1221", ["name"] = "Musketeer Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Musketeer Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A traditional soldier's hat of choice.", ["missing"] = {}, ["source"] = "ItemConfig:1221", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1302", ["name"] = "Oni Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Oni Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "A battle-worn helmet granted to the strongest Red Army warriors during the 50B celebration.", ["missing"] = {}, ["source"] = "ItemConfig:1302", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1234", ["name"] = "Pale Scarf", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Pale Scarf", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "It's made with small strands of dough. Makes your eyes see more.", ["missing"] = {}, ["source"] = "ItemConfig:1234", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1246", ["name"] = "Party Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Party Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "For a real celebration! It's glued to your head while worn.", ["missing"] = {}, ["source"] = "ItemConfig:1246", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1338", ["name"] = "Peppermint Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Display.Name", ["storageKey"] = "Peppermint Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "Sweet on the surface, protective at its core.", ["missing"] = {}, ["source"] = "ItemConfig:1338", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1222", ["name"] = "Pilot Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Pilot Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://125844722235272", ["title"] = "", ["description"] = "Gives the wearer adrenaline, making them faster and more resilient.", ["missing"] = {}, ["source"] = "ItemConfig:1222", ["iconRectOffset"] = {609, 457}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1206", ["name"] = "Pretty Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Pretty Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "Is it really that pretty, Lunoven?", ["missing"] = {}, ["source"] = "ItemConfig:1206", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1336", ["name"] = "Pumpkin Mask", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Pumpkin Mask", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "Boo! Did I get 'ya? I think this Pumpkin is rotting...", ["missing"] = {}, ["source"] = "ItemConfig:1336", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1384", ["name"] = "Red Ribbon", ["category"] = "Wardrobe", ["nameSource"] = "Display.Name", ["storageKey"] = "Red Ribbon", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "Tied with festive care, this bright ribbon embodies the warmth of the season.", ["missing"] = {}, ["source"] = "ItemConfig:1384", ["iconRectOffset"] = {1, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1181", ["name"] = "Red Spikey Coat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Red Spikey Coat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "It feels so ominous. Is it possessed?", ["missing"] = {}, ["source"] = "ItemConfig:1181", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1385", ["name"] = "Romantic Bouquet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Romantic Bouquet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A lovely bouquet arranged with care. Perfect for saying what words cannot.", ["missing"] = {}, ["source"] = "ItemConfig:1385", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1531", ["name"] = "Royal Nimbus", ["category"] = "Wardrobe", ["nameSource"] = "Display.Name", ["storageKey"] = "Royal Nimbus", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1531", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1448", ["name"] = "Sanguine Cloak", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Sanguine Cloak", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A crimson cloak worn by the Red Army during the 50B celebration. It carries the mark of conquest and loyalty.", ["missing"] = {}, ["source"] = "ItemConfig:1448", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1186", ["name"] = "Santa Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Santa Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A classic nightcap with a red base.", ["missing"] = {}, ["source"] = "ItemConfig:1186", ["iconRectOffset"] = {153, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1577", ["name"] = "Shark Cape", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Shark Cape", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A flowing cape inspired by the fiercest predators of the sea. Subtlety is not its strength.", ["missing"] = {}, ["source"] = "ItemConfig:1577", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1579", ["name"] = "Shark Glasses", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Shark Glasses", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1579", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1256", ["name"] = "Shark Tooth Necklace", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Shark Tooth Necklace", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "This necklace is traditionally made from the teeth of sharks. Real, and genuine!", ["missing"] = {}, ["source"] = "ItemConfig:1256", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1147", ["name"] = "Swan Glasses", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Swan Glasses", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A fancy pair of glasses worn by the previous ruler of the Kingdom of Rose.", ["missing"] = {}, ["source"] = "ItemConfig:1147", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1126", ["name"] = "Swordsman Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Swordsman Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A hat regularly worn by swordsmen around the sea.", ["missing"] = {}, ["source"] = "ItemConfig:1126", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1275", ["name"] = "T-Rex Skull", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "T-Rex Skull", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "The fossilized crown of a prehistoric king, now just a hat.", ["missing"] = {}, ["source"] = "ItemConfig:1275", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1255", ["name"] = "Terror Jaw", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Terror Jaw", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "It protects your jaw, and gets bonus points for setting terror in your foes.", ["missing"] = {}, ["source"] = "ItemConfig:1255", ["iconRectOffset"] = {609, 457}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1124", ["name"] = "Tomoe Ring", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Tomoe Ring", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "A metal ring with tomoes which can be attached to the wearer's back. It increases their fruit's potential.", ["missing"] = {}, ["source"] = "ItemConfig:1124", ["iconRectOffset"] = {609, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1137", ["name"] = "Top Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Top Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://99279778361864", ["title"] = "", ["description"] = "Who would put goggles on a top hat, and why isn't it being squished?", ["missing"] = {}, ["source"] = "ItemConfig:1137", ["iconRectOffset"] = {761, 609}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1136", ["name"] = "Usoap's Hat", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Usoap's Hat", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "Given to Pirate newcomers as a way to prove their worth.", ["missing"] = {}, ["source"] = "ItemConfig:1136", ["iconRectOffset"] = {1, 305}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1273", ["name"] = "Uzoth's Cloak", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Uzoth's Cloak", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "The legendary cloak of Uzoth, the chosen one destined to wield the power of the dragons.", ["missing"] = {}, ["source"] = "ItemConfig:1273", ["iconRectOffset"] = {153, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1214", ["name"] = "Valkyrie Helm", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Valkyrie Helm", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "Belongs to an important person. Don't break it.", ["missing"] = {}, ["source"] = "ItemConfig:1214", ["iconRectOffset"] = {305, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1139", ["name"] = "Warrior Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Warrior Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Rare", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "Given as a token of appreciation for becoming respected in the Kingdom of Rose.", ["missing"] = {}, ["source"] = "ItemConfig:1139", ["iconRectOffset"] = {457, 153}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1278", ["name"] = "Wyvern Helmet", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Wyvern Helmet", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "Blazing with an inner fire, it grants Dragon Knights the fury of the skies.", ["missing"] = {}, ["source"] = "ItemConfig:1278", ["iconRectOffset"] = {609, 1}, ["iconRectSize"] = {150, 150}},
+	{["id"] = "1171", ["name"] = "Zebra Cap", ["category"] = "Wardrobe", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Zebra Cap", ["idType"] = "Accessory", ["gameCategory"] = "Accessory", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://75835781329866", ["title"] = "", ["description"] = "A simple cap made out of zebra fur.", ["missing"] = {}, ["source"] = "ItemConfig:1171", ["iconRectOffset"] = {609, 153}, ["iconRectSize"] = {150, 150}},
+}
 </ProtectedString></Properties></Item></Item><Item class="ModuleScript"><Properties><string name="Name">Catalog</string><ProtectedString name="Source">local Database = require(script.Parent.Data)
-local Catalog = {byId = {}, byToolName = {}, count = 0, databases = Database, categories = {"Fruits", "Permanent", "Fruit Skins", "Premium", "Swords", "Guns", "Skills"}}
+local Catalog = {byId = {}, byToolName = {}, count = 0, databases = Database, categories = {"Fruits", "Permanent", "Fruit Skins", "Premium", "Swords", "Guns", "Skills", "Wardrobe"}}
 local function toolName(name, id)
     local previous = Catalog.byToolName[name]
     if previous == nil then Catalog.byToolName[name] = id
@@ -415,7 +508,7 @@ end
 return Catalog
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">NativeItems</string><ProtectedString name="Source">local NativeItems = {}
 
-function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook)
+function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
     assert(typeof(Future.from) == "function" and typeof(Result.ok) == "function" and typeof(Result.err) == "function", "Native action result API unavailable")
@@ -452,6 +545,109 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             error("Native write verification failed: " .. tostring(key) .. " / ID " .. id
                 .. " / expected " .. scalar(value) .. " / actual " .. scalar(actual), 0)
         end
+    end
+    local function writeField(id,key,desired,before)
+        local attempt={}
+        local ok,message=pcall(write,id,desired,attempt,key)
+        if not ok then
+            if not attempt.observed then
+                local readable,actual=pcall(read,id,key)
+                if readable and actual==desired then attempt.after=actual;attempt.observed=true end
+            end
+            local restored=true
+            if attempt.observed and attempt.after~=before then
+                restored=pcall(function()if read(id,key)==attempt.after then write(id,before,nil,key)end end)
+            end
+            return false,message,not restored,attempt.after
+        end
+        return true
+    end
+    local function favorite(id,entry)
+        local key=assert(keys.IS_FAVORITED,"Native favorite key unavailable")
+        local before=read(id,key)
+        assert(before==nil or type(before)=="boolean","Invalid native favorite state")
+        if not entry.favoriteTracked or before~=entry.favoriteWritten then entry.favoriteOriginal=before end
+        local desired=not before or nil
+        local ok,message,pendingRestore,actual=writeField(id,key,desired,before)
+        if not ok then
+            if pendingRestore then entry.favoriteTracked=true;entry.favoriteWritten=actual end
+            error(message,0)
+        end
+        entry.favoriteTracked=true;entry.favoriteWritten=desired
+    end
+    local function flag(entry,id,name,value)
+        local key=assert(keys[name],"Native state key unavailable: "..name)
+        local fields=entry.fields or {};entry.fields=fields
+        local token=tostring(id)..":"..name
+        local field=fields[token]or {id=id,key=key,name=name}
+        local before=read(id,key)
+        if not fields[token]or before~=field.written then field.original=before end
+        local desired=value or nil
+        local ok,message,pendingRestore,actual=writeField(id,key,desired,before)
+        if not ok then
+            if pendingRestore then field.written=actual;fields[token]=field end
+            error(message,0)
+        end
+        field.written=desired;fields[token]=field
+    end
+    local function restoreFields(entry,only)
+        for token,field in pairs(entry.fields or {})do
+            if not only or field.name==only then
+                if read(field.id,field.key)==field.written then write(field.id,field.original,nil,field.key)end
+                entry.fields[token]=nil
+            end
+        end
+    end
+    function bridge:clearEquipped(item)
+        local entry=self.entries[tonumber(item.id)]
+        if not entry then return true end
+        local ok,message=pcall(function()
+            restoreFields(entry,"IS_EQUIPPED")
+            local fruit=entry.fruit
+            if fruit and fruit.node.Parent and fruit.node.Value==fruit.written then
+                fruit.node.Value=fruit.original
+                if fruit.dragonTracked and fruit.node:GetAttribute("DragonType")==fruit.dragonWritten then
+                    fruit.node:SetAttribute("DragonType",fruit.dragonOriginal)
+                end
+            end
+            entry.fruit=nil
+        end)
+        return ok,message
+    end
+    function bridge:equipPreview(item,metadata)
+        local entry=assert(self.entries[tonumber(item.id)],"Add the item first")
+        local kinds={ ["Blox Fruit"]="Fruit",Melee="FightingStyle",Sword="Sword",Gun="Gun",Wear="Accessory" }
+        local kind=assert(kinds[metadata.tooltip],"Unknown equipment category")
+        local ok,message=pcall(function()
+            if config then
+                for _,row in ipairs(service:GetItems(keys.IS_EQUIPPED))do
+                    local native=config.tryGet(row.ItemId)
+                    local nativeKind=native and (native.Index.IdType=="Accessory"and "Accessory"or native.Moveset and native.Moveset.Type)
+                    if row.NetworkedUID==nil and row.Value==true and nativeKind==kind and row.ItemId~=metadata.id then
+                        flag(entry,row.ItemId,"IS_EQUIPPED",false)
+                    end
+                end
+            end
+            flag(entry,metadata.id,"IS_EQUIPPED",true)
+            if item.category=="Permanent"and player then
+                local data=player:FindFirstChild("Data")
+                local fruit=data and data:FindFirstChild("DevilFruit")
+                if fruit and fruit:IsA("StringValue")then
+                    if not entry.fruit or fruit.Value~=entry.fruit.written then entry.fruit={node=fruit,original=fruit.Value}end
+                    entry.fruit.written=metadata.name;fruit.Value=metadata.name
+                    if metadata.dragonType then
+                        local saved=entry.fruit
+                        if not saved.dragonTracked or fruit:GetAttribute("DragonType")~=saved.dragonWritten then
+                            saved.dragonOriginal=fruit:GetAttribute("DragonType")
+                        end
+                        saved.dragonTracked=true;saved.dragonWritten=metadata.dragonType
+                        fruit:SetAttribute("DragonType",metadata.dragonType)
+                    end
+                end
+            end
+        end)
+        if not ok then self:clearEquipped(item)end
+        return ok,message
     end
     function bridge:sync(item, count, outsideStock)
         self.lastFailure = nil
@@ -494,6 +690,25 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         entry.item = item; entry.written = desired
         self.entries[id] = entry
+        if item.category=="Swords"or item.category=="Guns"or item.category=="Wardrobe"then
+            local owned,message=pcall(flag,entry,id,"IS_OWNED",true)
+            if not owned then
+                local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        elseif item.category=="Permanent"and config then
+            local owned,message=pcall(function()
+                local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
+                if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
+                if native and native.Index.IdType=="Moveset"then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
+            end)
+            if not owned then
+                local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
+                if restored then entry.written=attempt.before end
+                return false,tostring(message)
+            end
+        end
         if keys.MASTERY and (item.category=="Fruits"or item.isPhysicalFruit)and read(id,keys.MASTERY)==nil then
             local initialized,message=pcall(write,id,1,nil,keys.MASTERY)
             entry.masteryWritten=1
@@ -516,6 +731,11 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         local entry = self.entries[id]
         if not entry then return true end
         local ok, err = pcall(function()
+            local restored,message=self:clearEquipped(item);assert(restored,message)
+            restoreFields(entry)
+            if entry.favoriteTracked and read(id,keys.IS_FAVORITED)==entry.favoriteWritten then
+                write(id,entry.favoriteOriginal,nil,keys.IS_FAVORITED)
+            end
             if entry.masteryWritten and read(id,keys.MASTERY)==entry.masteryWritten then write(id,nil,nil,keys.MASTERY)end
             -- Keep a replication update that superseded this script's local value.
             if read(id) == entry.written then write(id, entry.original) end
@@ -525,6 +745,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         return true
     end
     local target, original = remote.invokeAction, remote.invokeAction
+    local function equipQueued(item,unequip,variant)
+        if bridge.closed then return true,false,"Catalog closed"end
+        if #pending&gt;=16 then return true,false,"Equip queue is busy; try again"end
+        local request={item=item,unequip=unequip==true,variant=variant};table.insert(pending,request)
+        while not request.result and not bridge.closed do task.wait()end
+        if not request.result then return true,false,"Catalog closed"end
+        return table.unpack(request.result,1,request.result.n)
+    end
     local handler = function(action, id, uid, equipped)
         local entry = bridge.entries[id]
         if not entry or uid ~= nil then return original(action, id, uid, equipped) end
@@ -533,14 +761,13 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         end
         -- RemoteUtil returns Future&lt;Result&gt;; synthetic actions stay entirely local.
         return Future.from(function()
+            if favoriteAction~=nil and action==favoriteAction then
+                if bridge.closed then return Result.err("Catalog closed")end
+                local ok,message=pcall(favorite,id,entry)
+                return ok and Result.ok()or Result.err(tostring(message))
+            end
             if equipActions[action] then
-                if bridge.closed then return Result.err("Catalog closed") end
-                if #pending&gt;=16 then return Result.err("Equip queue is busy; try again") end
-                local request={item=entry.item}
-                table.insert(pending,request)
-                while not request.result and not bridge.closed do task.wait() end
-                if not request.result then return Result.err("Catalog closed") end
-                local called, ok, err = table.unpack(request.result,1,request.result.n)
+                local called,ok,err=equipQueued(entry.item,equipped)
                 if called and ok then return Result.ok() end
                 return Result.err(tostring(called and err or ok))
             end
@@ -549,6 +776,70 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     end
     if hook then original = hook(target, handler); assert(typeof(original) == "function", "Action hook failed")
     else remote.invokeAction = handler end
+    local switchTarget,switchOriginal,switchHandler
+    local shopTarget,shopOriginal,shopHandler
+    if type(remote.invokeFruitSwitch)=="function"then
+        switchTarget=remote.invokeFruitSwitch;switchOriginal=switchTarget
+        switchHandler=function(name,...)
+            local match
+            if type(name)=="string"then
+                for _,entry in pairs(bridge.entries)do
+                    if entry.item.category=="Permanent"and (entry.item.storageKey==name or entry.item.name==name)then
+                        if match then return Future.from(function()error("Ambiguous local permanent selection")end)end
+                        match=entry.item
+                    end
+                end
+            end
+            if not match then return switchOriginal(name,...)end
+            return Future.from(function()
+                local called,ok,message=equipQueued(match)
+                assert(called and ok,tostring(message or ok))
+                local storageName=name:gsub("Permanent ","");return storageName
+            end)
+        end
+        local installed,message=pcall(function()
+            if hook then switchOriginal=hook(switchTarget,switchHandler);assert(type(switchOriginal)=="function","Fruit switch hook failed")
+            else remote.invokeFruitSwitch=switchHandler end
+        end)
+        if not installed then
+            if hook then hook(target,original)else remote.invokeAction=original end
+            error(message,0)
+        end
+    end
+    if shop and type(shop.tryEquipFruit)=="function"then
+        shopTarget=shop.tryEquipFruit;shopOriginal=shopTarget
+        shopHandler=function(name,variant)
+            local match
+            if type(name)=="string"then
+                for _,entry in pairs(bridge.entries)do
+                    local item=entry.item
+                    if item.category=="Permanent"and ((item.storageKey or ""):gsub("^Permanent%s+","")==name
+                        or item.name:gsub("^Permanent%s+","")==name)then
+                        if match then return false,"Ambiguous local permanent selection"end
+                        match=item
+                    end
+                end
+            end
+            if not match then return shopOriginal(name,variant)end
+            if variant~=nil and (name~="Dragon-Dragon"or variant~="East"and variant~="West")then
+                return false,"Unsupported local dragon variant"
+            end
+            if player and player.Character and type(shop.getIfTransformed)=="function"and shop.getIfTransformed(player.Character)then
+                return false,"Cannot equip a new fruit while transformed"
+            end
+            local called,ok,message=equipQueued(match,false,variant)
+            return called and ok==true,tostring(message or (not called and ok)or "")
+        end
+        local installed,message=pcall(function()
+            if hook then shopOriginal=hook(shopTarget,shopHandler);assert(type(shopOriginal)=="function","Shop Equip hook failed")
+            else shop.tryEquipFruit=shopHandler end
+        end)
+        if not installed then
+            if hook then hook(target,original);if switchTarget then hook(switchTarget,switchOriginal)end
+            else remote.invokeAction=original;if switchTarget then remote.invokeFruitSwitch=switchOriginal end end
+            error(message,0)
+        end
+    end
     function bridge:close()
         self.closed=true
         table.clear(pending)
@@ -561,6 +852,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         local ok, err = pcall(function()
             if hook then hook(target, original)
             elseif remote.invokeAction == handler then remote.invokeAction = original end
+            if switchTarget then
+                if hook then hook(switchTarget,switchOriginal)
+                elseif remote.invokeFruitSwitch==switchHandler then remote.invokeFruitSwitch=switchOriginal end
+            end
+            if shopTarget then
+                if hook then hook(shopTarget,shopOriginal)
+                elseif shop.tryEquipFruit==shopHandler then shop.tryEquipFruit=shopOriginal end
+            end
         end)
         return ok, err
     end
@@ -568,7 +867,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     task.spawn(function()
         while not bridge.closed do
             local request=table.remove(pending,1)
-            if request then request.result=table.pack(pcall(onEquip,request.item)) end
+            if request then request.result=table.pack(pcall(onEquip,request.item,request.unequip,request.variant)) end
             task.wait(.03)
         end
     end)
@@ -580,10 +879,10 @@ function NativeItems.connect(onEquip)
     local loaded = {}
     for _, module in pairs(getloadedmodules()) do loaded[module] = true end
     local storage = game:GetService("ReplicatedStorage")
-    local function cached(path)
+    local function cached(path,allowLoad)
         local module = storage
         for name in path:gmatch("[^.]+") do module = module and module:FindFirstChild(name) end
-        assert(module and module:IsA("ModuleScript") and loaded[module], "Open Items, then Rescan: " .. path .. " not cached")
+        assert(module and module:IsA("ModuleScript") and (loaded[module]or allowLoad), "Open Items, then Rescan: " .. path .. " not cached")
         local result
         local worker = task.spawn(function() result = table.pack(pcall(require, module)) end)
         local deadline = os.clock() + 3
@@ -593,13 +892,16 @@ function NativeItems.connect(onEquip)
         return result[2]
     end
     local service = cached("ItemReplicationService")
+    local config = cached("ItemConfig")
     local remote = cached("Controllers.UI.Inventory.RemoteUtil")
     local Future, Result, enums = cached("Packages.Future"), cached("Packages.Result"), cached("PseudoEnum")
     local actions = {}
     actions[assert(enums.InventoryAction.EquipFruit)] = true
     actions[assert(enums.InventoryAction.EquipItem)] = true
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
-    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook)
+    -- This inspected module only defines UI state helpers; loading it does not invoke an action.
+    local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
+    return NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
 end
 
 return NativeItems
@@ -672,10 +974,18 @@ end
 
 return NativeEquip
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">NativeAbilities</string><ProtectedString name="Source">local NativeAbilities={}
+local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
+
+function NativeAbilities.hotbarFallback(item)
+    local definition=item.category=="Permanent"and hotbarFallback[item.id]
+    if not definition then return nil end
+    return {id=definition.id,name=definition.name,tooltip="Blox Fruit",mastery=1,exp=0,hotbarOnly=true}
+end
 
 function NativeAbilities.supports(item)
-    return item.category=="Skills"or item.category=="Permanent"
+    return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
+local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
 
 local function connect(player)
     assert(type(getloadedmodules)=="function"and type(hookfunction)=="function"
@@ -754,23 +1064,39 @@ local function connect(player)
         until self.closed or os.clock()&gt;=deadline
         return false,"Native hotbar row unavailable"
     end
-    function api:resolve(item)
+    function api:resolve(item,variant)
         local moveset=config.tryGet(tonumber(item.id))
         if item.category=="Permanent"then
             moveset=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=tonumber(item.id)}}):asNullable()
         end
+        local fallback=NativeAbilities.hotbarFallback(item)
+        if not moveset and fallback then
+            local native=config.tryGet(fallback.id)
+            assert(native and native.Index.IdType=="Moveset"and native.Index.StorageKey==fallback.name
+                and native.Moveset.Type=="Fruit","Native fallback metadata changed: "..item.name)
+            return fallback
+        end
         assert(moveset and moveset.Index.IdType=="Moveset","Native moveset metadata unavailable: "..item.name)
         local definition=moveset.Moveset
         local name=moveset.Index.StorageKey
-        local tooltip=definition.Type=="Fruit"and "Blox Fruit"or definition.Type=="FightingStyle"and "Melee"
-        assert(tooltip and skills[name]and skills[name][1],"Native skill list unavailable: "..name)
+        local dragonType
+        if name=="Dragon-Dragon"then
+            local data=player:FindFirstChild("Data")
+            local fruit=data and data:FindFirstChild("DevilFruit")
+            dragonType=variant or fruit and fruit:GetAttribute("DragonType")
+            assert(dragonType==nil or dragonType=="East"or dragonType=="West","Invalid native DragonType")
+        end
+        local weapon=item.category=="Swords"or item.category=="Guns"
+        local tooltip=({Fruit="Blox Fruit",FightingStyle="Melee",Sword="Sword",Gun="Gun"})[definition.Type]
+        assert(tooltip and (weapon or skills[name]and skills[name][1]),"Native skill list unavailable: "..name)
         local id=moveset.Index.ItemId
         local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)
-        assert(type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
-            and type(combat.Cost)=="table"and type(combat.Cap)=="number","Native combat data unavailable: "..name)
+        local validCombat=type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
+            and type(combat.Cost)=="table"and type(combat.Cap)=="number"
+        assert(weapon or validCombat,"Native combat data unavailable: "..name)
         local mastery=service:ReadItem(service.KEYS.MASTERY,id,nil)or 1
         assert(type(mastery)=="number"and mastery&gt;=1 and mastery&lt;=600 and mastery%1==0,"Invalid native mastery")
-        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=combat}
+        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon,dragonType=dragonType}
     end
     function api:close()
         if self.closed then return end
@@ -782,8 +1108,16 @@ end
 function NativeAbilities.new(state,player,connector)
     local binding={slots={}}
     local api,stash
+    function binding:removeCategory(item)
+        local entry=self.slots[slots[item.category]]
+        if entry then return self:remove(entry.id)end
+        return false
+    end
     function binding:remove(id)
         for slot,entry in pairs(self.slots)do if entry.id==id then
+            if state.native and state.native.clearEquipped then
+                local ok,message=state.native:clearEquipped(entry.item);assert(ok,message)
+            end
             self.slots[slot]=nil
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
@@ -799,7 +1133,8 @@ function NativeAbilities.new(state,player,connector)
         end end
         return false
     end
-    function binding:equip(item)
+    function binding:equip(item,variant)
+        local hotbarOnly
         local ok,message=pcall(function()
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
@@ -809,18 +1144,21 @@ function NativeAbilities.new(state,player,connector)
             local backpack=player:FindFirstChildOfClass("Backpack")
             assert(humanoid and humanoid.Health&gt;0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
-            local metadata=api:resolve(item)
-            local slot=item.category=="Permanent"and 2 or 1
+            local metadata=api:resolve(item,variant)
+            local slot=slots[item.category]
+            hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
+            if metadata.hotbarOnly then tool:SetAttribute("BloxCatalogHotbarOnly",true)end
+            if metadata.dragonType then tool:SetAttribute("DragonType",metadata.dragonType)end
             tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
-            local entry={id=item.id,tool=tool,originals={}}
+            local entry={id=item.id,item=item,tool=tool,originals={}}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -833,10 +1171,13 @@ function NativeAbilities.new(state,player,connector)
             assert(placed,why or "Native slot placement failed")
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
+            if state.native and state.native.equipPreview then
+                local synced,why=state.native:equipPreview(item,metadata);assert(synced,why)
+            end
             row.equipped=true
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
-        return true,nil,"ability"
+        return true,nil,hotbarOnly and "hotbar"or "ability"
     end
     function binding:close(final)
         local ids={}
@@ -961,7 +1302,8 @@ function Equipment.findExistingTool(player, item)
     names[normalized(item.name .. suffix)] = true
     names[normalized((item.storageKey or item.name) .. suffix)] = true
     local fallback
-    for _, root in pairs({player:FindFirstChildOfClass("Backpack"), player.Character}) do
+    local pg=player:FindFirstChildOfClass("PlayerGui")
+    for _, root in pairs({player:FindFirstChildOfClass("Backpack"), player.Character,pg and pg:FindFirstChild("BloxCatalogAbilityStash")}) do
         for _, tool in ipairs(root:GetChildren()) do
             if tool:IsA("Tool") and not tool:GetAttribute("BloxCatalogOwned") and not tool:GetAttribute("ClientCatalogOwned") then
                 local id = tool:GetAttribute("ItemId")
@@ -1284,8 +1626,8 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         handle.CanTouch=true
         return true
     end
-    function controller:equip(item)
-        if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item)end
+    function controller:equip(item,variant)
+        if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item,variant)end
         local row = state.items[item.id]
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -1293,6 +1635,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         if not humanoid or humanoid.Health &lt;= 0 or not backpack then return false, "Wait for your character to spawn" end
         local existing = Equipment.findExistingTool(player, item)
         if existing then
+            if abilities and (item.category=="Swords"or item.category=="Guns")then abilities:removeCategory(item)end
             if row and row.tool then
                 if state.native then
                     local synced, message = state.native:sync(item, row.count, false, false)
@@ -1304,6 +1647,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
             if not ok or existing.Parent ~= character then return false, tostring(message or "Existing Tool did not equip") end
             return true, nil, "existing"
         end
+        if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item)end
         if not row or row.count &lt; 1 then return false, "Add the item first" end
         local tool = row.tool
         local created=false
@@ -2663,7 +3007,8 @@ function UI.start()
     }
     local accents = {Fruits = Color3.fromRGB(190, 55, 78), Permanent = Color3.fromRGB(48, 135, 220),
         ["Fruit Skins"] = Color3.fromRGB(175, 58, 162), Premium = Color3.fromRGB(121, 78, 180),
-        Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126)}
+        Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126),
+        Wardrobe = Color3.fromRGB(175, 58, 162)}
     local state = Inventory.new()
     local tab, category, query, page = "Inventory", "Fruits", "", 1
     local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
@@ -2713,8 +3058,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.26", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.26")
+    text(panel, "Title", "BLOX CATALOG v12.27", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.27")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton
@@ -2768,8 +3113,14 @@ function UI.start()
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
     state.removeEquipment = function(id) equipment:remove(id) end
-    local function equip(item)
-        local ok, err, mode = equipment:equip(item)
+    local function equip(item,unequip,variant)
+        if unequip then
+            local row=state.items[item.id]
+            if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned")then return false,"No local equipment to remove"end
+            equipment:remove(item.id);render();tell("Local equipment removed: "..item.name)
+            return true
+        end
+        local ok, err, mode = equipment:equip(item,variant)
         local prefix=mode=="existing" and "Equipped existing Tool: "
             or mode=="hotbar"and "Added to hotbar / no 3D model: "
             or ((item.category=="Fruits" or item.isPhysicalFruit) and "Fruit equipped / checking animation: " or "Equipped local visual: ")
@@ -2783,6 +3134,11 @@ function UI.start()
         end
         tell(animationError or (ok and (prefix..item.name) or ("Equip unavailable: "..tostring(err))))
         if not ok then warn("[Blox Catalog] Equip unavailable: " .. tostring(err)) end
+        if ok and item.category=="Permanent"then
+            local name=item.name:gsub("^Permanent%s+","")
+            if name=="Dragon"and variant then name="Dragon ("..variant..")"end
+            displayNotification("&lt;Color=Green&gt;Blox Fruit &lt;"..name.."&gt; activated!&lt;Color=/&gt;","EquipNotificationStatus")
+        end
         render()
         return ok, err, mode
     end
@@ -2994,7 +3350,7 @@ function UI.start()
             text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,30),12,true)
             return
         end
-        local categoryTabs = tab == "Inventory" and {"Fruits", "Permanent", "Fruit Skins", "Premium"}
+        local categoryTabs = tab == "Inventory" and {"Fruits", "Permanent", "Fruit Skins", "Premium", "Wardrobe"}
             or tab == "Visual" and {"Swords", "Guns", "Skills"} or {}
         for index, key in ipairs(categoryTabs) do
             button(tabs, key, key, UDim2.fromScale((index - 1) / #categoryTabs, 0), UDim2.new(1 / #categoryTabs, -4, 1, 0), function()
@@ -3061,6 +3417,8 @@ function UI.start()
             local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
+                or NativeAbilities.hotbarFallback(item)~=nil
+                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
@@ -3077,7 +3435,7 @@ function UI.start()
                 end, colors.red)
             else
                 button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
+                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)

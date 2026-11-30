@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-01",
+  "source": "User report and attached catalog screenshot",
+  "verification": "User-observed, not a fresh automated model or VFX audit",
+  "scope": "Base Fruits category; Fruit Skins remain a separate incomplete audit",
+  "missingBaseModels": ["Celestial", "Oni", "Magnet", "Dragon (East)", "Venom"],
+  "otherBaseFruits": "User reports models available; motion/VFX coverage remains mixed and incomplete",
+  "supersedes": "Older missing-base-model observations as the latest user report; preserves dated instrumented failures as history"
+}

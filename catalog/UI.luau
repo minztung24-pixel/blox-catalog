@@ -25,7 +25,8 @@ function UI.start()
     }
     local accents = {Fruits = Color3.fromRGB(190, 55, 78), Permanent = Color3.fromRGB(48, 135, 220),
         ["Fruit Skins"] = Color3.fromRGB(175, 58, 162), Premium = Color3.fromRGB(121, 78, 180),
-        Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126)}
+        Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126),
+        Wardrobe = Color3.fromRGB(175, 58, 162)}
     local state = Inventory.new()
     local tab, category, query, page = "Inventory", "Fruits", "", 1
     local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
@@ -75,8 +76,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.26", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.26")
+    text(panel, "Title", "BLOX CATALOG v12.27", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.27")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton
@@ -130,8 +131,14 @@ function UI.start()
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
     state.removeEquipment = function(id) equipment:remove(id) end
-    local function equip(item)
-        local ok, err, mode = equipment:equip(item)
+    local function equip(item,unequip,variant)
+        if unequip then
+            local row=state.items[item.id]
+            if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned")then return false,"No local equipment to remove"end
+            equipment:remove(item.id);render();tell("Local equipment removed: "..item.name)
+            return true
+        end
+        local ok, err, mode = equipment:equip(item,variant)
         local prefix=mode=="existing" and "Equipped existing Tool: "
             or mode=="hotbar"and "Added to hotbar / no 3D model: "
             or ((item.category=="Fruits" or item.isPhysicalFruit) and "Fruit equipped / checking animation: " or "Equipped local visual: ")
@@ -145,6 +152,11 @@ function UI.start()
         end
         tell(animationError or (ok and (prefix..item.name) or ("Equip unavailable: "..tostring(err))))
         if not ok then warn("[Blox Catalog] Equip unavailable: " .. tostring(err)) end
+        if ok and item.category=="Permanent"then
+            local name=item.name:gsub("^Permanent%s+","")
+            if name=="Dragon"and variant then name="Dragon ("..variant..")"end
+            displayNotification("<Color=Green>Blox Fruit <"..name.."> activated!<Color=/>","EquipNotificationStatus")
+        end
         render()
         return ok, err, mode
     end
@@ -356,7 +368,7 @@ function UI.start()
             text(content,"Scope","Local preview · Gifts are not delivered.",UDim2.fromOffset(4,368),UDim2.new(1,-8,0,30),12,true)
             return
         end
-        local categoryTabs = tab == "Inventory" and {"Fruits", "Permanent", "Fruit Skins", "Premium"}
+        local categoryTabs = tab == "Inventory" and {"Fruits", "Permanent", "Fruit Skins", "Premium", "Wardrobe"}
             or tab == "Visual" and {"Swords", "Guns", "Skills"} or {}
         for index, key in ipairs(categoryTabs) do
             button(tabs, key, key, UDim2.fromScale((index - 1) / #categoryTabs, 0), UDim2.new(1 / #categoryTabs, -4, 1, 0), function()
@@ -423,6 +435,8 @@ function UI.start()
             local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
+                or NativeAbilities.hotbarFallback(item)~=nil
+                or (item.category=="Swords"or item.category=="Guns")and NativeAbilities.supports(item)and not Equipment.findExistingTool(player,item)
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
@@ -439,7 +453,7 @@ function UI.start()
                 end, colors.red)
             else
                 button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
+                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)
