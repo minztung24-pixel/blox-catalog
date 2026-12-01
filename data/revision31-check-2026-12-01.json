@@ -1,0 +1,289 @@
+{
+  "version": "12.31",
+  "date": "2026-12-01",
+  "scope": "Reversible local previews; no purchase or server combat",
+  "liveEquipment": {
+    "version": "12.31",
+    "checks": {
+      "weaponCleanup": true,
+      "fullAvatarAndNativeRig": true
+    },
+    "discovered": 15,
+    "weapons": [
+      {
+        "playing": true,
+        "name": "SpikeyTrident",
+        "oldIconsHidden": 1,
+        "scale": 0.7500422918801378,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.SpikeyTrident.FlyingTridentPull.SpikeyTrident",
+        "effects": 3
+      },
+      {
+        "playing": true,
+        "name": "HookedBladesKick",
+        "oldIconsHidden": 1,
+        "scale": 0.20000297550813478,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Weapons.HookedBladesKick",
+        "effects": 8
+      },
+      {
+        "playing": true,
+        "name": "Hammer",
+        "oldIconsHidden": 1,
+        "scale": 0.10158730158730159,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Magnet.Transformed.C.Phase2B.Hammer",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "HammerArcsteel",
+        "oldIconsHidden": 1,
+        "scale": 0.09244934478135045,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Magnet.Transformed.C.Phase2B.HammerArcsteel",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "Cannon",
+        "oldIconsHidden": 1,
+        "scale": 0.20322550510685378,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Magnet.Transformed.Cannon",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "CannonArcsteel",
+        "oldIconsHidden": 1,
+        "scale": 0.2589670355688144,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Magnet.Transformed.CannonArcsteel",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "Sword",
+        "oldIconsHidden": 1,
+        "scale": 1.2415486679035865,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.Ope-Ope.Effects.Sword",
+        "effects": 4
+      },
+      {
+        "playing": true,
+        "name": "DarkDaggerThrust",
+        "oldIconsHidden": 1,
+        "scale": 0.6,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.EffectContainer.DarkDagger.Z.DarkDaggerThrust",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "SpikeyTrident",
+        "oldIconsHidden": 1,
+        "scale": 0.7500420236290819,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.EffectContainer.DoughTrident.X.SpikeyTrident",
+        "effects": 3
+      },
+      {
+        "playing": true,
+        "name": "Sword1",
+        "oldIconsHidden": 1,
+        "scale": 0.25332960741790034,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.ClientComponents.PodiumClient.PodiumModels.Sword1",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "Gun1",
+        "oldIconsHidden": 1,
+        "scale": 0.28455879080460933,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.ClientComponents.PodiumClient.PodiumModels.Gun1",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "VenomXShotgun",
+        "oldIconsHidden": 1,
+        "scale": 0.7052022240226187,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.VenomEffects.VenomXShotgun",
+        "effects": 1
+      },
+      {
+        "playing": true,
+        "name": "HookBeam",
+        "oldIconsHidden": 1,
+        "scale": 0.8108114795676398,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Weapons.HookBeam",
+        "effects": 1
+      },
+      {
+        "playing": true,
+        "name": "PurpleDash",
+        "oldIconsHidden": 1,
+        "scale": 0.08088557460773532,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Weapons.PurpleDash",
+        "effects": 0
+      },
+      {
+        "playing": true,
+        "name": "PurpleSlash",
+        "oldIconsHidden": 1,
+        "scale": 0.158730466290121,
+        "sourceAnimations": 0,
+        "source": "ReplicatedStorage.FX.Weapons.PurpleSlash",
+        "effects": 4
+      }
+    ],
+    "passed": true,
+    "complete": true
+  },
+  "fruitAudit": {
+    "results": [
+      {
+        "clips": [
+          "rbxassetid://15123616275"
+        ],
+        "enabledEffects": 0,
+        "name": "Control",
+        "moved": 36,
+        "status": "Ready",
+        "id": "1409",
+        "effects": 0
+      },
+      {
+        "enabledEffects": 8,
+        "moved": 0,
+        "id": "1447",
+        "effects": 8,
+        "clips": [
+          "rbxassetid://89485756852231"
+        ],
+        "name": "Dragon",
+        "status": "Failed",
+        "animationError": "Fruit animation unavailable: Dragon [rbxassetid://89485756852231]: :1520: Animation preload failed: Enum.AssetFetchStatus.Failure [rbxassetid://89485756852231]"
+      },
+      {
+        "enabledEffects": 33,
+        "moved": 0,
+        "id": "884",
+        "effects": 33,
+        "clips": [
+          "rbxassetid://89485756852231"
+        ],
+        "name": "Dragon (West)",
+        "status": "Failed",
+        "animationError": "Fruit animation unavailable: Dragon (West) [rbxassetid://89485756852231]: :1520: Animation preload failed: Enum.AssetFetchStatus.Failure [rbxassetid://89485756852231]"
+      },
+      {
+        "enabledEffects": 0,
+        "moved": 0,
+        "id": "1430",
+        "effects": 0,
+        "clips": [
+          "rbxassetid://119940442528522"
+        ],
+        "name": "Tiger",
+        "status": "Failed",
+        "animationError": "Fruit animation unavailable: Tiger [rbxassetid://119940442528522]: :1520: Animation preload failed: Enum.AssetFetchStatus.Failure [rbxassetid://119940442528522]"
+      },
+      {
+        "enabledEffects": 0,
+        "moved": 0,
+        "id": "814",
+        "effects": 0,
+        "clips": [
+          "rbxassetid://133333989918142"
+        ],
+        "name": "Werewolf (Tiger)",
+        "status": "Failed",
+        "animationError": "Fruit animation unavailable: Werewolf (Tiger) [rbxassetid://133333989918142]: :1520: Animation preload failed: Enum.AssetFetchStatus.Failure [rbxassetid://133333989918142]"
+      },
+      {
+        "enabledEffects": 8,
+        "moved": 0,
+        "id": "1047",
+        "effects": 8,
+        "clips": [
+          "rbxassetid://96038340477884"
+        ],
+        "name": "Ember",
+        "status": "Failed",
+        "animationError": "Fruit animation unavailable: Ember [rbxassetid://96038340477884]: :1520: Animation preload failed: Enum.AssetFetchStatus.Failure [rbxassetid://96038340477884]"
+      },
+      {
+        "clips": [
+          "rbxassetid://15487764876"
+        ],
+        "enabledEffects": 0,
+        "name": "Kitsune",
+        "moved": 131,
+        "status": "Ready",
+        "id": "1423",
+        "effects": 0
+      },
+      {
+        "clips": [
+          "rbxassetid://77885466312115"
+        ],
+        "enabledEffects": 0,
+        "name": "Eagle",
+        "moved": 50,
+        "status": "Ready",
+        "markerEmitters": 12,
+        "id": "1425",
+        "effects": 12
+      },
+      {
+        "clips": [
+          "rbxassetid://15123624401"
+        ],
+        "enabledEffects": 0,
+        "name": "Dough",
+        "moved": 77,
+        "status": "Ready",
+        "id": "1417",
+        "effects": 6
+      },
+      {
+        "clips": [],
+        "enabledEffects": 0,
+        "name": "Magnet",
+        "moved": 0,
+        "id": "1516",
+        "missingModel": "No local model file for Magnet",
+        "effects": 0
+      },
+      {
+        "clips": [],
+        "enabledEffects": 0,
+        "name": "Dragon (East)",
+        "moved": 0,
+        "id": "885",
+        "missingModel": "No local model file for Dragon (East)",
+        "effects": 0
+      }
+    ],
+    "complete": true
+  },
+  "regressions": {
+    "clientPlaySuites": 4,
+    "pythonTests": 8
+  },
+  "limits": [
+    "Default toolslash fallback is not a per-weapon authored attack",
+    "Missing original fruit assets/FX remain unresolved",
+    "Not every special avatar username has been visually compared"
+  ]
+}

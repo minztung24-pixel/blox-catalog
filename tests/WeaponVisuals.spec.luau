@@ -5,24 +5,44 @@ return function(WeaponMotion,WeaponArchive,FruitVisuals)
     local before=part.Size
     local prepared={model=model,parts={{part=part}}}
     local pivot=WeaponMotion.grip(model)
-    WeaponMotion.fit(prepared,pivot,4.5)
+    WeaponMotion.fit(prepared,pivot,6)
     local _,size=model:GetBoundingBox()
-    assert(math.max(size.X,size.Y,size.Z)<4.501,"Giant weapon must fit a normal avatar")
+    assert(math.abs(math.max(size.X,size.Y,size.Z)-6)<.01,"Fit the visible length rather than shrinking by the diagonal")
     assert((pivot*prepared.parts[1].offset).Position:FuzzyEq(part.Position,.001))
-    assert(prepared.parts[1].offset.Position.Magnitude<4.5,"Scaling must preserve the hand anchor, not leave the mesh at its old distance")
+    assert(prepared.parts[1].offset.Position.Magnitude<6,"Scaling must preserve the hand anchor, not leave the mesh at its old distance")
     assert(prepared.displayScale<1 and before.Y==60)
     local character=Instance.new("Model")
     local joint=Instance.new("Motor6D",character);joint.Name="RightShoulder";joint.C0=CFrame.new(1,2,3)
     local original=joint.C0
-    local event=Instance.new("BindableEvent")
-    local motion=WeaponMotion.new({Character=character},{PreSimulation=event.Event})
-    motion:attack();event:Fire(.18);task.wait()
-    local first=joint.C0;assert(first~=original,"Swing must move the arm, not only rotate weapon geometry")
-    event:Fire(.5);task.wait();assert(joint.C0==original)
-    motion:attack();event:Fire(.18);task.wait()
-    assert(joint.C0~=first and joint.C0~=original,"Consecutive swings alternate sides")
-    motion:close();assert(joint.C0==original,"OFF restores the shoulder")
-    character:Destroy();event:Destroy()
+    local motion=WeaponMotion.new({Character=character},game.RunService)
+    assert(not motion:attack(),"Missing animation must not be replaced by a shoulder shake")
+    assert(joint.C0==original,"Swing must never rewrite the character's bind pose")
+    motion:close();assert(joint.C0==original)
+    character:Destroy()
+    local clip=Instance.new("Animation");clip.AnimationId="rbxassetid://123"
+    local loads,plays,stops,destroys=0,0,0,0
+    local track={IsPlaying=false,
+        Play=function(self)plays+=1;self.IsPlaying=true end,
+        Stop=function(self)stops+=1;self.IsPlaying=false end,
+        Destroy=function()destroys+=1 end}
+    local animator={LoadAnimation=function(_,actual)assert(actual==clip);loads+=1;return track end}
+    local humanoid={FindFirstChildOfClass=function()return animator end}
+    local mock={FindFirstChildOfClass=function()return humanoid end}
+    local tool={Parent=mock}
+    local loadedMotion=WeaponMotion.new({Character=mock})
+    loadedMotion:hold(tool,{clip})
+    assert(loadedMotion:attack()and loads==1 and plays==1)
+    assert(not loadedMotion:attack(),"Do not restart the same swing on repeated clicks")
+    track.IsPlaying=false
+    assert(loadedMotion:attack()and loads==1 and plays==2,"Reuse tracks on the same Animator")
+    loadedMotion:close();assert(stops==1 and destroys==1,"OFF releases the preview tracks")
+    clip:Destroy()
+    local small=Instance.new("Model")
+    local blade=Instance.new("Part",small);blade.Size=Vector3.new(.1,1,.1)
+    local smallPrepared={model=small,parts={{part=blade}}}
+    WeaponMotion.fit(smallPrepared,blade.CFrame,6)
+    assert(math.abs(blade.Size.Y-6)<.01,"Small weapons must grow to the requested visible size")
+    small:Destroy()
     local files,objects={},{}
     local ops={exists=function(p)return files[p]~=nil end,read=function(p)return assert(files[p])end,
         write=function(p,s)files[p]=s end,uri=function(p)return p end,
@@ -56,5 +76,5 @@ return function(WeaponMotion,WeaponArchive,FruitVisuals)
     local rejected=WeaponArchive.new(ops);assert(next(rejected.entries)==nil,"Archive paths must fail closed")
     rejected:close();cold:close();archive:close();retained:Destroy();model:Destroy()
     for _,copy in pairs(objects)do copy:Destroy()end
-    return "Weapon fit, alternating arm swing, restoration, retained model round trip and path rejection passed"
+    return "Weapon visible size, no bind-pose shake, retained model round trip and path rejection passed"
 end

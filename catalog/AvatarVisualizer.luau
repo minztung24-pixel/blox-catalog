@@ -1829,6 +1829,22 @@ local function createRoomBodyDisplay(api)
         snapshot.bodyDisplay = body
         model.Name = "BloxCatalogVisualBodyDisplay"
         local renderer = model:FindFirstChildOfClass("Humanoid")
+        if game.GameId==994732206 then
+            local function height(character)
+                local root=assert(character:FindFirstChild("HumanoidRootPart"))
+                local low,high=math.huge,-math.huge
+                for _,part in ipairs(character:GetChildren())do
+                    if groups[part.Name]and part:IsA("BasePart")then
+                        local y=root.CFrame:PointToObjectSpace(part.Position).Y
+                        low=math.min(low,y-part.Size.Y/2);high=math.max(high,y+part.Size.Y/2)
+                    end
+                end
+                return high-low
+            end
+            local sourceHeight,targetHeight=height(model),height(snapshot.character)
+            assert(sourceHeight>0 and targetHeight>0,"Không đo được tỉ lệ thân avatar")
+            model:ScaleTo(model:GetScale()*targetHeight/sourceHeight)
+        end
         local root = model:FindFirstChild("HumanoidRootPart")
         if not renderer or not root then error("Bộ thân nguồn chưa tải đủ") end
         local rig = renderer.RigType.Name
@@ -2489,13 +2505,13 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
         end
     end
 
-    if game.GameId~=994732206 and targetData.useBody then
+    if targetData.useBody then
         -- Classic clothing needs a passive Humanoid to render on the complete
         -- visual body. Mesh-only avatars can use the lighter display path.
         local hasClassicClothing = sourceModel:FindFirstChildOfClass("Shirt")
             or sourceModel:FindFirstChildOfClass("Pants")
             or sourceModel:FindFirstChildOfClass("ShirtGraphic")
-        local display = (targetData.fromLive or hasClassicClothing)
+        local display = (game.GameId==994732206 or targetData.fromLive or hasClassicClothing)
             and roomBodyDisplay or bodyDisplay
         display:Apply(sourceModel, snapshot, targetData)
         humanoid.DisplayName = displayName

@@ -2,6 +2,16 @@
 
 Modular Luau catalog and local inventory simulator. This repository is separate from `virus-visualizer-loader`.
 
+## v12.31
+
+Gift recipient masking runs before rendering rather than polling every 150 ms. Store and Global search remain available. Avatar Apply displays the requested complete head/body and scales its height to the Blox character, preserving the real rig, joints and collision body.
+
+Weapon previews use a six-stud longest dimension, including enlargement of small sources. Their native hotbar thumbnail hides the underlying icon, including replacement icons, and restores transparency on OFF. Attacks play a source attack Animation when present, otherwise the character's existing toolslash clip. They no longer modify shoulder C0. Preview tracks are reused and released on unequip. Native hotbar metadata comes from an existing real Tool; changing the decorative model does not grant that weapon or its combat abilities.
+
+Fifteen loaded models passed the live preview checks. Four Client Play regression suites and eight builder tests passed. The latest user list and sanitized runtime evidence are recorded separately. Missing models and FX are still incomplete: Dragon/West/Tiger/Werewolf/Ember clips failed loading; Magnet and Dragon East had no local model. Control changed 36 rig nodes; Kitsune and Dough animated but still lack complete FX. Eagle has 12 authored marker emitters, which does not establish complete visual parity. Venom/Oni/Celestial models were not searched, as requested.
+
+See [release notes](docs/RELEASE-v12.31.md) and [sanitized evidence](data/revision31-check-2026-12-01.json).
+
 ## Run the latest client
 
 ```lua

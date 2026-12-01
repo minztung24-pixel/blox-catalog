@@ -84,8 +84,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.30", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.30")
+    text(panel, "Title", "BLOX CATALOG v12.31", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.31")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -681,25 +681,15 @@ function UI.start()
     end)
     resize(); refreshModels()
     task.spawn(function()
-        local function prepareWeaponHost(tool,name,sourcePath)
-            local function normalized(value)return value:lower():gsub("[^%w]","")end
+        local function prepareWeaponHost(tool)
             local selected
-            for _,category in ipairs({"Swords","Guns","Skills"})do
-                for _,item in ipairs(Catalog.databases[category])do
-                    if normalized(item.name)==normalized(name)then selected=item;break end
+            for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+                for _,real in ipairs(root:GetChildren())do
+                    if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and (real.ToolTip=="Sword"or real.ToolTip=="Gun")then
+                        selected=Catalog.byId[tostring(real:GetAttribute("ItemId"))];if selected then break end
+                    end
                 end
                 if selected then break end
-            end
-            if sourcePath and sourcePath:find(".FX.",1,true)then selected=nil end
-            if not selected then
-                for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
-                    for _,real in ipairs(root:GetChildren())do
-                        if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and (real.ToolTip=="Sword"or real.ToolTip=="Gun")then
-                            selected=Catalog.byId[tostring(real:GetAttribute("ItemId"))];if selected then break end
-                        end
-                    end
-                    if selected then break end
-                end
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end

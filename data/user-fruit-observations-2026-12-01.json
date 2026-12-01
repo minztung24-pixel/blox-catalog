@@ -19,11 +19,8 @@
   ],
   "motionPresentMissingEffects": [
     "Kitsune",
-    "Bomb",
     "Eagle",
-    "Phoenix",
-    "Dough",
-    "Magma"
+    "Dough"
   ],
   "skinMissingMotion": [
     "Werewolf (Tiger)",
@@ -36,7 +33,7 @@
   ],
   "otherSkins": "User reports remaining skins lack models",
   "supersedes": "Older missing-base-model observations as the latest user report; preserves dated instrumented failures as history",
-  "lowPriorityMissingModels": [
+  "doNotSearchModels": [
     "Venom",
     "Oni",
     "Celestial"

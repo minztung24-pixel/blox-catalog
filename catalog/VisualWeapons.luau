@@ -79,7 +79,7 @@ local function createWeaponPickerLocal(api)
     local manager = {alive=true, generation=0, mode=nil, saved={}, characterConnections={}, cache={}, pendingToken=nil}
     local archive=WeaponArchive.new(api.archiveOps)
     local retained=archive:loadAll()
-    local motion=WeaponMotion.new(api.player,api.RunService)
+    local motion=WeaponMotion.new(api.player)
     local definitions={}
     local names,byId={},{}
     for _,definition in ipairs(definitions) do names[definition.id]=definition.name; byId[definition.id]=definition end
@@ -116,6 +116,10 @@ local function installWeaponHotbarOverlay(api,manager)
         if self.directHotbar then self.directHotbar:Destroy();self.directHotbar=nil end
         for _,connection in ipairs(watchers) do connection:Disconnect() end
         watchers={}; pending=false
+        for _,saved in ipairs(self.directIcons or {})do
+            if saved.image.Parent and saved.image.ImageTransparency==1 then saved.image.ImageTransparency=saved.transparency end
+        end
+        self.directIcons=nil
         for _,entry in ipairs(entries) do
             entry.view:Destroy()
             if entry.host then entry.host:Destroy() end
@@ -226,11 +230,24 @@ local function installWeaponHotbarOverlay(api,manager)
             if frame then
                 if self.directHotbar and self.directHotbar.Parent==frame and self.overlayPrepared==self.prepared then return end
                 self:ClearOverlay()
+                self.directIcons={}
+                local function mask(node)
+                    if (node:IsA("ImageLabel")or node:IsA("ImageButton"))and isIcon(node)then
+                        if self.directHotbar and node:IsDescendantOf(self.directHotbar)then return end
+                        table.insert(self.directIcons,{image=node,transparency=node.ImageTransparency})
+                        node.ImageTransparency=1
+                        watchers[#watchers+1]=node:GetPropertyChangedSignal("ImageTransparency"):Connect(function()
+                            if node.ImageTransparency~=1 then node.ImageTransparency=1 end
+                        end)
+                    end
+                end
+                for _,node in ipairs(frame:GetDescendants())do mask(node)end
                 local view=api.renderThumbnail(self.prepared,frame,{hotbar=true})
                 view.Name="BloxCatalogWeaponThumbnail";view.Position=api.UDim2.fromOffset(3,3)
                 view.Size=api.UDim2.new(1,-6,1,-6);view.BackgroundTransparency=0
                 view.BackgroundColor3=api.Color3.fromRGB(35,38,52)
                 self.directHotbar=view;self.overlayPrepared=self.prepared;self.hotbarMatched=1
+                watchers[#watchers+1]=frame.DescendantAdded:Connect(mask)
                 return
             end
         end
@@ -437,7 +454,9 @@ end
     end
     function manager:Attack()
         if not self.tool or self.tool.Parent~=api.player.Character then return end
-        self:AttackFX();motion:attack()
+        local played,reason=motion:attack()
+        if played then self:AttackFX()
+        elseif reason~="busy"then notify("Chưa có clip chém gốc cho mẫu vũ khí này")end
     end
     local function hide(item)
         if manager.saved[item] then return end
@@ -537,7 +556,7 @@ end
         end
         if not equipped then self:ApplyIcon(); return end
         self.tool,self.toolName=equipped,equipped.Name
-        motion:hold(equipped)
+        motion:hold(equipped,self.prepared.animations)
         self:ApplyIcon(equipped)
         self.toolAdded=listen(equipped.DescendantAdded,function(item)
             if self.tool ~= equipped then return end
@@ -936,7 +955,7 @@ end
         local attachment=handle:FindFirstChild("RightGripAttachment")
         local pivot=handle.CFrame*(grip or attachment and attachment.CFrame or identity)
         local model=api.Instance.new("Model"); model.Name="LocalWeaponVisual"
-        local prepared={model=model,parts={},effects={},exact=true,sourcePath=source:GetAttribute("VisualSourcePath")or path(source),sourceName=source.Name}
+        local prepared={model=model,parts={},effects={},animations={},exact=true,sourcePath=source:GetAttribute("VisualSourcePath")or path(source),sourceName=source.Name}
         prepared.icon,prepared.iconSource,prepared.iconRect=findIcon(source,mode)
         prepared.fixHotbar=prepared.iconSource=="exact weapon reward image" or prepared.iconSource=="indexed weapon reward image"
         prepared.hotbarRoll=mode=="katana" and 35 or 0
@@ -976,7 +995,7 @@ end
                 if not (item:IsA("BasePart") or item:IsA("Model") or item:IsA("Folder")
                     or item:IsA("DataModelMesh") or item:IsA("SurfaceAppearance")
                     or item:IsA("Decal") or item:IsA("Texture") or item:IsA("Attachment")
-                    or item:IsA("Bone") or isFX(item)) then item:Destroy() end
+                    or item:IsA("Bone") or item:IsA("Animation") or isFX(item)) then item:Destroy() end
             end
             for _,original in ipairs(sourceParts) do
                 local clone=map[original]
@@ -989,6 +1008,11 @@ end
             end
             for _,original in ipairs(all) do
                 local clone=map[original]
+                local label=original.Name:lower()
+                if clone and clone:IsDescendantOf(model)and clone:IsA("Animation")
+                    and (label:find("slash",1,true)or label:find("attack",1,true)or label:find("swing",1,true))then
+                    prepared.animations[#prepared.animations+1]=clone
+                end
                 if clone and clone:IsDescendantOf(model) and isFX(original) then
                     if not (clone.Parent:IsA("BasePart") or clone.Parent:IsA("Attachment") or clone.Parent:IsA("Bone")) then
                         clone.Parent=map[handle]
@@ -1020,7 +1044,7 @@ end
         if not grip and not attachment then pivot=WeaponMotion.grip(model)end
         model:SetAttribute("VisualSourcePath",prepared.sourcePath)
         archive:save(mode,names[mode]or source.Name,model)
-        WeaponMotion.fit(prepared,pivot,4.5)
+        WeaponMotion.fit(prepared,pivot,6)
         return prepared
     end
 local function chooseNativePrefab(mode,candidates,definition,prepare,current)
@@ -1297,6 +1321,7 @@ end
             local ok,result=pcall(function() return prepareTemplate(cached,mode) end)
             if ok then return addScrambleSwordFX(api,result,cached) end
             self.cache[mode]=nil
+            if byId[mode].source==cached then error(result)end
         end
         local candidates=self.catalog and self.catalog[mode]
         if not candidates or #candidates==0 then candidates=self:Scan(mode,token) end

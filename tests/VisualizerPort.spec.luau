@@ -53,9 +53,13 @@ return function(GiftMask, MotionPacks, VisualWeapons)
     local fruitHandle=Instance.new("Part",fruit);fruitHandle.Name="Handle";fruitHandle.CanCollide=false
     fruit.Grip=CFrame.Angles(.4,.2,.1);local grip=fruit.Grip
     fruit.Parent=player.Backpack;humanoid:EquipTool(fruit)
-    local api={Instance=Instance,CFrame=CFrame,Vector3=Vector3,UDim2=UDim2,Enum=Enum,
+    local slot=Instance.new("Frame",root)
+    local icon=Instance.new("ImageLabel",slot);icon.Name="Icon";icon.ImageTransparency=.35
+    local api={Instance=Instance,CFrame=CFrame,Vector3=Vector3,UDim2=UDim2,Enum=Enum,Color3=Color3,
         player=player,Players=game.Players,playerGui=player.PlayerGui,ReplicatedStorage=root,Workspace=workspace,
-        RunService=game.RunService,task=task,clock=os.clock}
+        RunService=game.RunService,task=task,clock=os.clock,
+        getHotbarFrame=function()return slot end,
+        renderThumbnail=function(_,parent)return Instance.new("Frame",parent)end}
     local manager=VisualWeapons.new(api)
     local ok,why=pcall(function()
         assert(#manager:GetDefinitions()==0,"No unrelated game presets")
@@ -75,10 +79,17 @@ return function(GiftMask, MotionPacks, VisualWeapons)
         assert(manager.host and manager.host~=fruit and manager.host.Parent==character,"Selection creates an independent held Tool")
         assert(fruit.Parent==player.Backpack and fruit.Grip==grip,"Weapon selection cannot repurpose or alter a Fruit")
         assert(manager.handle and manager.handle.Parent==manager.host,"Weapon has its own Handle")
+        assert(icon.ImageTransparency==1 and manager.directHotbar,"Cover the previous native weapon icon")
+        icon.ImageTransparency=0;task.wait()
+        assert(icon.ImageTransparency==1,"Native redraw cannot overlay the old icon")
+        local lateIcon=Instance.new("ImageLabel");lateIcon.Name="WeaponIcon";lateIcon.ImageTransparency=.2;lateIcon.Parent=slot
+        task.wait();assert(lateIcon.ImageTransparency==1,"A rebuilt native icon must also stay hidden")
         assert(not manager.host:FindFirstChildWhichIsA("LuaSourceContainer",true))
         for _,node in ipairs(manager.prepared.model:GetDescendants())do assert(#game.CollectionService:GetTags(node)==0,"Native component tags must not run on previews")end
         assert(game.CollectionService:HasTag(handle,"CodexNativeComponentFixture"),"Keep the genuine source intact")
         manager:Disable();assert(not manager.host and fruit.Parent==player.Backpack,"Disable removes only the preview")
+        assert(math.abs(icon.ImageTransparency-.35)<.001 and not manager.directHotbar,"OFF restores the native icon")
+        assert(math.abs(lateIcon.ImageTransparency-.2)<.001,"OFF also restores replacement icons")
     end)
     manager:Destroy();fruit:Destroy();root:Destroy();assert(ok,why)
     return "Gift search/restore, bundle validation and independent weapon/Fruit regression passed"

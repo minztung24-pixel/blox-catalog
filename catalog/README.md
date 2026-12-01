@@ -1,4 +1,6 @@
-# Blox Catalog simulator — v12.5
+# Blox Catalog simulator — v12.31
+
+12.31: Gift ẩn các dòng người chơi trước mỗi khung hình, giữ Store và tìm kiếm Global. Apply Avatar hiển thị toàn bộ đầu/thân của username, chuẩn hóa chiều cao theo thân Blox Fruits và giữ nguyên khớp nhân vật thật. Vũ khí được chỉnh theo chiều dài lớn nhất 6 studs, che cả icon native dựng lại và khôi phục khi OFF. Chém dùng AnimationTrack từ mẫu nếu có, hoặc clip toolslash sẵn có của nhân vật; không xoay C0 vai. Metadata hotbar dùng Tool có sẵn để game không tự cất mẫu chưa sở hữu. Xem giới hạn và kiểm tra tại [RELEASE-v12.31.md](../docs/RELEASE-v12.31.md).
 
 Giao diện quản lý/mô phỏng chạy trên client. Nguồn: báo cáo `blox-fruits-catalog-data-v1-2753915549.json`, place version 4632. File chạy chứa sẵn database, không cần chạy script mẫu hoặc helper trước mỗi lần mở.
 

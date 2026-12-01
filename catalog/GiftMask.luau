@@ -56,10 +56,8 @@ function GiftMask.new(playerGui, getPlayers)
     function self:setHidden(hidden)
         self.hidden = hidden == true; self:refresh()
     end
-    local age = 0
-    local connection = game:GetService("RunService").Heartbeat:Connect(function(dt)
-        age += dt
-        if age >= .15 then age = 0; self:refresh() end
+    local connection = game:GetService("RunService").PreRender:Connect(function()
+        self:refresh()
     end)
     function self:close()
         connection:Disconnect()
