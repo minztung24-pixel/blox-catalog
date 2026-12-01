@@ -1,0 +1,72 @@
+return function(GiftMask, MotionPacks, VisualWeapons)
+    local pg=Instance.new("Folder")
+    local screen=Instance.new("ScreenGui",pg);screen.Name="GiftWindow"
+    local window=Instance.new("Frame",screen);window.Name="Window"
+    local content=Instance.new("Frame",window);content.Name="Content"
+    local list=Instance.new("ScrollingFrame",content);list.Name="PlayerList"
+    local navigation=Instance.new("Frame",content);navigation.Name="Navigation"
+    local search=Instance.new("Frame",navigation);search.Name="SearchFrame"
+    local box=Instance.new("TextBox",search);box.Name="TextBox";box.Text=""
+    local mask=GiftMask.new(pg)
+    mask:setHidden(true);assert(not list.Visible)
+    box.Text="Player";mask:refresh();assert(list.Visible,"Native search results remain visible")
+    box.Text="";mask:refresh();assert(not list.Visible)
+    mask:setHidden(false);assert(list.Visible)
+    mask:setHidden(true);mask:close();assert(list.Visible,"Close restores native list visibility")
+    pg:Destroy()
+
+    local poses={"idle","walk","run","jump","fall","climb","swim"}
+    local items,types={},{}
+    for id,pose in ipairs(poses)do
+        items[id]={Id=id,Type="Asset"}
+        types[id]=Enum.AssetType[pose:sub(1,1):upper()..pose:sub(2).."Animation"].Value
+    end
+    local services={asset={GetBundleDetailsAsync=function(_,id)assert(id==123);return {Items=items}end},
+        market={GetProductInfoAsync=function(_,id)return {AssetTypeId=types[id]}end}}
+    local resolved=MotionPacks.bundle("123",function(assets,order)
+        assert(#order==7 and assets.idle==1 and assets.swim==7);return {verified=true}
+    end,services)
+    assert(resolved.verified)
+    assert(not pcall(MotionPacks.bundle,"0",function()end,services))
+    table.remove(items)
+    assert(not pcall(MotionPacks.bundle,"123",function()error("Must not resolve incomplete bundle")end,services))
+
+    local player=game.Players.LocalPlayer
+    local character=assert(player.Character)
+    local humanoid=assert(character:FindFirstChildOfClass("Humanoid"))
+    local root=Instance.new("Folder",workspace);root.Name="CodexWeaponFixture"
+    local weapons=Instance.new("Folder",root);weapons.Name="Weapons"
+    local source=Instance.new("Model",weapons);source.Name="DaggerRight"
+    local handle=Instance.new("Part",source);handle.Name="Handle";handle.Anchored=true;source.PrimaryPart=handle
+    game.CollectionService:AddTag(handle,"CodexNativeComponentFixture")
+    local fruit=Instance.new("Tool");fruit.Name="Port fruit fixture";fruit.ToolTip="Fruits";fruit.Enabled=false
+    fruit:SetAttribute("BloxCatalogOwned",true)
+    local fruitHandle=Instance.new("Part",fruit);fruitHandle.Name="Handle";fruitHandle.CanCollide=false
+    fruit.Grip=CFrame.Angles(.4,.2,.1);local grip=fruit.Grip
+    fruit.Parent=player.Backpack;humanoid:EquipTool(fruit)
+    local api={Instance=Instance,CFrame=CFrame,Vector3=Vector3,UDim2=UDim2,Enum=Enum,
+        player=player,Players=game.Players,playerGui=player.PlayerGui,ReplicatedStorage=root,Workspace=workspace,
+        RunService=game.RunService,task=task,clock=os.clock}
+    local manager=VisualWeapons.new(api)
+    local ok,why=pcall(function()
+        assert(#manager:GetDefinitions()==0,"No unrelated game presets")
+        manager:Scan(nil,nil,false)
+        local definitions=manager:GetDefinitions()
+        assert(#definitions==1 and definitions[1].name=="DaggerRight")
+        local second=VisualWeapons.new(api);second:Scan(nil,nil,false)
+        assert(second:GetDefinitions()[1].id==definitions[1].id,"Saved selection must survive a fresh scan")
+        second:Destroy()
+        manager:SetMode(definitions[1].id)
+        local deadline=os.clock()+6
+        while not manager.host and os.clock()<deadline do task.wait(.05)end
+        assert(manager.host and manager.host~=fruit and manager.host.Parent==character,"Selection creates an independent held Tool")
+        assert(fruit.Parent==player.Backpack and fruit.Grip==grip,"Weapon selection cannot repurpose or alter a Fruit")
+        assert(manager.handle and manager.handle.Parent==manager.host,"Weapon has its own Handle")
+        assert(not manager.host:FindFirstChildWhichIsA("LuaSourceContainer",true))
+        for _,node in ipairs(manager.prepared.model:GetDescendants())do assert(#game.CollectionService:GetTags(node)==0,"Native component tags must not run on previews")end
+        assert(game.CollectionService:HasTag(handle,"CodexNativeComponentFixture"),"Keep the genuine source intact")
+        manager:Disable();assert(not manager.host and fruit.Parent==player.Backpack,"Disable removes only the preview")
+    end)
+    manager:Destroy();fruit:Destroy();root:Destroy();assert(ok,why)
+    return "Gift search/restore, bundle validation and independent weapon/Fruit regression passed"
+end

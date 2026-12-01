@@ -12,6 +12,20 @@ Open Items in Blox Fruits, press Rescan, and wait for `Items linked locally`. Ad
 
 The client, inventory entries, Visual Robux balance and gifts are local simulations. They do not grant server items, combat abilities, Robux products or permanent ownership. Icon/ID data does not contain 3D models; missing models are reported without consuming local stock.
 
+## v12.29 Blox Fruits Visualizer
+
+The Avatar tab opens the requested dark-purple utility panel. Its B button returns to Catalog; T/Right Shift hides/restores whichever view is open, with the existing text-focus guard. Avatar Apply/restore, Community and Aura motion packs, character title controls and the complete local clone/companion panel were ported from the user's `virus-visualizer-loader` source. Old-game weapon presets and Moonbloom Trail are excluded. All changes are local visuals, including decorative titles and verification marks.
+
+Hide room now targets the native Blox Fruits Gift recipient list: blank search hides the list, typing reveals results, and turning it off/closing restores visibility. Weapon scan uses loaded native/cache/character sources. Selection creates an independent local Tool, without holding or repurposing a Fruit. When native metadata is available it uses the native category hotbar slot and restores the previous layout on cleanup. Unknown candidates can remain visual-only previews; no server ownership or combat is granted. Saved weapon selections use stable source identifiers.
+
+The motion panel accepts an animation **bundle ID**, resolves all seven pose assets, and rejects invalid/incomplete bundles. Existing Community/Aura packs retain their original R15 requirement. While a local physical Fruit is held, its native `Animate.toolnone` clip is layered over locomotion; failed loads are reported instead of counted as ready. This does not recover the missing idle clips inside fruit models.
+
+Settings are isolated in `BloxCatalog_Visualizer_<placeId>.json`. Auto Execute defaults on for a new configuration; its control saves the user's preference. `potassium_autoexec.luau` is the separate bootstrap for Potassium's autoexec folder: it runs only in the Blox Fruits universe, respects saved OFF, avoids duplicate Catalog instances and clears its loading guard after a failed fetch. Existing unrelated autoexec files are not replaced. Actual executor startup/rejoin remains a separate verification step.
+
+Six Client Play suites and eight Python builder tests pass; a separate bootstrap fixture checks game/settings/duplicate gates and failed-load cleanup. Studio input verifies Avatar navigation and T hide/restore. Live Blox Fruits verification is recorded in `data/visualizer-port-check-2026-12-01.json`. Full companion/camera workflows, every avatar rig and every animation bundle are not exhaustively tested. Missing physical models, fruit/skin VFX and the previously unavailable fruit idle clips remain unresolved.
+
+Port provenance: user-owned `https://raw.githubusercontent.com/minztung24-pixel/virus-visualizer-loader/main/client.lua`, captured source SHA256 `FC1F3DA609E61EC7A679C608FF4513CC43B21551A4A7F73E98E96EA030D4BA16`. The original repository is unchanged. Captured game resources and private diagnostic files are not distributed.
+
 ## v12.28 All Shop, T shortcut and main Shop gift preview
 
 Inventory → Permanent has an All Shop ON/OFF control. ON reads the native Shop's actual Permanent Fruit offerings and adds missing local entries without equipping them or duplicating previous entries. OFF removes only the bulk operation's contribution, preserving manual additions and the existing Undo Clear batch. Native Owned remains a local cache preview, not permanent server ownership.

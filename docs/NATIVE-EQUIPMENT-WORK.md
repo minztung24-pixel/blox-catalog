@@ -24,7 +24,7 @@ Outer Shop gift selection/Store into Inventory currently unsupported. Any future
 
 Latest user observation: base Fruits lack models only for Oni, Magnet, Celestial, Dragon (East), Venom. Other fruits have models with mixed animation/VFX coverage. Fruit Skins remain a separate incomplete audit. Previous dated asset-load failures do not override this newer user observation.
 
-Latest scope correction: pursue only the physical Magnet model; defer physical Oni, Celestial, Dragon (East) and Venom at the user's request. Prioritize native motion/VFX on existing models. The current session's bounded replicated-resource scan finds Magnet arms but no physical Magnet model; arms must not substitute for the fruit.
+Latest scope correction: physical Magnet and Dragon (East) remain missing; physical Oni, Celestial and Venom are explicitly skipped. The user's latest list identifies missing motion on Control, Dragon, Dragon (West), Tiger and two skins, and missing FX on Kitsune, Bomb, Eagle, Phoenix, Dough, Magma and Creation. The current session's bounded replicated-resource scan finds Magnet arms but no physical Magnet model; arms must not substitute for the fruit.
 
 ## v12.28 controls and Shop preview
 
@@ -33,7 +33,16 @@ Latest scope correction: pursue only the physical Magnet model; defer physical O
 - Gift preview resolves native giftable products and atlas sprites through cached Shop and ItemConfig. EXP, Fragments, Products, game passes and Simulation Data use the same guarded local checkout. Non-giftable and unknown products fail closed; native current flags mark Instant Mastery, Respawn Bosses and Change Race non-giftable. Store into Inventory is not implemented by this preview.
 - Checkout remains visibly labeled as a local simulation. No real purchase, gift, stat increase or game-pass grant is performed.
 
-## Verification
+## v12.29 Visualizer port
+
+- Ported the user's Avatar, Community/Aura motion packs, complete local clone/companion controls and decorative titles into an isolated dark-purple Avatar panel. Original repository and unrelated startup files remain unchanged.
+- Gift hiding targets native GiftWindow recipient/search controls and restores visibility. B returns to Catalog; T/Right Shift tracks the active panel.
+- Loaded-source weapon previews create their own Tool and optional native metadata hotbar entry; they do not reuse Fruits. Native slot layout is restored after cleanup. All preview geometry has executable objects/component tags stripped.
+- Custom motion bundle IDs require all seven catalog animation types and resolve playable clip IDs through the existing avatar resolver. Native holding animation preserves the physical Fruit arm pose without changing Grip; readiness requires a loaded clip.
+- Separate Blox-only Auto Execute bootstrap honors saved OFF and duplicate guards. It must be installed independently of the original visualizer bootstrap.
+- Porting visual controls does not complete authored equipment stow poses, native cosmetic ability attachments, missing fruit/skin models or their model-specific idle/VFX resources.
+
+## Verification requirements
 
 - Add focused regressions for native state restoration, favorite actions, category generation and missing-metadata fallback.
 - Run Python builder checks and Luau/Studio tests where available.

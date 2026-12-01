@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-01",
+  "version": "12.29",
+  "scope": "Local visual previews only; no server grants, purchases or gifts",
+  "live": {
+    "checks": {
+      "avatarApplyRestore": true,
+      "returnToCatalog": true,
+      "cloneAndTitles": true,
+      "navigation": true,
+      "nativeHoldPose": true,
+      "fruitGripPreserved": true,
+      "independentWeapon": true,
+      "weaponCleanup": true
+    },
+    "passed": true,
+    "complete": true,
+    "nativeHotbarSlot": 3,
+    "version": "12.29",
+    "nativeHoldAnimationAvailable": true,
+    "selected": "rengoku",
+    "weaponDefinitions": 9,
+    "holdPose": "NativeToolNone"
+  },
+  "studio": {
+    "suites": [
+      "VisualizerPort",
+      "NativeItems",
+      "NativeAbilities",
+      "NativeShop",
+      "AllShop",
+      "ShopProducts"
+    ],
+    "allPassed": true,
+    "avatarNavigationAndTHideRestore": true,
+    "autoexecFixture": "Game/settings/duplicate gates, execution and failed-load guard cleanup passed"
+  },
+  "pythonBuilderTests": 8,
+  "notVerified": [
+    "Full companion placement/control/camera workflows",
+    "Every avatar rig",
+    "Full Community/Aura locomotion with held fruit",
+    "Arbitrary live bundle asset loading",
+    "Actual executor restart/rejoin"
+  ],
+  "unresolved": [
+    "Missing physical fruit and skin models",
+    "Fruit-specific idle clips and VFX",
+    "Native cosmetic ability attachments and authored stowed equipment poses"
+  ]
+}

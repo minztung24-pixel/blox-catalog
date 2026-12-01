@@ -8,6 +8,7 @@ local NativeDialogue = require(script.Parent.NativeDialogue)
 local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
 local FruitArchive = require(script.Parent.FruitArchive)
+local AvatarVisualizer = require(script.Parent.AvatarVisualizer)
 local UI = {}
 
 function UI.start()
@@ -15,13 +16,20 @@ function UI.start()
     local Input = game:GetService("UserInputService")
     local player = assert(Players.LocalPlayer, "Run the catalog on the client")
     local playerGui = player:WaitForChild("PlayerGui")
+    local env = type(getgenv) == "function" and getgenv() or _G
+    local oldVisualizer = env.__giftPlayerWeaponPicker
+    if game.GameId == 994732206 and playerGui:FindFirstChild("THTItemVisualizer")
+        and type(oldVisualizer) == "table" and type(oldVisualizer.stop) == "function" then
+        local stopped, why = pcall(oldVisualizer.stop, false)
+        if not stopped then warn("[Blox Catalog] Previous visualizer cleanup: " .. tostring(why)) end
+    end
     local previous = playerGui:FindFirstChild("BloxCatalogSim")
     if previous then previous:Destroy() end
     local colors = {
-        background = Color3.fromRGB(15, 17, 23), surface = Color3.fromRGB(34, 37, 49),
-        edge = Color3.fromRGB(44, 151, 204), text = Color3.fromRGB(241, 244, 250),
-        muted = Color3.fromRGB(169, 181, 197), green = Color3.fromRGB(9, 123, 82),
-        available = Color3.fromRGB(25, 54, 43), red = Color3.fromRGB(175, 52, 71),
+        background = Color3.fromRGB(20, 22, 31), surface = Color3.fromRGB(35, 38, 52),
+        edge = Color3.fromRGB(115, 86, 255), text = Color3.fromRGB(241, 241, 250),
+        muted = Color3.fromRGB(152, 156, 180), green = Color3.fromRGB(39, 163, 112),
+        available = Color3.fromRGB(47, 42, 65), red = Color3.fromRGB(175, 52, 71),
     }
     local accents = {Fruits = Color3.fromRGB(190, 55, 78), Permanent = Color3.fromRGB(48, 135, 220),
         ["Fruit Skins"] = Color3.fromRGB(175, 58, 162), Premium = Color3.fromRGB(121, 78, 180),
@@ -76,14 +84,15 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.28", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.28")
+    text(panel, "Title", "BLOX CATALOG v12.29", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.29")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
-    local openButton
+    local openButton, visualizer, utilityView
     local function setVisible(visible)
-        panel.Visible = visible
-        if modal then modal.Visible = visible end
+        panel.Visible = visible and not utilityView
+        if modal then modal.Visible = visible and not utilityView end
+        if visualizer and visualizer.alive then visualizer.gui.Enabled = visible and utilityView == true end
         openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
@@ -365,12 +374,17 @@ function UI.start()
             end, state.allShop.enabled and colors.green or colors.surface)
             text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
         end
-        local navigation = {"Inventory", "Added"}
+        local navigation = {"Inventory", "Added", "Avatar"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
             if flags[key] then table.insert(navigation, key) end
         end
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
+                if key == "Avatar" then
+                    if visualizer and visualizer.alive then utilityView = true; setVisible(true)
+                    else tell("Visualizer đang khởi tạo; thử lại sau một chút.")end
+                    return
+                end
                 tab = key; category = key == "Visual" and "Swords" or key == "Gift Perm" and "Permanent" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()
             end, key == tab and colors.edge or nil)
@@ -602,7 +616,7 @@ function UI.start()
     table.insert(connections, Input.InputBegan:Connect(function(key, processed)
         if processed or Input:GetFocusedTextBox() then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(not panel.Visible)
+        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
     local dragging, origin, start, moved
@@ -643,6 +657,7 @@ function UI.start()
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
     gui.Destroying:Connect(function()
         alive = false
+        if visualizer then visualizer.stop(false) end
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
@@ -663,6 +678,40 @@ function UI.start()
         if not ok then warn("[Blox Catalog] Fruit capture not saved: "..id.." / "..tostring(message))end
     end)
     resize(); refreshModels()
+    task.spawn(function()
+        local function catalogView()
+            if alive then utilityView = false; setVisible(true)end
+        end
+        local function prepareWeaponHost(tool,name)
+            local function normalized(value)return value:lower():gsub("[^%w]","")end
+            local selected
+            for _,category in ipairs({"Swords","Guns","Skills"})do
+                for _,item in ipairs(Catalog.databases[category])do
+                    if normalized(item.name)==normalized(name)then selected=item;break end
+                end
+                if selected then break end
+            end
+            if not selected then
+                for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+                    for _,real in ipairs(root:GetChildren())do
+                        if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and (real.ToolTip=="Sword"or real.ToolTip=="Gun")then
+                            selected=Catalog.byId[tostring(real:GetAttribute("ItemId"))];if selected then break end
+                        end
+                    end
+                    if selected then break end
+                end
+            end
+            if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
+        end
+        local ok, value = pcall(AvatarVisualizer.start, {startHidden = true, onCatalog = catalogView, onClose = catalogView,prepareWeaponHost=prepareWeaponHost})
+        if ok then
+            visualizer = value
+            if not alive then visualizer.stop(false)end
+        else
+            warn("[Blox Catalog] Visualizer startup failed: " .. tostring(value))
+            tell("Visualizer chưa khởi tạo: " .. tostring(value))
+        end
+    end)
     return gui
 end
 

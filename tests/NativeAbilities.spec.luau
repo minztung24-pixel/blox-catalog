@@ -69,6 +69,17 @@ return function(Abilities)
                 "The native Backpack observes the Tool's DragonType attribute")
         end
         assert(binding:remove(dragon.id))
+        local preview=Instance.new("Tool",backpack)
+        preview:SetAttribute("BloxCatalogVisualWeapon",true);preview:SetAttribute("BloxCatalogOwned",true)
+        local cleanup=binding:previewTool(preview,{id="1132",name="Pole (1st Form)",category="Swords"})
+        assert(preview:GetAttribute("ItemId")==1132 and preview.ToolTip=="Sword"and calls[#calls].slot==3)
+        assert(preview.Level.Value==1 and not state.items["1132"].tool,"Appearance preview does not replace inventory equipment state")
+        cleanup();cleanup();assert(not preview.Parent,"Native hotbar preview cleanup is idempotent")
+        local denied=Instance.new("Tool",backpack);denied:SetAttribute("BloxCatalogVisualWeapon",true)
+        local savedPlace=api.place;api.place=function()error("fixture placement failure")end
+        assert(not pcall(binding.previewTool,binding,denied,{id="1132",name="Pole (1st Form)",category="Swords"}))
+        assert(not denied.Parent and api.data[denied]==nil,"Failed placement rolls back the preview")
+        api.place=savedPlace
         binding:close(true)
         assert(original.Parent==backpack and original.Name=="Real melee"and original.Enabled and closed==1)
         assert(not state.items[second.id].tool and state.items[second.id].count==1)

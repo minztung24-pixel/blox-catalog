@@ -133,6 +133,37 @@ end
 function NativeAbilities.new(state,player,connector)
     local binding={slots={}}
     local api,stash
+    function binding:previewTool(tool,item)
+        assert(tool:GetAttribute("BloxCatalogVisualWeapon"),"Only independent local weapon previews")
+        if not api then api=(connector or connect)(player)end
+        local metadata=api:resolve(item)
+        local originals={}
+        for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+            for _,real in ipairs(root:GetChildren())do
+                if real:IsA("Tool")and real~=tool and not real:GetAttribute("BloxCatalogVisualWeapon")then
+                    local slot=api:slot(real);if slot then table.insert(originals,{tool=real,slot=slot})end
+                end
+            end
+        end
+        tool.Name=metadata.name;tool.ToolTip=metadata.tooltip
+        tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogAbility",true)
+        tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
+        for name,value in pairs({Level=metadata.mastery,Exp=metadata.exp})do
+            local scalar=Instance.new("IntValue");scalar.Name=name;scalar.Value=value;scalar.Parent=tool
+        end
+        api.data[tool]=metadata.combat
+        local closed=false
+        local function cleanup()
+            if closed then return end;closed=true
+            api.data[tool]=nil;tool:Destroy()
+            if not api.closed then for _,saved in ipairs(originals)do
+                if saved.tool.Parent then pcall(api.place,api,saved.tool,saved.slot)end
+            end end
+        end
+        local called,ok,message=pcall(api.place,api,tool,slots[item.category]or 3)
+        if not called or not ok then cleanup();error((called and message or ok)or "Native hotbar placement failed")end
+        return cleanup
+    end
     function binding:removeCategory(item)
         local entry=self.slots[slots[item.category]]
         if entry then return self:remove(entry.id)end
