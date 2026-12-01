@@ -9,7 +9,7 @@ if type(readfile) == "function" then
     local read, raw = pcall(readfile, settingsPath)
     if read then
         local decoded, data = pcall(game:GetService("HttpService").JSONDecode, game:GetService("HttpService"), raw)
-        if not decoded or type(data) ~= "table" then warn("[Blox Catalog] Autoexec settings invalid"); return end
+        if not decoded or type(data) ~= "table" then warn("[Catalog] Autoexec settings invalid"); return end
         if type(data.autoExecute) == "boolean" then enabled = data.autoExecute end
     end
 end
@@ -19,7 +19,7 @@ if env.__BloxCatalogAutoStarting or player.PlayerGui:FindFirstChild("BloxCatalog
 env.__BloxCatalogAutoStarting = true
 env.__BloxCatalogVisualizerAutoStarted = true
 local ok, problem = pcall(function()
-    assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/blox-catalog/main/client.lua")))()
+    assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua")))()
 end)
 env.__BloxCatalogAutoStarting = nil
-if not ok then env.__BloxCatalogVisualizerAutoStarted = nil; warn("[Blox Catalog] " .. tostring(problem)) end
+if not ok then env.__BloxCatalogVisualizerAutoStarted = nil; warn("[Catalog] " .. tostring(problem)) end

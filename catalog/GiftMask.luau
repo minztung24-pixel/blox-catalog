@@ -37,7 +37,12 @@ function GiftMask.new(playerGui, getPlayers)
         local navigation = content and content:FindFirstChild("Navigation")
         local search = navigation and navigation:FindFirstChild("SearchFrame")
         local box = search and search:FindFirstChild("TextBox")
-        local hidden=self.hidden and not (box and box:IsA("TextBox")and box.Text:find("%S"))
+        if box and box:IsA("TextBox")and box.Text:find("%S")then
+            -- Search has already filtered these rows; restoring old visibility would undo it.
+            table.clear(saved)
+            return
+        end
+        local hidden=self.hidden
         local current={}
         if list and hidden then
             local players=getPlayers()
@@ -61,7 +66,7 @@ function GiftMask.new(playerGui, getPlayers)
     end)
     function self:close()
         connection:Disconnect()
-        for row in pairs(saved)do restore(row)end
+        self:setHidden(false)
     end
     return self
 end

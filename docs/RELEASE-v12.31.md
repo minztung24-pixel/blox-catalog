@@ -1,4 +1,4 @@
-# Blox Catalog 12.31
+# Catalog 12.31
 
 ## Hotbar và kích thước vũ khí
 
@@ -14,7 +14,7 @@ Bỏ chuyển động tự xoay C0 vai. Dùng clip attack/slash/swing trong ngu�
 
 ## Apply Avatar
 
-Dùng toàn bộ model đầu/thân của username thay cho chỉ ghép mỹ phẩm lên thân cũ. Chuẩn hóa chiều cao của model hiển thị theo thân Blox Fruits; giữ hình dáng, phụ kiện và đầu nguồn. Không đổi kích thước hay C0/C1 của thân thật. Đã kiểm tra luồng Apply trực tiếp; chưa đối chiếu hình ảnh mọi username đặc biệt.
+Dùng toàn bộ model đầu/thân của username thay cho chỉ ghép mỹ phẩm lên thân cũ. Chuẩn hóa chiều cao của model hiển thị theo thân Catalog; giữ hình dáng, phụ kiện và đầu nguồn. Không đổi kích thước hay C0/C1 của thân thật. Đã kiểm tra luồng Apply trực tiếp; chưa đối chiếu hình ảnh mọi username đặc biệt.
 
 ## Fruit và skin
 
@@ -29,3 +29,5 @@ Chạy bản cục bộ:
 ```lua
 loadstring(readfile("blox-catalog-sim-v12.31.lua"))()
 ```
+
+Đã công khai đúng gói 22 tệp sau khi người dùng xác nhận. GitHub main: 7f5b03bc0d00f17f15e44fc4ed185aa71ac71b65. Đã xác minh cây tệp, loader, đích autoexec và nội dung raw client khớp bản 12.31 đã kiểm tra. Chưa thử lại bằng một lần rejoin thật.

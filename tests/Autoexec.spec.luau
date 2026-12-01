@@ -10,7 +10,7 @@ return function(run)
             assert(name=="HttpService");return game.HttpService
         end
         function fake:HttpGet(url)
-            assert(url=="https://raw.githubusercontent.com/minztung24-pixel/blox-catalog/main/client.lua")
+            assert(url=="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/client.lua")
             calls+=1;if options.failure then error("Fixture network failure")end
             return "fixture"
         end

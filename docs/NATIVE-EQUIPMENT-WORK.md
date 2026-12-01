@@ -18,7 +18,7 @@ User approved implementation after finishing the requirements list. Use existing
 
 ## Shop gift preview
 
-Outer Shop gift selection/Store into Inventory currently unsupported. Any future preview must remain visibly distinguishable from a real purchase/gift; do not disguise it as Roblox payment confirmation.
+Outer Shop gift selection/Store into Inventory currently unsupported. Any future preview must remain visibly distinguishable from a real purchase/gift; do not disguise it as platform payment confirmation.
 
 ## Fruit resources
 

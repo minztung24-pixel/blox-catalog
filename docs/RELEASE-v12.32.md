@@ -1,8 +1,8 @@
-# Blox Catalog 12.32
+# Catalog 12.32
 
 ## Tỷ lệ Apply Avatar
 
-Dùng rig thực tế và sáu giá trị scale từ HumanoidDescription của nhân vật đang chơi Blox Fruits. Kích thước bổ sung được hiệu chỉnh theo HumanoidRootPart thay cho ép mọi model về cùng chiều cao. Đầu lớn, thân thấp và hình dáng đặc biệt của avatar vẫn giữ tỷ lệ riêng. Không thay Size, C0 hoặc C1 của nhân vật thật.
+Dùng rig thực tế và sáu giá trị scale từ HumanoidDescription của nhân vật đang chơi Catalog. Kích thước bổ sung được hiệu chỉnh theo HumanoidRootPart thay cho ép mọi model về cùng chiều cao. Đầu lớn, thân thấp và hình dáng đặc biệt của avatar vẫn giữ tỷ lệ riêng. Không thay Size, C0 hoặc C1 của nhân vật thật.
 
 Đã kiểm tra Apply/khôi phục trong game với tài khoản đang chơi và username đang nhập: R15, sai lệch kích thước bộ phận tối đa bằng 0 trong phép kiểm tra, thân thật không bị sửa. Không dùng danh sách username cố định làm chuẩn.
 

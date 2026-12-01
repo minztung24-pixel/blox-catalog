@@ -1,0 +1,14 @@
+{
+  "version": "12.33",
+  "date": "2026-12-02",
+  "checks": {
+    "GiftMask": "passed; old code reproduced stale row restoration",
+    "Autoexec": "passed; renamed loader and saved settings/duplicate/failure guards",
+    "PythonBuilder": 8,
+    "Branding": "repository name and description Catalog; generic README and documentation; updated loader links"
+  },
+  "live": "12.33 loaded; native Gift Open unavailable in diagnostic context; Enter search not yet verified",
+  "limits": [
+    "Public source, commit history and old redirects remain discoverable"
+  ]
+}

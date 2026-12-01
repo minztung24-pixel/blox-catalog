@@ -1,4 +1,4 @@
--- Blox Catalog v12.32 simulator. Snapshot place version 4632.
+-- Catalog v12.33 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -3369,7 +3369,12 @@ function GiftMask.new(playerGui, getPlayers)
         local navigation = content and content:FindFirstChild("Navigation")
         local search = navigation and navigation:FindFirstChild("SearchFrame")
         local box = search and search:FindFirstChild("TextBox")
-        local hidden=self.hidden and not (box and box:IsA("TextBox")and box.Text:find("%S"))
+        if box and box:IsA("TextBox")and box.Text:find("%S")then
+            -- Search has already filtered these rows; restoring old visibility would undo it.
+            table.clear(saved)
+            return
+        end
+        local hidden=self.hidden
         local current={}
         if list and hidden then
             local players=getPlayers()
@@ -3393,7 +3398,7 @@ function GiftMask.new(playerGui, getPlayers)
     end)
     function self:close()
         connection:Disconnect()
-        for row in pairs(saved)do restore(row)end
+        self:setHidden(false)
     end
     return self
 end
@@ -9102,7 +9107,7 @@ for key,button in pairs(developerColors) do
             ..": "..developerColorLabels[key])
     end)
 end
-local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/blox-catalog/main/potassium_autoexec.luau"
+local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/potassium_autoexec.luau"
 local function paintAutoExecute()
     autoExecuteButton.Text="   Auto Execute  •  "..(settings.autoExecute and "BẬT" or "TẮT")
     autoExecuteButton.BackgroundColor3=settings.autoExecute
@@ -11276,8 +11281,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.32", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.32")
+    text(panel, "Title", "CATALOG v12.33", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.33")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer

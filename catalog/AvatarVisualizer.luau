@@ -779,7 +779,7 @@ for key,button in pairs(developerColors) do
             ..": "..developerColorLabels[key])
     end)
 end
-local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/blox-catalog/main/potassium_autoexec.luau"
+local autoExecuteUrl="https://raw.githubusercontent.com/minztung24-pixel/catalog/main/potassium_autoexec.luau"
 local function paintAutoExecute()
     autoExecuteButton.Text="   Auto Execute  •  "..(settings.autoExecute and "BẬT" or "TẮT")
     autoExecuteButton.BackgroundColor3=settings.autoExecute
