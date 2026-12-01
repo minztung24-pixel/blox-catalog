@@ -1,4 +1,6 @@
-# Blox Catalog simulator — v12.31
+# Blox Catalog simulator — v12.32
+
+12.32: Apply Avatar dùng rig và sáu tỷ lệ của nhân vật thật trong Blox Fruits, hiệu chỉnh kích thước theo HumanoidRootPart và giữ dáng riêng của avatar. Control mới dùng controller chuyển động/FX gốc. Eagle khôi phục thuộc tính burst bị cache cũ xóa; cache mới giữ EmitCount/EmitDelay. Kiểm tra và các mục còn thiếu tại [RELEASE-v12.32.md](../docs/RELEASE-v12.32.md).
 
 12.31: Gift ẩn các dòng người chơi trước mỗi khung hình, giữ Store và tìm kiếm Global. Apply Avatar hiển thị toàn bộ đầu/thân của username, chuẩn hóa chiều cao theo thân Blox Fruits và giữ nguyên khớp nhân vật thật. Vũ khí được chỉnh theo chiều dài lớn nhất 6 studs, che cả icon native dựng lại và khôi phục khi OFF. Chém dùng AnimationTrack từ mẫu nếu có, hoặc clip toolslash sẵn có của nhân vật; không xoay C0 vai. Metadata hotbar dùng Tool có sẵn để game không tự cất mẫu chưa sở hữu. Xem giới hạn và kiểm tra tại [RELEASE-v12.31.md](../docs/RELEASE-v12.31.md).
 

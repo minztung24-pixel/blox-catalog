@@ -1,6 +1,7 @@
 -- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = require(script.Parent.GiftMask)
 local MotionPacks = require(script.Parent.MotionPacks)
+local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
@@ -1830,20 +1831,7 @@ local function createRoomBodyDisplay(api)
         model.Name = "BloxCatalogVisualBodyDisplay"
         local renderer = model:FindFirstChildOfClass("Humanoid")
         if game.GameId==994732206 then
-            local function height(character)
-                local root=assert(character:FindFirstChild("HumanoidRootPart"))
-                local low,high=math.huge,-math.huge
-                for _,part in ipairs(character:GetChildren())do
-                    if groups[part.Name]and part:IsA("BasePart")then
-                        local y=root.CFrame:PointToObjectSpace(part.Position).Y
-                        low=math.min(low,y-part.Size.Y/2);high=math.max(high,y+part.Size.Y/2)
-                    end
-                end
-                return high-low
-            end
-            local sourceHeight,targetHeight=height(model),height(snapshot.character)
-            assert(sourceHeight>0 and targetHeight>0,"Không đo được tỉ lệ thân avatar")
-            model:ScaleTo(model:GetScale()*targetHeight/sourceHeight)
+            AvatarBody.fit(model,snapshot.character)
         end
         local root = model:FindFirstChild("HumanoidRootPart")
         if not renderer or not root then error("Bộ thân nguồn chưa tải đủ") end
@@ -2631,9 +2619,10 @@ local function applyAvatar(rawUsername)
             if okRoom and roomModel then roomModel:Destroy() end
             state.avatarBusy=false; return
         end
-        if okRoom and roomModel and (accountRig == "R6" or accountRig == "R15") then
+        local desiredRig=game.GameId==994732206 and humanoid.RigType.Name or accountRig
+        if okRoom and roomModel and (desiredRig == "R6" or desiredRig == "R15") then
             local roomHumanoid = roomModel:FindFirstChildOfClass("Humanoid")
-            if not roomHumanoid or roomHumanoid.RigType.Name ~= accountRig then
+            if not roomHumanoid or roomHumanoid.RigType.Name ~= desiredRig then
                 roomModel:Destroy()
                 roomModel, roomData = nil, nil
             end
@@ -2662,12 +2651,13 @@ local function applyAvatar(rawUsername)
             targetData[field] = description[field]
         end
         local hasAccountRig = accountRig == "R6" or accountRig == "R15"
-        targetData.sourceRig = hasAccountRig and accountRig or humanoid.RigType.Name
-        targetData.forceFullRig = hasAccountRig
-            and accountRig ~= humanoid.RigType.Name
+        targetData.sourceRig = game.GameId==994732206 and humanoid.RigType.Name
+            or hasAccountRig and accountRig or humanoid.RigType.Name
+        targetData.forceFullRig = targetData.sourceRig ~= humanoid.RigType.Name
         targetData.useBody = true
         local modelRig = targetData.sourceRig == "R15" and Enum.HumanoidRigType.R15
             or Enum.HumanoidRigType.R6
+        if game.GameId==994732206 then modelRig=AvatarBody.configure(description,humanoid)end
         pcall(function() description.UseAvatarSettings = false end)
         okModel, model = pcall(function()
             return Players:CreateHumanoidModelFromDescriptionAsync(description, modelRig)

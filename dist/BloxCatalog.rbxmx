@@ -1521,8 +1521,65 @@ function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
     return function()closed=true;connection:Disconnect()end
 end
 
+function Equipment.controlMotion(tool,notify,play)
+    local fruit=tool:FindFirstChild("Fruit")
+    if not tool:GetAttribute("BloxCatalogOwned")or tostring(tool:GetAttribute("ItemId"))~="1409"
+        or not fruit or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
+    local motion={closed=false,epoch=0}
+    local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
+    local function fail(message,epoch)
+        if not active(epoch)then return end
+        tool:SetAttribute("BloxCatalogAnimationStatus","Failed")
+        tool:SetAttribute("BloxCatalogAnimationError",tostring(message))
+        notify("Control visual unavailable: "..tostring(message))
+    end
+    function motion:setActive(held)
+        if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
+        self.held=held;self.epoch+=1
+        tool:SetAttribute("BloxCatalogAnimationStatus",held and "Loading"or "Stopped")
+        tool:SetAttribute("BloxCatalogAnimationError",nil)
+        if not held then return end
+        local epoch=self.epoch
+        task.defer(function()
+            local ok,effect=pcall(function()
+                return play or require(game.ReplicatedStorage.EffectContainer.ControlRework.PhysicalFruit)
+            end)
+            if not active(epoch)then return end
+            if not ok or type(effect)~="function"then fail(effect,epoch);return end
+            -- The native controller cleans up its orbit/FX when this owned Tool leaves Workspace.
+            task.spawn(function()
+                local worked,message=pcall(effect,{Fruit=fruit})
+                if not worked then fail(message,epoch)end
+            end)
+            local deadline=os.clock()+8
+            while active(epoch)and tool:GetAttribute("BloxCatalogAnimationStatus")~="Failed"do
+                for _,node in ipairs(fruit:GetDescendants())do
+                    if node:IsA("Animator")then
+                        for _,track in ipairs(node:GetPlayingAnimationTracks())do
+                            if track.IsPlaying and track.Length&gt;0 then
+                                tool:SetAttribute("BloxCatalogAnimationStatus","Ready")
+                                tool:SetAttribute("BloxCatalogNativeFruitVisuals","ControlRework.PhysicalFruit")
+                                notify("Control native animation and FX ready")
+                                return
+                            end
+                        end
+                    end
+                end
+                if os.clock()&gt;deadline then fail("Native animation load timed out",epoch);return end
+                task.wait(.03)
+            end
+        end)
+    end
+    function motion:close()
+        self.closed=true;self.held=false;self.epoch+=1
+    end
+    return motion
+end
+
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
+    local native=Equipment.controlMotion(tool,notify)
+    if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8
     local rigs = {}
@@ -1876,6 +1933,25 @@ function FruitAnimations.signature(root)
     return string.format("%08x:%d",hash,#lines)
 end
 
+function FruitAnimations.restoreEagleFX(tool,item)
+    if item.id~="1425"or not tool:GetAttribute("BloxCatalogOwned")or FruitAnimations.signature(tool)~="afe45137:77"then return false end
+    -- Old archives stripped these authored counts; the exact imported Eagle rig retains them.
+    local counts={ ["rbxassetid://11995386251"]=1,["rbxassetid://94533953199958"]=3,
+        ["rbxassetid://16725595658"]=2,["rbxassetid://114741355700935"]=6,
+        ["rbxassetid://17737739756"]=2,["rbxassetid://17737732292"]=2,["rbxassetid://17737733481"]=2 }
+    local emitters={}
+    for _,node in ipairs(tool:GetDescendants())do if node:IsA("ParticleEmitter")then
+        if not counts[node.Texture]then return false end
+        table.insert(emitters,node)
+    end end
+    if #emitters~=12 then return false end
+    for _,node in ipairs(emitters)do
+        if node:GetAttribute("EmitCount")==nil then node:SetAttribute("EmitCount",counts[node.Texture])end
+        if node:GetAttribute("EmitDelay")==nil then node:SetAttribute("EmitDelay",0)end
+    end
+    return true
+end
+
 function FruitAnimations.apply(tool,item)
     local reference=FruitAnimations.references[item.id]
     if not (item.category=="Fruits" or item.isPhysicalFruit) or not reference then return false end
@@ -1893,6 +1969,7 @@ end
 return FruitAnimations
 
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">FruitVisuals</string><ProtectedString name="Source">local FruitVisuals={}
+local burstLimits={EmitCount=200,EmitDelay=5}
 local props={
     Tool={"Grip","TextureId","ToolTip","RequiresHandle","CanBeDropped","Enabled","ManualActivationOnly"},
     BasePart={"CFrame","Size","Transparency","Color","Material","MaterialVariant","Reflectance","LocalTransparencyModifier"},
@@ -1941,11 +2018,19 @@ local function encode(value,indices)
 end
 local function read(root)
     local all=nodes(root)
-    local indices,shape,values,overrides={},{},{},{}
+    local indices,shape,values,overrides,emitterAttributes={},{},{},{},{}
     for i,node in ipairs(all)do indices[node]=i end
     for i,node in ipairs(all)do shape[i]={class=node.ClassName,name=node.Name,parent=indices[node.Parent]or 0}end
     for i,node in ipairs(all)do
         values[i]={}
+        if node:IsA("ParticleEmitter")then
+            local attributes={}
+            for key,limit in pairs(burstLimits)do
+                local value=node:GetAttribute(key)
+                if type(value)=="number"and value==value and value&gt;=0 and value&lt;=limit then attributes[key]=value end
+            end
+            if next(attributes)then table.insert(emitterAttributes,{node=i,values=attributes})end
+        end
         for class,fields in pairs(props)do if node:IsA(class)then
             for _,property in ipairs(fields)do
                 -- SurfaceAppearance's legacy map strings require PluginSecurity; Content maps are publicly readable.
@@ -1960,7 +2045,7 @@ local function read(root)
             end
         end end
     end
-    return {shape=shape,values=values},overrides
+    return {shape=shape,values=values},overrides,emitterAttributes
 end
 local function equivalent(a,b)
     if type(a)~=type(b)then return false end
@@ -1975,14 +2060,14 @@ function FruitVisuals.differences(a,b)
     return equivalent(a,b)and {}or {"Archive visual/rig properties differ"}
 end
 function FruitVisuals.metadata(root)
-    local expected,overrides=read(root)
+    local expected,overrides,emitterAttributes=read(root)
     local id=tostring(root:GetAttribute("ItemId")or "")
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
-    return {schemaVersion=1,id=id,expected=expected,overrides=overrides}
+    return {schemaVersion=1,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
 end
 function FruitVisuals.describe(root,key)
-    local expected,overrides=read(root)
-    return {schemaVersion=1,id=key,expected=expected,overrides=overrides}
+    local expected,overrides,emitterAttributes=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
 end
 function FruitVisuals.restoreVisual(root,meta)
     assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
@@ -1994,6 +2079,18 @@ function FruitVisuals.restoreVisual(root,meta)
         local shape=meta.expected.shape[i]
         assert(type(shape)=="table"and shape.class==node.ClassName and shape.name==node.Name
             and shape.parent==(indices[node.Parent]or 0),"Archive hierarchy/identity differs")
+    end
+    if meta.emitterAttributes then
+        assert(type(meta.emitterAttributes)=="table"and #meta.emitterAttributes&lt;=3000,"Invalid emitter attributes")
+        for _,entry in ipairs(meta.emitterAttributes)do
+            local node=all[entry.node]
+            assert(node and node:IsA("ParticleEmitter")and type(entry.values)=="table","Invalid emitter target")
+            for key,value in pairs(entry.values)do
+                local limit=burstLimits[key]
+                assert(limit and type(value)=="number"and value==value and value&gt;=0 and value&lt;=limit,"Invalid burst attribute")
+                node:SetAttribute(key,value)
+            end
+        end
     end
     assert(type(meta.overrides)=="table"and #meta.overrides&lt;=30000,"Invalid archive overrides")
     for _,entry in ipairs(meta.overrides)do
@@ -2112,11 +2209,15 @@ function FruitArchive.new(ops,onResult)
             local all={copy}
             for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
             for _,node in ipairs(all)do
-                for key in pairs(node:GetAttributes())do node:SetAttribute(key,nil)end
                 if node:IsA("ValueBase")or node:IsA("TouchTransmitter")then node:Destroy()end
             end
             copy:SetAttribute("ItemId",tonumber(item.id));copy:SetAttribute("BloxCatalogOwned",true)
             local metadata=FruitVisuals.metadata(copy)
+            all={copy};for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
+            for _,node in ipairs(all)do
+                for key in pairs(node:GetAttributes())do node:SetAttribute(key,nil)end
+            end
+            FruitVisuals.restore(copy,metadata,item.id)
             local json=Http:JSONEncode(metadata);assert(#json&lt;=2*1024*1024,"Capture metadata too large")
             local file="blox-catalog-captured-fruit-"..item.id.."-"..Http:GenerateGUID(false):gsub("-","")..".rbxm"
             local entry={file=file,metadata=file:gsub("%.rbxm$",".json")}
@@ -2323,6 +2424,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
             local restored,message=self.archive:load(item)
             self.loading[item.id]=nil
             if restored then
+                FruitAnimations.restoreEagleFX(restored,item)
                 if self.closed or self.models[item.id]then restored:Destroy()
                 else restored.Parent=root;self.models[item.id]=restored;self.archived[item.id]=true end
                 return self.models[item.id]
@@ -3300,6 +3402,25 @@ function MotionPacks.holdFruit(player, active)
     return function() connection:Disconnect(); stop() end
 end
 return MotionPacks
+</ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarBody</string><ProtectedString name="Source">local AvatarBody={}
+
+function AvatarBody.configure(description,humanoid)
+    local native=humanoid:GetAppliedDescription()
+    for _,key in ipairs({"HeightScale","WidthScale","DepthScale","HeadScale","BodyTypeScale","ProportionScale"})do
+        description[key]=native[key]
+    end
+    native:Destroy()
+    return humanoid.RigType
+end
+
+function AvatarBody.fit(model,character)
+    local root=assert(model:FindFirstChild("HumanoidRootPart"),"Avatar root missing")
+    local native=assert(character:FindFirstChild("HumanoidRootPart"),"Native root missing")
+    -- The game can apply an additional uniform size change after its description.
+    model:ScaleTo(model:GetScale()*native.Size.X/root.Size.X)
+end
+
+return AvatarBody
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarTitles</string><ProtectedString name="Source">local function createDeveloperNameplate(api)
 	assert(type(api) == "table", "createDeveloperNameplate requires an api table")
 	for _, field in ipairs({ "Instance", "UDim2", "Color3", "Enum", "TweenService" }) do
@@ -8112,6 +8233,7 @@ return AvatarClones
 </ProtectedString></Properties></Item><Item class="ModuleScript"><Properties><string name="Name">AvatarVisualizer</string><ProtectedString name="Source">-- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = require(script.Parent.GiftMask)
 local MotionPacks = require(script.Parent.MotionPacks)
+local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
@@ -9941,20 +10063,7 @@ local function createRoomBodyDisplay(api)
         model.Name = "BloxCatalogVisualBodyDisplay"
         local renderer = model:FindFirstChildOfClass("Humanoid")
         if game.GameId==994732206 then
-            local function height(character)
-                local root=assert(character:FindFirstChild("HumanoidRootPart"))
-                local low,high=math.huge,-math.huge
-                for _,part in ipairs(character:GetChildren())do
-                    if groups[part.Name]and part:IsA("BasePart")then
-                        local y=root.CFrame:PointToObjectSpace(part.Position).Y
-                        low=math.min(low,y-part.Size.Y/2);high=math.max(high,y+part.Size.Y/2)
-                    end
-                end
-                return high-low
-            end
-            local sourceHeight,targetHeight=height(model),height(snapshot.character)
-            assert(sourceHeight&gt;0 and targetHeight&gt;0,"Không đo được tỉ lệ thân avatar")
-            model:ScaleTo(model:GetScale()*targetHeight/sourceHeight)
+            AvatarBody.fit(model,snapshot.character)
         end
         local root = model:FindFirstChild("HumanoidRootPart")
         if not renderer or not root then error("Bộ thân nguồn chưa tải đủ") end
@@ -10742,9 +10851,10 @@ local function applyAvatar(rawUsername)
             if okRoom and roomModel then roomModel:Destroy() end
             state.avatarBusy=false; return
         end
-        if okRoom and roomModel and (accountRig == "R6" or accountRig == "R15") then
+        local desiredRig=game.GameId==994732206 and humanoid.RigType.Name or accountRig
+        if okRoom and roomModel and (desiredRig == "R6" or desiredRig == "R15") then
             local roomHumanoid = roomModel:FindFirstChildOfClass("Humanoid")
-            if not roomHumanoid or roomHumanoid.RigType.Name ~= accountRig then
+            if not roomHumanoid or roomHumanoid.RigType.Name ~= desiredRig then
                 roomModel:Destroy()
                 roomModel, roomData = nil, nil
             end
@@ -10773,12 +10883,13 @@ local function applyAvatar(rawUsername)
             targetData[field] = description[field]
         end
         local hasAccountRig = accountRig == "R6" or accountRig == "R15"
-        targetData.sourceRig = hasAccountRig and accountRig or humanoid.RigType.Name
-        targetData.forceFullRig = hasAccountRig
-            and accountRig ~= humanoid.RigType.Name
+        targetData.sourceRig = game.GameId==994732206 and humanoid.RigType.Name
+            or hasAccountRig and accountRig or humanoid.RigType.Name
+        targetData.forceFullRig = targetData.sourceRig ~= humanoid.RigType.Name
         targetData.useBody = true
         local modelRig = targetData.sourceRig == "R15" and Enum.HumanoidRigType.R15
             or Enum.HumanoidRigType.R6
+        if game.GameId==994732206 then modelRig=AvatarBody.configure(description,humanoid)end
         pcall(function() description.UseAvatarSettings = false end)
         okModel, model = pcall(function()
             return Players:CreateHumanoidModelFromDescriptionAsync(description, modelRig)
@@ -11071,8 +11182,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.31", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.31")
+    text(panel, "Title", "BLOX CATALOG v12.32", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.32")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer

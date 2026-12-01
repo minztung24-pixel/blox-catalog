@@ -82,11 +82,15 @@ function FruitArchive.new(ops,onResult)
             local all={copy}
             for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
             for _,node in ipairs(all)do
-                for key in pairs(node:GetAttributes())do node:SetAttribute(key,nil)end
                 if node:IsA("ValueBase")or node:IsA("TouchTransmitter")then node:Destroy()end
             end
             copy:SetAttribute("ItemId",tonumber(item.id));copy:SetAttribute("BloxCatalogOwned",true)
             local metadata=FruitVisuals.metadata(copy)
+            all={copy};for _,node in ipairs(copy:GetDescendants())do table.insert(all,node)end
+            for _,node in ipairs(all)do
+                for key in pairs(node:GetAttributes())do node:SetAttribute(key,nil)end
+            end
+            FruitVisuals.restore(copy,metadata,item.id)
             local json=Http:JSONEncode(metadata);assert(#json<=2*1024*1024,"Capture metadata too large")
             local file="blox-catalog-captured-fruit-"..item.id.."-"..Http:GenerateGUID(false):gsub("-","")..".rbxm"
             local entry={file=file,metadata=file:gsub("%.rbxm$",".json")}

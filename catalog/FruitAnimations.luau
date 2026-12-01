@@ -58,6 +58,25 @@ function FruitAnimations.signature(root)
     return string.format("%08x:%d",hash,#lines)
 end
 
+function FruitAnimations.restoreEagleFX(tool,item)
+    if item.id~="1425"or not tool:GetAttribute("BloxCatalogOwned")or FruitAnimations.signature(tool)~="afe45137:77"then return false end
+    -- Old archives stripped these authored counts; the exact imported Eagle rig retains them.
+    local counts={ ["rbxassetid://11995386251"]=1,["rbxassetid://94533953199958"]=3,
+        ["rbxassetid://16725595658"]=2,["rbxassetid://114741355700935"]=6,
+        ["rbxassetid://17737739756"]=2,["rbxassetid://17737732292"]=2,["rbxassetid://17737733481"]=2 }
+    local emitters={}
+    for _,node in ipairs(tool:GetDescendants())do if node:IsA("ParticleEmitter")then
+        if not counts[node.Texture]then return false end
+        table.insert(emitters,node)
+    end end
+    if #emitters~=12 then return false end
+    for _,node in ipairs(emitters)do
+        if node:GetAttribute("EmitCount")==nil then node:SetAttribute("EmitCount",counts[node.Texture])end
+        if node:GetAttribute("EmitDelay")==nil then node:SetAttribute("EmitDelay",0)end
+    end
+    return true
+end
+
 function FruitAnimations.apply(tool,item)
     local reference=FruitAnimations.references[item.id]
     if not (item.category=="Fruits" or item.isPhysicalFruit) or not reference then return false end

@@ -1,4 +1,5 @@
 local FruitVisuals={}
+local burstLimits={EmitCount=200,EmitDelay=5}
 local props={
     Tool={"Grip","TextureId","ToolTip","RequiresHandle","CanBeDropped","Enabled","ManualActivationOnly"},
     BasePart={"CFrame","Size","Transparency","Color","Material","MaterialVariant","Reflectance","LocalTransparencyModifier"},
@@ -47,11 +48,19 @@ local function encode(value,indices)
 end
 local function read(root)
     local all=nodes(root)
-    local indices,shape,values,overrides={},{},{},{}
+    local indices,shape,values,overrides,emitterAttributes={},{},{},{},{}
     for i,node in ipairs(all)do indices[node]=i end
     for i,node in ipairs(all)do shape[i]={class=node.ClassName,name=node.Name,parent=indices[node.Parent]or 0}end
     for i,node in ipairs(all)do
         values[i]={}
+        if node:IsA("ParticleEmitter")then
+            local attributes={}
+            for key,limit in pairs(burstLimits)do
+                local value=node:GetAttribute(key)
+                if type(value)=="number"and value==value and value>=0 and value<=limit then attributes[key]=value end
+            end
+            if next(attributes)then table.insert(emitterAttributes,{node=i,values=attributes})end
+        end
         for class,fields in pairs(props)do if node:IsA(class)then
             for _,property in ipairs(fields)do
                 -- SurfaceAppearance's legacy map strings require PluginSecurity; Content maps are publicly readable.
@@ -66,7 +75,7 @@ local function read(root)
             end
         end end
     end
-    return {shape=shape,values=values},overrides
+    return {shape=shape,values=values},overrides,emitterAttributes
 end
 local function equivalent(a,b)
     if type(a)~=type(b)then return false end
@@ -81,14 +90,14 @@ function FruitVisuals.differences(a,b)
     return equivalent(a,b)and {}or {"Archive visual/rig properties differ"}
 end
 function FruitVisuals.metadata(root)
-    local expected,overrides=read(root)
+    local expected,overrides,emitterAttributes=read(root)
     local id=tostring(root:GetAttribute("ItemId")or "")
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
-    return {schemaVersion=1,id=id,expected=expected,overrides=overrides}
+    return {schemaVersion=1,id=id,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
 end
 function FruitVisuals.describe(root,key)
-    local expected,overrides=read(root)
-    return {schemaVersion=1,id=key,expected=expected,overrides=overrides}
+    local expected,overrides,emitterAttributes=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides,emitterAttributes=emitterAttributes}
 end
 function FruitVisuals.restoreVisual(root,meta)
     assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
@@ -100,6 +109,18 @@ function FruitVisuals.restoreVisual(root,meta)
         local shape=meta.expected.shape[i]
         assert(type(shape)=="table"and shape.class==node.ClassName and shape.name==node.Name
             and shape.parent==(indices[node.Parent]or 0),"Archive hierarchy/identity differs")
+    end
+    if meta.emitterAttributes then
+        assert(type(meta.emitterAttributes)=="table"and #meta.emitterAttributes<=3000,"Invalid emitter attributes")
+        for _,entry in ipairs(meta.emitterAttributes)do
+            local node=all[entry.node]
+            assert(node and node:IsA("ParticleEmitter")and type(entry.values)=="table","Invalid emitter target")
+            for key,value in pairs(entry.values)do
+                local limit=burstLimits[key]
+                assert(limit and type(value)=="number"and value==value and value>=0 and value<=limit,"Invalid burst attribute")
+                node:SetAttribute(key,value)
+            end
+        end
     end
     assert(type(meta.overrides)=="table"and #meta.overrides<=30000,"Invalid archive overrides")
     for _,entry in ipairs(meta.overrides)do

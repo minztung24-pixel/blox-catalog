@@ -176,8 +176,65 @@ function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
     return function()closed=true;connection:Disconnect()end
 end
 
+function Equipment.controlMotion(tool,notify,play)
+    local fruit=tool:FindFirstChild("Fruit")
+    if not tool:GetAttribute("BloxCatalogOwned")or tostring(tool:GetAttribute("ItemId"))~="1409"
+        or not fruit or not fruit:FindFirstChild("ControlModel")or not fruit:FindFirstChild("ChargeModel")then return nil end
+    local motion={closed=false,epoch=0}
+    local function active(epoch)return not motion.closed and motion.held and motion.epoch==epoch and tool:IsDescendantOf(workspace)end
+    local function fail(message,epoch)
+        if not active(epoch)then return end
+        tool:SetAttribute("BloxCatalogAnimationStatus","Failed")
+        tool:SetAttribute("BloxCatalogAnimationError",tostring(message))
+        notify("Control visual unavailable: "..tostring(message))
+    end
+    function motion:setActive(held)
+        if self.closed or self.held==held or held and not tool:IsDescendantOf(workspace)then return end
+        self.held=held;self.epoch+=1
+        tool:SetAttribute("BloxCatalogAnimationStatus",held and "Loading"or "Stopped")
+        tool:SetAttribute("BloxCatalogAnimationError",nil)
+        if not held then return end
+        local epoch=self.epoch
+        task.defer(function()
+            local ok,effect=pcall(function()
+                return play or require(game.ReplicatedStorage.EffectContainer.ControlRework.PhysicalFruit)
+            end)
+            if not active(epoch)then return end
+            if not ok or type(effect)~="function"then fail(effect,epoch);return end
+            -- The native controller cleans up its orbit/FX when this owned Tool leaves Workspace.
+            task.spawn(function()
+                local worked,message=pcall(effect,{Fruit=fruit})
+                if not worked then fail(message,epoch)end
+            end)
+            local deadline=os.clock()+8
+            while active(epoch)and tool:GetAttribute("BloxCatalogAnimationStatus")~="Failed"do
+                for _,node in ipairs(fruit:GetDescendants())do
+                    if node:IsA("Animator")then
+                        for _,track in ipairs(node:GetPlayingAnimationTracks())do
+                            if track.IsPlaying and track.Length>0 then
+                                tool:SetAttribute("BloxCatalogAnimationStatus","Ready")
+                                tool:SetAttribute("BloxCatalogNativeFruitVisuals","ControlRework.PhysicalFruit")
+                                notify("Control native animation and FX ready")
+                                return
+                            end
+                        end
+                    end
+                end
+                if os.clock()>deadline then fail("Native animation load timed out",epoch);return end
+                task.wait(.03)
+            end
+        end)
+    end
+    function motion:close()
+        self.closed=true;self.held=false;self.epoch+=1
+    end
+    return motion
+end
+
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
+    local native=Equipment.controlMotion(tool,notify)
+    if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8
     local rigs = {}

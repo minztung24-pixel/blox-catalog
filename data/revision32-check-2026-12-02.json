@@ -1,0 +1,98 @@
+{
+  "version": "12.32",
+  "date": "2026-12-02",
+  "gameId": 994732206,
+  "avatar": {
+    "passed": true,
+    "checks": [
+      {
+        "maxPartDifference": 0,
+        "rig": "R15",
+        "case": "currentAccount"
+      },
+      {
+        "maxPartDifference": 0,
+        "rig": "R15",
+        "case": "inputAccount"
+      }
+    ],
+    "version": "12.32",
+    "complete": true
+  },
+  "fruit": {
+    "passed": true,
+    "cases": [
+      {
+        "id": "1409",
+        "holds": [
+          {
+            "stopped": true,
+            "orbitsAfter": 0,
+            "moved": 94,
+            "status": "Ready",
+            "native": "ControlRework.PhysicalFruit",
+            "markers": 0,
+            "orbits": 1
+          },
+          {
+            "stopped": true,
+            "orbitsAfter": 0,
+            "moved": 74,
+            "status": "Ready",
+            "native": "ControlRework.PhysicalFruit",
+            "markers": 0,
+            "orbits": 1
+          }
+        ],
+        "name": "Control"
+      },
+      {
+        "id": "1425",
+        "holds": [
+          {
+            "stopped": true,
+            "status": "Ready",
+            "moved": 51,
+            "markerEmitters": 12,
+            "orbitsAfter": 0,
+            "markers": 1,
+            "orbits": 0
+          },
+          {
+            "stopped": true,
+            "status": "Ready",
+            "moved": 50,
+            "markerEmitters": 12,
+            "orbitsAfter": 0,
+            "markers": 1,
+            "orbits": 0
+          }
+        ],
+        "name": "Eagle"
+      }
+    ],
+    "complete": true
+  },
+  "studioSuites": [
+    "AvatarBody",
+    "NativeFruitVisuals",
+    "EagleArchiveFX",
+    "FruitVisuals",
+    "FruitArchive",
+    "FruitMotion",
+    "FruitMarkerFX",
+    "AnimationLoading",
+    "Equipment"
+  ],
+  "pythonTests": 8,
+  "remaining": [
+    "Dragon/West/Tiger/Werewolf/Ember source clips unavailable",
+    "Kitsune physical FX source missing",
+    "Dough burst timing unverified",
+    "Other previously reported missing models"
+  ],
+  "limits": [
+    "No frame-by-frame visual parity claim",
+    "No fresh rejoin test"
+  ]
+}

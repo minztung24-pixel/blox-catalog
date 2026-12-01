@@ -151,6 +151,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
             local restored,message=self.archive:load(item)
             self.loading[item.id]=nil
             if restored then
+                FruitAnimations.restoreEagleFX(restored,item)
                 if self.closed or self.models[item.id]then restored:Destroy()
                 else restored.Parent=root;self.models[item.id]=restored;self.archived[item.id]=true end
                 return self.models[item.id]

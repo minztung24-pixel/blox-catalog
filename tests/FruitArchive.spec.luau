@@ -17,9 +17,11 @@ return function(FruitArchive,FruitModels)
     local holder=Instance.new("Folder")
     local source=Instance.new("Tool",holder);source:SetAttribute("ItemId",1516);source:SetAttribute("BloxCatalogOwned",true)
     source:SetAttribute("UID","private-runtime-value")
+    Instance.new("StringValue",source).Value="private-runtime-value"
     local handle=Instance.new("Part",source);handle.Name="Handle"
     Instance.new("SpecialMesh",handle)
     local fx=Instance.new("ParticleEmitter",handle);fx.Speed=NumberRange.new(1.3016364574432374,2.7334365844726564)
+    fx:SetAttribute("EmitCount",7);fx:SetAttribute("EmitDelay",.25)
     local item={id="1516",name="Fixture",category="Fruits"}
     local archive=FruitArchive.new(ops)
     local ok,message=pcall(function()
@@ -31,6 +33,7 @@ return function(FruitArchive,FruitModels)
         local restored=assert(archive:load(item))
         assert(restored:GetAttribute("ItemId")==1516 and not restored:GetAttribute("UID"))
         assert(restored.Handle.ParticleEmitter.Speed==fx.Speed,"Repair exporter rounding from measured source")
+        assert(restored.Handle.ParticleEmitter:GetAttribute("EmitCount")==7 and restored.Handle.ParticleEmitter:GetAttribute("EmitDelay")==.25,"Burst metadata survives cold archive loading")
         restored:Destroy()
         if FruitModels then
             local cache=FruitModels.new(function()return false end)
