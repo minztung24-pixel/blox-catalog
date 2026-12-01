@@ -71,6 +71,9 @@ local function connect(player)
     function api:slot(tool)
         local row=rowFor(tool);return row and row.Slot
     end
+    function api:frame(tool)
+        local row=rowFor(tool);return row and row._Obj
+    end
     function api:place(tool,slot)
         local deadline=os.clock()+2
         repeat
@@ -133,6 +136,9 @@ end
 function NativeAbilities.new(state,player,connector)
     local binding={slots={}}
     local api,stash
+    function binding:hotbarFrame(tool)
+        return api and api.frame and api:frame(tool)
+    end
     function binding:previewTool(tool,item)
         assert(tool:GetAttribute("BloxCatalogVisualWeapon"),"Only independent local weapon previews")
         if not api then api=(connector or connect)(player)end

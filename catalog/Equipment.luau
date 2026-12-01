@@ -144,6 +144,38 @@ function Equipment.animationLoader(preload, timeout)
     return cache
 end
 
+function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
+    local clips={ ["1397"]="rbxassetid://15123595806",["1425"]="rbxassetid://77885466312115" }
+    local expected=clips[tostring(tool:GetAttribute("ItemId"))]
+    if not tool:GetAttribute("BloxCatalogOwned")or not expected or animation.AnimationId~=expected then return nil end
+    local closed=false
+    local entries={}
+    for _,node in ipairs(tool:GetDescendants())do
+        if node:IsA("ParticleEmitter")and not node.Enabled then
+            local count,delay=node:GetAttribute("EmitCount"),node:GetAttribute("EmitDelay")or 0
+            if type(count)=="number"and count==count and count>0 and count<=200
+                and type(delay)=="number"and delay==delay and delay>=0 and delay<=5 then
+                table.insert(entries,{node=node,count=math.floor(count),delay=delay})
+            end
+        end
+    end
+    if #entries==0 then return nil end
+    schedule=schedule or task.delay
+    emit=emit or function(node,count)node:Emit(count)end
+    local connection=track:GetMarkerReachedSignal("EXPLODE"):Connect(function()
+        local allowed,epoch=active()
+        if closed or not allowed then return end
+        for _,entry in ipairs(entries)do
+            schedule(entry.delay,function()
+                local held,current=active()
+                if not closed and held and current==epoch and entry.node.Parent then emit(entry.node,entry.count)end
+            end)
+        end
+    end)
+    tool:SetAttribute("BloxCatalogMarkerFXCount",#entries)
+    return function()closed=true;connection:Disconnect()end
+end
+
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
@@ -159,7 +191,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         end
     end
     local motion={closed=false}
-    local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace)end
+    local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace),motion.epoch end
     local function update()
         if motion.closed then return end
         local status=motion.held and "Ready" or "Stopped"
@@ -179,6 +211,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         if self.closed or self.held==held then return end
         if held and not tool:IsDescendantOf(workspace) then return end
         self.held=held
+        self.epoch=(self.epoch or 0)+1
         if not held then
             for _,rig in ipairs(rigs) do if rig.track then pcall(rig.track.Stop,rig.track,0.1) end end
             update();return
@@ -196,6 +229,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                             local track=assert(loadAnimation(rig.animator,rig.animation),"No animation track returned")
                             if self.closed then track:Destroy();return end
                             rig.track=track
+                            rig.closeFX=Equipment.fruitMarkerFX(tool,rig.animation,track,active)
                         end
                         local deadline=os.clock()+timeout
                         while active() and rig.track.Length<=0 and os.clock()<deadline do task.wait(.01) end
@@ -210,6 +244,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                     if self.closed then return end
                     if not ok then
                         rig.error="Fruit animation unavailable: "..tool.Name.." ["..rig.animation.AnimationId.."]: "..tostring(message)
+                        if rig.closeFX then rig.closeFX();rig.closeFX=nil end
                         if rig.track then
                             pcall(rig.track.Stop,rig.track,0.1);pcall(rig.track.Destroy,rig.track);rig.track=nil
                         end
@@ -226,6 +261,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         self.closed=true
         for _,rig in ipairs(rigs) do
             if rig.worker then pcall(task.cancel,rig.worker) end
+            if rig.closeFX then rig.closeFX()end
             if rig.track then pcall(rig.track.Stop,rig.track,0.1);pcall(rig.track.Destroy,rig.track) end
         end
         table.clear(rigs)

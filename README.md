@@ -12,7 +12,23 @@ Open Items in Blox Fruits, press Rescan, and wait for `Items linked locally`. Ad
 
 The client, inventory entries, Visual Robux balance and gifts are local simulations. They do not grant server items, combat abilities, Robux products or permanent ownership. Icon/ID data does not contain 3D models; missing models are reported without consuming local stock.
 
-## v12.29 Blox Fruits Visualizer
+## v12.30 embedded Avatar, retained weapons and authored fruit bursts
+
+Avatar, Weapons, Effects and Clones now share the main Catalog window. The outer navigation stays available and T/Right Shift hides/restores the same window. Native Gift hiding preserves Store into Inventory and the Global placeholder while hiding Server recipient rows. Actual native Server and Global snapshots were checked separately; no purchase or gift was submitted.
+
+Blox Fruits Avatar Apply copies cosmetics onto the existing game body, retaining its dimensions, joints and native Animate asset IDs. It no longer installs the account's full body display or locomotion driver. A live repeated Apply check passed; this does not establish every accessory fit or a complete walking-animation audit.
+
+The weapon picker has ON/OFF, excludes the personal Dragon Talon/Rengoku base entries, and uses loaded models without needing a Fruit. The scan found ten candidates in the final live check. Hammer, HammerArcsteel, Cannon and CannonArcsteel each passed held-model fit, their own native-hotbar model thumbnail and cleanup. Consecutive clicks move the shoulder in alternating swings. These FX models use a bounded preview grip/scale, not a claim of native combat or authored stow poses. A newly arriving unrelated resource no longer forces an expensive rescan when equipping an already known source.
+
+Sanitized weapon models can be retained privately through the existing native exporter. Imports validate paths, identity, hierarchy and visual properties before use. The index keeps a backup and rejects incomplete writes. Four models survived the live export/import check; raw models are not distributed in this repository.
+
+Bomb and Eagle now emit their authored disabled particles at the verified EXPLODE animation marker, using the model's EmitCount/EmitDelay. Continuous effects remain unchanged; unequip/close cancels pending bursts. Live production-loader probes recorded Bomb/Eagle markers and changing poses, and Control changed 36 rig nodes. Control's existing clip was verified playable; no replacement Control model/clip was added. Unlisted fruits and the three accepted skins are unchanged.
+
+Nine Client Play suites and eight Python builder tests pass. Two mutation checks confirm the marker guard and known-source-cache regressions reject the old behavior. Fruit archive/visual round-trip regressions also pass. Sanitized evidence is in `data/revision30-check-2026-12-01.json`.
+
+Still unresolved: Dragon/West/Tiger and Werewolf/Ember idle clips failed authorized asset loading. Magnet/Dragon (East) models, optional Venom/Oni/Celestial, other missing skins and remaining reported fruit FX were not recovered. No placeholder is reported as a recovered model. Native equipped/stowed weapon/accessory appearances and cosmetic ability attachments remain separate incomplete work.
+
+## v12.29 Blox Fruits Visualizer (historical behavior)
 
 The Avatar tab opens the requested dark-purple utility panel. Its B button returns to Catalog; T/Right Shift hides/restores whichever view is open, with the existing text-focus guard. Avatar Apply/restore, Community and Aura motion packs, character title controls and the complete local clone/companion panel were ported from the user's `virus-visualizer-loader` source. Old-game weapon presets and Moonbloom Trail are excluded. All changes are local visuals, including decorative titles and verification marks.
 

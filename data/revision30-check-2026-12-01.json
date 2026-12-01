@@ -1,0 +1,140 @@
+{
+  "version": "12.30",
+  "date": "2026-12-01",
+  "scope": "Local reversible previews; no purchase, server grant, Drop or Eat",
+  "liveEquipment": {
+    "discovered": 10,
+    "version": "12.30",
+    "checks": {
+      "nativeBodyAndJoints": true,
+      "savedFourModels": true,
+      "embeddedAvatar": true,
+      "weaponOffCleanup": true,
+      "alternatingArmSwing": true,
+      "pickerFiltering": true,
+      "nativeAnimationIds": true
+    },
+    "retained": 4,
+    "weapons": [
+      {
+        "name": "Hammer",
+        "parts": 1,
+        "id": "native3131865420",
+        "hotbar": true,
+        "scale": 0.06573656225142911,
+        "size": [
+          2.251953125,
+          3.93292236328125,
+          1.2890625
+        ]
+      },
+      {
+        "name": "HammerArcsteel",
+        "parts": 2,
+        "id": "native1700930015",
+        "hotbar": true,
+        "scale": 0.05937801194236721,
+        "size": [
+          4.3203125,
+          2.882476806640625,
+          2.0927734375
+        ]
+      },
+      {
+        "name": "Cannon",
+        "parts": 4,
+        "id": "native2725646763",
+        "hotbar": true,
+        "scale": 0.10648619513568539,
+        "size": [
+          3.95703125,
+          3.14794921875,
+          2.720703125
+        ]
+      },
+      {
+        "name": "CannonArcsteel",
+        "parts": 3,
+        "id": "native594651454",
+        "hotbar": true,
+        "scale": 0.12042878498364386,
+        "size": [
+          3.5947265625,
+          2.794921875,
+          2.96307373046875
+        ]
+      }
+    ],
+    "passed": true,
+    "complete": true
+  },
+  "liveFruitProbe": {
+    "results": [
+      {
+        "passed": true,
+        "name": "Bomb",
+        "moved": 38,
+        "id": "1397",
+        "fxEmitters": 9,
+        "markers": 1,
+        "status": "Ready"
+      },
+      {
+        "passed": true,
+        "name": "Eagle",
+        "moved": 51,
+        "id": "1425",
+        "fxEmitters": 12,
+        "markers": 1,
+        "status": "Ready"
+      },
+      {
+        "passed": true,
+        "name": "Control",
+        "moved": 36,
+        "id": "1409",
+        "markers": 0,
+        "status": "Ready"
+      }
+    ],
+    "complete": true
+  },
+  "nativeGift": {
+    "server": {
+      "containerVisible": true,
+      "store": 1,
+      "players": 0
+    },
+    "global": {
+      "containerVisible": true,
+      "counts": {
+        "players": 0,
+        "store": 1,
+        "global": 1
+      },
+      "exists": true
+    },
+    "verification": "Separate native-tab observations; no direct native callback invocation is needed"
+  },
+  "studio": {
+    "clientPlaySuites": 9,
+    "passed": true,
+    "fruitArchiveAndVisualRegressions": "passed separately",
+    "mutationChecks": [
+      "inverted marker guard rejected",
+      "removed known-source cache rejected"
+    ]
+  },
+  "python": {
+    "builderTests": 8,
+    "passed": true
+  },
+  "limits": [
+    "FX marker binding and pose data checked; exact visual parity for all fruit not claimed",
+    "Body/joints/native Animate IDs retained; every gait and accessory fit not checked",
+    "Dragon/West/Tiger/Werewolf/Ember authored motion assets unavailable",
+    "Missing models and remaining reported FX not recovered",
+    "Ten weapon candidates discovered; four FX models equipped and retained",
+    "No native server combat or ownership granted"
+  ]
+}

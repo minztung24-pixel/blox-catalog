@@ -1,4 +1,4 @@
--- Blox Catalog v12.29 simulator. Snapshot place version 4632.
+-- Blox Catalog v12.30 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -1100,6 +1100,9 @@ local function connect(player)
     function api:slot(tool)
         local row=rowFor(tool);return row and row.Slot
     end
+    function api:frame(tool)
+        local row=rowFor(tool);return row and row._Obj
+    end
     function api:place(tool,slot)
         local deadline=os.clock()+2
         repeat
@@ -1162,6 +1165,9 @@ end
 function NativeAbilities.new(state,player,connector)
     local binding={slots={}}
     local api,stash
+    function binding:hotbarFrame(tool)
+        return api and api.frame and api:frame(tool)
+    end
     function binding:previewTool(tool,item)
         assert(tool:GetAttribute("BloxCatalogVisualWeapon"),"Only independent local weapon previews")
         if not api then api=(connector or connect)(player)end
@@ -1526,6 +1532,38 @@ function Equipment.animationLoader(preload, timeout)
     return cache
 end
 
+function Equipment.fruitMarkerFX(tool,animation,track,active,schedule,emit)
+    local clips={ ["1397"]="rbxassetid://15123595806",["1425"]="rbxassetid://77885466312115" }
+    local expected=clips[tostring(tool:GetAttribute("ItemId"))]
+    if not tool:GetAttribute("BloxCatalogOwned")or not expected or animation.AnimationId~=expected then return nil end
+    local closed=false
+    local entries={}
+    for _,node in ipairs(tool:GetDescendants())do
+        if node:IsA("ParticleEmitter")and not node.Enabled then
+            local count,delay=node:GetAttribute("EmitCount"),node:GetAttribute("EmitDelay")or 0
+            if type(count)=="number"and count==count and count>0 and count<=200
+                and type(delay)=="number"and delay==delay and delay>=0 and delay<=5 then
+                table.insert(entries,{node=node,count=math.floor(count),delay=delay})
+            end
+        end
+    end
+    if #entries==0 then return nil end
+    schedule=schedule or task.delay
+    emit=emit or function(node,count)node:Emit(count)end
+    local connection=track:GetMarkerReachedSignal("EXPLODE"):Connect(function()
+        local allowed,epoch=active()
+        if closed or not allowed then return end
+        for _,entry in ipairs(entries)do
+            schedule(entry.delay,function()
+                local held,current=active()
+                if not closed and held and current==epoch and entry.node.Parent then emit(entry.node,entry.count)end
+            end)
+        end
+    end)
+    tool:SetAttribute("BloxCatalogMarkerFXCount",#entries)
+    return function()closed=true;connection:Disconnect()end
+end
+
 function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
@@ -1541,7 +1579,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         end
     end
     local motion={closed=false}
-    local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace)end
+    local function active()return not motion.closed and motion.held and tool:IsDescendantOf(workspace),motion.epoch end
     local function update()
         if motion.closed then return end
         local status=motion.held and "Ready" or "Stopped"
@@ -1561,6 +1599,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         if self.closed or self.held==held then return end
         if held and not tool:IsDescendantOf(workspace) then return end
         self.held=held
+        self.epoch=(self.epoch or 0)+1
         if not held then
             for _,rig in ipairs(rigs) do if rig.track then pcall(rig.track.Stop,rig.track,0.1) end end
             update();return
@@ -1578,6 +1617,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                             local track=assert(loadAnimation(rig.animator,rig.animation),"No animation track returned")
                             if self.closed then track:Destroy();return end
                             rig.track=track
+                            rig.closeFX=Equipment.fruitMarkerFX(tool,rig.animation,track,active)
                         end
                         local deadline=os.clock()+timeout
                         while active() and rig.track.Length<=0 and os.clock()<deadline do task.wait(.01) end
@@ -1592,6 +1632,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                     if self.closed then return end
                     if not ok then
                         rig.error="Fruit animation unavailable: "..tool.Name.." ["..rig.animation.AnimationId.."]: "..tostring(message)
+                        if rig.closeFX then rig.closeFX();rig.closeFX=nil end
                         if rig.track then
                             pcall(rig.track.Stop,rig.track,0.1);pcall(rig.track.Destroy,rig.track);rig.track=nil
                         end
@@ -1608,6 +1649,7 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         self.closed=true
         for _,rig in ipairs(rigs) do
             if rig.worker then pcall(task.cancel,rig.worker) end
+            if rig.closeFX then rig.closeFX()end
             if rig.track then pcall(rig.track.Stop,rig.track,0.1);pcall(rig.track.Destroy,rig.track) end
         end
         table.clear(rigs)
@@ -1987,8 +2029,12 @@ function FruitVisuals.metadata(root)
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
     return {schemaVersion=1,id=id,expected=expected,overrides=overrides}
 end
-function FruitVisuals.restore(root,meta,id)
-    assert(type(meta)=="table"and meta.schemaVersion==1 and meta.id==id,"Archive ItemId mismatch")
+function FruitVisuals.describe(root,key)
+    local expected,overrides=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides}
+end
+function FruitVisuals.restoreVisual(root,meta)
+    assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
     local all=nodes(root)
     local indices={}
     for i,node in ipairs(all)do indices[node]=i end
@@ -2022,8 +2068,12 @@ function FruitVisuals.restore(root,meta,id)
         else error("Unsupported archive repair")end
     end
     assert(equivalent(FruitVisuals.snapshot(root),meta.expected),"Archive lost visual/rig data")
-    root:SetAttribute("ItemId",tonumber(id))
-    root:SetAttribute("BloxCatalogOwned",true)
+    return root
+end
+function FruitVisuals.restore(root,meta,id)
+    assert(type(meta)=="table"and meta.schemaVersion==1 and meta.id==id,"Archive ItemId mismatch")
+    FruitVisuals.restoreVisual(root,meta)
+    root:SetAttribute("ItemId",tonumber(id));root:SetAttribute("BloxCatalogOwned",true)
     return root
 end
 return FruitVisuals
@@ -3180,27 +3230,58 @@ end)()
 local GiftMask = (function()
 local GiftMask = {}
 
-function GiftMask.new(playerGui)
-    local self = {hidden = false}
-    local list, original, written
-    local function restore()
-        if list and list.Parent and list.Visible == written then list.Visible = original end
-        list, original, written = nil, nil, nil
+function GiftMask.new(playerGui, getPlayers)
+    getPlayers=getPlayers or function()return game:GetService("Players"):GetPlayers()end
+    local self, saved = {hidden=false}, {}
+    local function restore(row)
+        local entry=saved[row]
+        if entry and row.Parent and row.Visible==entry.written then row.Visible=entry.original end
+        saved[row]=nil
+    end
+    local function playerRow(row, players)
+        local button=row:FindFirstChild("TextButton")
+        if button then
+            local store,global=button:FindFirstChild("Store"),button:FindFirstChild("Global")
+            if store and store:IsA("GuiObject")and store.Visible or global and global:IsA("GuiObject")and global.Visible then return false end
+            local gift=button:FindFirstChild("Gift")
+            if gift and gift:IsA("GuiObject")and gift.Visible then return true end
+        end
+        local labels={}
+        for _,node in ipairs(row:GetDescendants())do
+            if node:IsA("TextLabel")or node:IsA("TextButton")then
+                if node.Text=="Store into Inventory"or node.Text=="Global:"then return false end
+                labels[node.Text]=true
+            end
+        end
+        for _,player in ipairs(players)do
+            if row:GetAttribute("UserId")==player.UserId or labels["@"..player.Name]
+                or labels[player.Name]or labels[player.DisplayName]then return true end
+        end
+        return false
     end
     function self:refresh()
         local screen = playerGui:FindFirstChild("GiftWindow")
         local window = screen and screen:FindFirstChild("Window")
         local content = window and window:FindFirstChild("Content")
-        local current = content and content:FindFirstChild("PlayerList")
-        if not current or not current:IsA("GuiObject") then restore(); return end
-        if current ~= list then restore(); list = current; original = current.Visible end
-        local navigation = content:FindFirstChild("Navigation")
+        local list = content and content:FindFirstChild("PlayerList")
+        local navigation = content and content:FindFirstChild("Navigation")
         local search = navigation and navigation:FindFirstChild("SearchFrame")
         local box = search and search:FindFirstChild("TextBox")
-        local searching = box and box:IsA("TextBox") and box.Text:find("%S") ~= nil
-        local visible = original and (not self.hidden or searching) or false
-        if written ~= nil and list.Visible ~= written then original = list.Visible; visible = original and (not self.hidden or searching) or false end
-        list.Visible = visible; written = visible
+        local hidden=self.hidden and not (box and box:IsA("TextBox")and box.Text:find("%S"))
+        local current={}
+        if list and hidden then
+            local players=getPlayers()
+            for _,row in ipairs(list:GetChildren())do
+                if row:IsA("GuiObject")and playerRow(row,players)then
+                    current[row]=true
+                    local entry=saved[row]
+                    if not entry then entry={original=row.Visible};saved[row]=entry end
+                    if entry.written~=nil and row.Visible~=entry.written then entry.original=row.Visible end
+                    row.Visible=false;entry.written=false
+                end
+            end
+        end
+        for row in pairs(saved)do if not current[row]then restore(row)end end
     end
     function self:setHidden(hidden)
         self.hidden = hidden == true; self:refresh()
@@ -3210,7 +3291,10 @@ function GiftMask.new(playerGui)
         age += dt
         if age >= .15 then age = 0; self:refresh() end
     end)
-    function self:close() connection:Disconnect(); restore() end
+    function self:close()
+        connection:Disconnect()
+        for row in pairs(saved)do restore(row)end
+    end
     return self
 end
 return GiftMask
@@ -3806,7 +3890,193 @@ end
 return createDeveloperNameplate
 
 end)()
+local WeaponMotion = (function()
+local WeaponMotion={}
+
+function WeaponMotion.grip(model)
+    local box,size=model:GetBoundingBox()
+    if size.Z>size.X and size.Z>size.Y then
+        return box*CFrame.new(0,0,-size.Z*.35)*CFrame.Angles(math.pi/2,0,0)
+    elseif size.X>size.Y then
+        return box*CFrame.new(-size.X*.35,0,0)*CFrame.Angles(0,0,-math.pi/2)
+    end
+    return box*CFrame.new(0,-size.Y*.35,0)
+end
+
+function WeaponMotion.fit(prepared,pivot,limit)
+    local model=prepared.model
+    local primary=model.PrimaryPart
+    model.PrimaryPart=nil
+    model.WorldPivot=pivot
+    local _,size=model:GetBoundingBox()
+    -- Bound the diagonal so rotation in the hand cannot exceed the held size.
+    local factor=math.min(1,limit/math.max(size.Magnitude,.01))
+    model:ScaleTo(model:GetScale()*factor)
+    model.PrimaryPart=primary
+    for _,entry in ipairs(prepared.parts)do entry.offset=pivot:ToObjectSpace(entry.part.CFrame)end
+    prepared.displayScale=factor
+end
+
+function WeaponMotion.new(player,runService)
+    local self={index=0}
+    local joint,original,connection,elapsed,side,holding
+    local function restore()
+        if joint and joint.Parent and original then joint.C0=original end
+        joint,original=nil,nil
+        if connection then connection:Disconnect();connection=nil end
+    end
+    function self:hold(tool)
+        if holding then holding:Disconnect()end
+        local age=0
+        holding=runService.Heartbeat:Connect(function(dt)
+            age+=dt;if age<.15 then return end;age=0
+            local character=player.Character
+            if tool.Parent~=character then return end
+            local animate=character:FindFirstChild("Animate")
+            local none=animate and animate:FindFirstChild("toolnone")
+            local animation=none and none:FindFirstChildWhichIsA("Animation",true)
+            local humanoid=character:FindFirstChildOfClass("Humanoid")
+            local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+            if animation and animator then
+                for _,track in ipairs(animator:GetPlayingAnimationTracks())do
+                    if track.Animation and track.Animation.AnimationId==animation.AnimationId then track:Stop(.1)end
+                end
+            end
+        end)
+    end
+    function self:attack()
+        local character=player.Character
+        if not character then return end
+        if connection and elapsed<.25 then return end
+        restore()
+        for _,node in ipairs(character:GetDescendants())do
+            if node:IsA("Motor6D")and (node.Name=="RightShoulder"or node.Name=="Right Shoulder")then joint=node;break end
+        end
+        if not joint then return end
+        original=joint.C0;elapsed=0;self.index+=1;side=self.index%2==1 and 1 or -1
+        connection=runService.PreSimulation:Connect(function(dt)
+            if not joint.Parent or player.Character~=character then restore();return end
+            elapsed+=dt
+            local t=math.clamp(elapsed/.48,0,1)
+            local weight=math.sin(t*math.pi)
+            local sweep=math.sin((t-.25)*math.pi*1.5)
+            joint.C0=original*CFrame.Angles(-weight*1.15,side*sweep*weight*1.1,side*weight*.8)
+            if t==1 then restore()end
+        end)
+    end
+    function self:close()
+        restore()
+        if holding then holding:Disconnect();holding=nil end
+    end
+    return self
+end
+return WeaponMotion
+
+end)()
+local WeaponArchive = (function()
+local FruitVisuals = FruitVisuals
+local Http=game:GetService("HttpService")
+local WeaponArchive={}
+local indexFile="blox-catalog-weapon-archive-v1.json"
+local backupFile="blox-catalog-weapon-archive-v1.backup.json"
+local function valid(id,row)
+    return type(id)=="string"and id:match("^native%d+$")and type(row)=="table"
+        and type(row.file)=="string"and row.file:match("^blox%-catalog%-weapon%-"..id.."%-%x+%.rbxm$")
+        and row.metadata==row.file:gsub("%.rbxm$",".json")and type(row.name)=="string"and #row.name<=100
+end
+function WeaponArchive.new(ops)
+    ops=ops or {read=readfile,write=writefile,exists=isfile,uri=getcustomasset,
+        objects=function(uri)return game:GetObjects(uri)end,
+        export=type(saveinstance)=="function"and function(model,path)saveinstance(model,{FileName=path,Decompile=false,ShowStatus=false})end}
+    local self={entries={},pending={},closed=false}
+    local enabled=type(ops.read)=="function"and type(ops.exists)=="function"and type(ops.uri)=="function"and type(ops.objects)=="function"
+    if enabled then
+        for _,path in ipairs({indexFile,backupFile})do
+        local read=pcall(function()
+            local json=ops.read(path);assert(#json<=256*1024)
+            local data=Http:JSONDecode(json);assert(data.schemaVersion==1 and type(data.entries)=="table")
+            local count=0;for id,row in pairs(data.entries)do count+=1;assert(count<=128 and valid(id,row))end
+            self.entries=data.entries
+        end)
+        if read then break end
+        end
+    end
+    local function import(id,row,metadata)
+        assert(valid(id,row),"Invalid weapon archive path")
+        assert(#ops.read(row.file)<=8*1024*1024,"Weapon archive too large")
+        if not metadata then
+            local raw=ops.read(row.metadata);assert(#raw<=2*1024*1024);metadata=Http:JSONDecode(raw)
+        end
+        assert(metadata.id==id,"Weapon archive identity changed")
+        local nodes=ops.objects(ops.uri(row.file))
+        assert(type(nodes)=="table"and #nodes==1,"Expected one archived weapon")
+        local model=nodes[1]
+        local ok,why=pcall(function()
+            assert(model:IsA("Model")and #model:GetDescendants()<=2048,"Invalid archived weapon")
+            for _,node in ipairs(model:GetDescendants())do
+                assert(not node:IsA("LuaSourceContainer")and not node:IsA("RemoteEvent")and not node:IsA("RemoteFunction")and not node:IsA("UnreliableRemoteEvent")and not node:IsA("Humanoid"),"Executable archive rejected")
+                for _,tag in ipairs(game.CollectionService:GetTags(node))do game.CollectionService:RemoveTag(node,tag)end
+            end
+            FruitVisuals.restoreVisual(model,metadata)
+            model.Name=row.name;model:SetAttribute("VisualSourceId",id);model:SetAttribute("BloxCatalogArchivedVisual",true)
+            if type(row.sourcePath)=="string"then model:SetAttribute("VisualSourcePath",row.sourcePath:sub(1,500))end
+        end)
+        if not ok then model:Destroy();error(why)end
+        return model
+    end
+    function self:loadAll()
+        local folder=Instance.new("Folder");folder.Name="RetainedWeaponModels"
+        if enabled then for id,row in pairs(self.entries)do
+            local ok,model=pcall(import,id,row)
+            if ok then model.Parent=folder end
+        end end
+        return folder
+    end
+    function self:save(id,name,model)
+        if not enabled or self.closed or self.entries[id]or self.pending[id]or type(ops.write)~="function"or type(ops.export)~="function"then return end
+        if not id:match("^native%d+$")then return end
+        self.pending[id]=true
+        local copy=model:Clone()
+        -- Export must not block the equip worker or its prepare timeout.
+        task.defer(function()
+            local verified
+            local ok,why=pcall(function()
+                local metadata=FruitVisuals.describe(copy,id)
+                local file="blox-catalog-weapon-"..id.."-"..Http:GenerateGUID(false):gsub("-","")..".rbxm"
+                local row={file=file,metadata=file:gsub("%.rbxm$",".json"),name=name,sourcePath=model:GetAttribute("VisualSourcePath")}
+                assert(valid(id,row));ops.export(copy,file)
+                local deadline=os.clock()+10
+                while not ops.exists(file)and not self.closed and os.clock()<deadline do task.wait(.1)end
+                assert(not self.closed and ops.exists(file),"Weapon export incomplete")
+                verified=import(id,row,metadata)
+                local json=Http:JSONEncode(metadata);ops.write(row.metadata,json);assert(ops.read(row.metadata)==json)
+                while self.committing and not self.closed do task.wait()end
+                assert(not self.closed,"Weapon archive closed")
+                self.committing=true
+                local committed,problem=pcall(function()
+                    local entries=table.clone(self.entries);entries[id]=row
+                    local count=0;for _ in pairs(entries)do count+=1 end;assert(count<=128,"Weapon archive is full")
+                    local backup=Http:JSONEncode({schemaVersion=1,entries=self.entries})
+                    ops.write(backupFile,backup);assert(ops.read(backupFile)==backup)
+                    local index=Http:JSONEncode({schemaVersion=1,entries=entries})
+                    ops.write(indexFile,index);assert(ops.read(indexFile)==index)
+                    self.entries=entries
+                end)
+                self.committing=nil;assert(committed,problem)
+            end)
+            if verified then verified:Destroy()end;copy:Destroy();self.pending[id]=nil
+            if not ok and not self.closed then warn("[Blox Catalog] Weapon not retained: "..tostring(why))end
+        end)
+    end
+    function self:close()self.closed=true end
+    return self
+end
+return WeaponArchive
+
+end)()
 local VisualWeapons = (function()
+local WeaponMotion = WeaponMotion
+local WeaponArchive = WeaponArchive
 local function renderWeaponThumbnail(api,prepared,parent,options)
     local hotbar=options and options.hotbar
     local outlined=hotbar and prepared.fallbackOutline
@@ -3884,6 +4154,9 @@ local function renderWeaponThumbnail(api,prepared,parent,options)
 end
 local function createWeaponPickerLocal(api)
     local manager = {alive=true, generation=0, mode=nil, saved={}, characterConnections={}, cache={}, pendingToken=nil}
+    local archive=WeaponArchive.new(api.archiveOps)
+    local retained=archive:loadAll()
+    local motion=WeaponMotion.new(api.player,api.RunService)
     local definitions={}
     local names,byId={},{}
     for _,definition in ipairs(definitions) do names[definition.id]=definition.name; byId[definition.id]=definition end
@@ -3917,6 +4190,7 @@ local function installWeaponHotbarOverlay(api,manager)
     local entries,watchers={},{}
     local pending=false
     function manager:ClearOverlay()
+        if self.directHotbar then self.directHotbar:Destroy();self.directHotbar=nil end
         for _,connection in ipairs(watchers) do connection:Disconnect() end
         watchers={}; pending=false
         for _,entry in ipairs(entries) do
@@ -4024,6 +4298,19 @@ local function installWeaponHotbarOverlay(api,manager)
         return table.concat(lines," | ")
     end
     function manager:RefreshOverlay()
+        if api.getHotbarFrame and self.host and self.prepared then
+            local frame=api.getHotbarFrame(self.host)
+            if frame then
+                if self.directHotbar and self.directHotbar.Parent==frame and self.overlayPrepared==self.prepared then return end
+                self:ClearOverlay()
+                local view=api.renderThumbnail(self.prepared,frame,{hotbar=true})
+                view.Name="BloxCatalogWeaponThumbnail";view.Position=api.UDim2.fromOffset(3,3)
+                view.Size=api.UDim2.new(1,-6,1,-6);view.BackgroundTransparency=0
+                view.BackgroundColor3=api.Color3.fromRGB(35,38,52)
+                self.directHotbar=view;self.overlayPrepared=self.prepared;self.hotbarMatched=1
+                return
+            end
+        end
         if not api.renderThumbnail then return end
         local prepared=self.prepared
         if not self.alive or not prepared or not (prepared.modelIcon or prepared.fixHotbar) or not self.iconTool then
@@ -4225,6 +4512,10 @@ end
             end
         end
     end
+    function manager:Attack()
+        if not self.tool or self.tool.Parent~=api.player.Character then return end
+        self:AttackFX();motion:attack()
+    end
     local function hide(item)
         if manager.saved[item] then return end
         if item:IsA("BasePart") then
@@ -4236,6 +4527,7 @@ end
         end
     end
     function manager:Unmount()
+        motion:close()
         self.fxEpoch=(self.fxEpoch or 0)+1
         if self.attack then self.attack:Disconnect(); self.attack=nil end
         self:SetFX(false)
@@ -4272,11 +4564,6 @@ end
                 pivot=pivot+offset
             end
         end
-        if self.swingAt then
-            local progress=((api.clock or os.clock)()-self.swingAt)/.26
-            if progress>=1 then self.swingAt=nil
-            else pivot=pivot*api.CFrame.Angles(0,0,-math.sin(progress*math.pi)*math.rad(55))end
-        end
         for _,entry in ipairs(prepared.parts) do entry.part.CFrame=pivot*entry.offset end
         for item,entry in pairs(self.saved) do
             if item.Parent then
@@ -4311,7 +4598,7 @@ end
         handle.Transparency=1;handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true;handle.Parent=tool
         tool.Grip=api.CFrame.new();self.host=tool
         tool.Parent=bag
-        if api.prepareWeaponHost then self.hostCleanup=api.prepareWeaponHost(tool,names[self.mode])end
+        if api.prepareWeaponHost then self.hostCleanup=api.prepareWeaponHost(tool,names[self.mode],self.prepared.sourcePath)end
         humanoid:EquipTool(tool)
         assert(tool.Parent==character,"Không trang bị được Tool local")
     end
@@ -4327,6 +4614,7 @@ end
         end
         if not equipped then self:ApplyIcon(); return end
         self.tool,self.toolName=equipped,equipped.Name
+        motion:hold(equipped)
         self:ApplyIcon(equipped)
         self.toolAdded=listen(equipped.DescendantAdded,function(item)
             if self.tool ~= equipped then return end
@@ -4339,7 +4627,7 @@ end
         if not api.Workspace.CurrentCamera then return end
         self:Step()
         self:SetFX(true)
-        self.attack=listen(equipped.Activated,function() self:AttackFX();self.swingAt=(api.clock or os.clock)() end)
+        self.attack=listen(equipped.Activated,function()self:Attack()end)
         for _,item in ipairs(equipped:GetDescendants()) do hide(item) end
         self:ReorderRender()
     end
@@ -4426,6 +4714,8 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
         return false
     end
     local label=norm(item.Name)
+    local candidateName=label=="templateweapon"and item.Parent and norm(item.Parent.Name)or label
+    if candidateName=="dragontalon"or candidateName=="rengoku"then return nil end
     if label=="batrig" or label=="ratrig" or label=="stickrig" or label=="trngvng" or label=="goldstaff" then return nil end
     for _,key in ipairs({"DisplayName","WeaponName","Name"}) do
         local ok,value=pcall(function() return item:GetAttribute(key) end)
@@ -4445,7 +4735,7 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
     end
     local forms={"sword","katana","hammer","mallet","axe","spear","staff","scythe","mace","dagger","bat","club","stick","wand","trident","blade","chainsaw","scepter","sceptre","rifle","gun","cannon","bazooka","slingshot","flintlock","revolver"}
     local folder=norm(parent.Name)
-    local weaponFolder=folder=="weapons" or folder=="weaponskins" or folder=="weaponmodels" or folder=="bats" or folder=="batmodels" or folder=="swords" or folder=="hammers"
+    local weaponFolder=folder=="weapons" or folder=="weaponskins" or folder=="weaponmodels" or folder=="bats" or folder=="batmodels" or folder=="swords" or folder=="hammers" or folder=="guns" or folder=="gunmodels" or folder=="retainedweaponmodels"
     local named=has(label,forms)
     local cached=folder=="weaponassetcache" or folder=="previewweaponassetcache" or item.Name=="TemplateWeapon"
     if cached then weaponFolder=true end
@@ -4469,8 +4759,12 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
     local hash=5381
     local identity=item:GetFullName().."/"..item.ClassName
     for index=1,#identity do hash=(hash*33+identity:byte(index))%4294967296 end
-    local id="native"..string.format("%.0f",hash)
-    if byId[id]then return byId[id]end
+    local saved=item:GetAttribute("VisualSourceId")
+    local id=type(saved)=="string"and saved:match("^native%d+$")and saved or "native"..string.format("%.0f",hash)
+    if byId[id]then
+        if not item:GetAttribute("BloxCatalogArchivedVisual")then byId[id].source=item end
+        return byId[id]
+    end
     local definition={id=id,name=name,detail=parent.Name,themes={},exact={},forms=forms,source=item}
     definitions[#definitions+1]=definition; byId[id]=definition
     return definition
@@ -4480,7 +4774,24 @@ end
         self.iconCache={}; self.companionCache=nil
         local candidates,report,catalog={},wantReport and {} or nil,{}
         for _,definition in ipairs(definitions) do catalog[definition.id]={} end
-        local roots={}
+        local flatStarted=now()
+        local flat=api.ReplicatedStorage:GetDescendants()
+        local directNames={"sword","katana","hammer","cannon","dagger","rifle","gun","trident","spear","staff","blade","bazooka","saber","yama","tushita","kabucha","musket","saishi","guitar","bow"}
+        for index,item in ipairs(flat)do
+            if index>200000 or now()-flatStarted>3 then break end
+            if item:IsA("Model")or item:IsA("Tool")then
+                local label=item.Name:lower()
+                if matches(label,directNames)then
+                    local source=discoverNativeWeapon(item,contextOf,byId,definitions)
+                    if source then
+                        names[source.id]=source.name;catalog[source.id]=catalog[source.id]or{}
+                        table.insert(catalog[source.id],{item=item,score=40})
+                    end
+                end
+            end
+            if index%1000==0 then api.task.wait()end
+        end
+        local roots={retained}
         local gear=api.ReplicatedStorage:FindFirstChild("GearTools")
         local shop=gear and gear:FindFirstChild("ShopItems")
         if shop then roots[#roots+1]=shop end
@@ -4502,10 +4813,11 @@ end
         local stack={}
         for i=#roots,1,-1 do if roots[i] then stack[#stack+1]=roots[i] end end
         local seen={}
+        local head=1
         local count,start,reportCount=0,now(),0
-        while #stack>0 and count<MAX_NODES and now()-start<MAX_SECONDS do
+        while head<=#stack and count<MAX_NODES and now()-start<MAX_SECONDS do
             if not self.alive or token and self.generation~=token then return nil end
-            local item=table.remove(stack)
+            local item=stack[head];head+=1
             if not seen[item] then
                 seen[item]=true; count+=1
                 local context
@@ -4544,8 +4856,7 @@ end
                     local list=catalog[source.id]
                     if #list==0 or list[#list].item~=item then list[#list+1]={item=item,score=40} end
                 end
-                local children=item:GetChildren()
-                for i=#children,1,-1 do stack[#stack+1]=children[i] end
+                if not source then for _,child in ipairs(item:GetChildren())do stack[#stack+1]=child end end
                 if count%120==0 then api.task.wait() end
             end
         end
@@ -4554,7 +4865,7 @@ end
         candidates=mode and catalog[mode] or {}
         if wantReport then
             self.lastReport="Blox Fruits — loaded weapon assets\nPlaceId="..tostring(api.placeId or "unknown")
-                .."\nInspected="..count.."; truncated="..tostring(#stack>0).."\n"
+                .."\nInspected="..count.."; truncated="..tostring(head<=#stack).."\n"
                 .."Only client-loaded instances inspected. No server data or script source read.\n\n"
                 ..table.concat(report,"\n")
         end
@@ -4702,7 +5013,7 @@ end
         local attachment=handle:FindFirstChild("RightGripAttachment")
         local pivot=handle.CFrame*(grip or attachment and attachment.CFrame or identity)
         local model=api.Instance.new("Model"); model.Name="LocalWeaponVisual"
-        local prepared={model=model,parts={},effects={},exact=true,sourcePath=path(source),sourceName=source.Name}
+        local prepared={model=model,parts={},effects={},exact=true,sourcePath=source:GetAttribute("VisualSourcePath")or path(source),sourceName=source.Name}
         prepared.icon,prepared.iconSource,prepared.iconRect=findIcon(source,mode)
         prepared.fixHotbar=prepared.iconSource=="exact weapon reward image" or prepared.iconSource=="indexed weapon reward image"
         prepared.hotbarRoll=mode=="katana" and 35 or 0
@@ -4781,6 +5092,12 @@ end
             end
         end)
         if not ok then model:Destroy(); error(problem) end
+        local clonedHandle=model:FindFirstChild("Handle",true)
+        if clonedHandle and clonedHandle:IsA("BasePart")then model.PrimaryPart=clonedHandle end
+        if not grip and not attachment then pivot=WeaponMotion.grip(model)end
+        model:SetAttribute("VisualSourcePath",prepared.sourcePath)
+        archive:save(mode,names[mode]or source.Name,model)
+        WeaponMotion.fit(prepared,pivot,4.5)
         return prepared
     end
 local function chooseNativePrefab(mode,candidates,definition,prepare,current)
@@ -5052,7 +5369,7 @@ end
             end end end
             return nil
         end
-        local cached=self.cache[mode]
+        local cached=self.cache[mode]or byId[mode].source
         if cached and cached.Parent and not byId[mode].preferEffects then
             local ok,result=pcall(function() return prepareTemplate(cached,mode) end)
             if ok then return addScrambleSwordFX(api,result,cached) end
@@ -5198,10 +5515,12 @@ end
         self.pendingToken=token
         self.iconCache={}
         if api.onSelection then api.onSelection(mode,true) end
+        self.lastError=nil
         notify("Đang tìm "..names[mode].." trong dữ liệu game...")
         api.task.delay(4,function()
             if not self.alive or self.pendingToken~=token or self.generation~=token then return end
             self.generation+=1; self.pendingToken=nil; selection(false)
+            self.lastError="Weapon prepare timed out"
             notify("Tìm mẫu hết thời gian / bấm Quét mẫu gốc")
         end)
         api.task.spawn(function()
@@ -5212,6 +5531,7 @@ end
             end
             self.pendingToken=nil
             if not ok or not result then
+                self.lastError=ok and "No matching weapon model"or tostring(result)
                 selection(false)
                 notify(ok and "Chưa có model gốc / bấm Quét mẫu gốc"
                     or "Tìm vũ khí lỗi: "..tostring(result):gsub("^.-:%d+:%s*",""):sub(1,55))
@@ -5226,11 +5546,12 @@ end
                 self:MountCurrent(true)
             end)
             if not installed then
+                self.lastError=tostring(problem)
                 pcall(function() self:Unmount() end)
                 result.model:Destroy()
                 self:ClearHost()
                 self.prepared,self.mode=previous,previousMode
-                if previous then pcall(function() self:WatchCharacter(); self:MountCurrent(true) end) end
+                if previous then pcall(function()self:EnsureHost();self:WatchCharacter();self:MountCurrent(true)end)end
                 selection(false)
                 notify("Gắn vũ khí lỗi: "..tostring(problem):gsub("^.-:%d+:%s*",""):sub(1,55))
                 return
@@ -5246,7 +5567,7 @@ end
     end
     function manager:Destroy()
         if not self.alive then return end
-        self.alive=false; self:Disable()
+        self.alive=false; self:Disable();archive:close();retained:Destroy()
         if self.respawn then self.respawn:Disconnect() end
         if self.assetConnection then self.assetConnection:Disconnect() end
     end
@@ -5264,6 +5585,13 @@ local function createWeaponPickerUI(api)
     frame.Size=U.fromOffset(340,356); frame.Position=U.fromOffset(0,0)
     frame.ZIndex=api.host.ZIndex+1; frame.Parent=api.host
     api.makeText(frame,"VŨ KHÍ",10,0,190,19,10,C.fromRGB(165,147,255))
+    local toggle=api.makeButton(frame,"Vũ khí: OFF",225,-2,115,25,C.fromRGB(69,58,94));toggle.Name="WeaponEnabled"
+    local lastMode
+    api.on(toggle.MouseButton1Click,function()
+        if api.manager.mode then lastMode=api.manager.mode;api.manager:Disable()
+        elseif lastMode then api.manager:SetMode(lastMode)
+        else local definitions=api.manager:GetDefinitions();if definitions[1]then api.manager:SetMode(definitions[1].id)end end
+    end)
     local accent=api.Instance.new("Frame"); accent.Size=U.fromOffset(3,12); accent.Position=U.fromOffset(0,3)
     accent.BackgroundColor3=C.fromRGB(115,86,255); accent.BorderSizePixel=0; accent.ZIndex=frame.ZIndex+1; accent.Parent=frame
     local search=api.Instance.new("TextBox"); search.Name="WeaponSearch"
@@ -5313,6 +5641,9 @@ local function createWeaponPickerUI(api)
         self:Filter()
     end
     function picker:SetSelected(mode,busy)
+        if mode then lastMode=mode end
+        toggle.Text=busy and "Đang tải…"or mode and "Vũ khí: ON"or "Vũ khí: OFF"
+        toggle.BackgroundColor3=mode and C.fromRGB(46,160,112)or C.fromRGB(69,58,94)
         for id,row in pairs(self.rows) do
             local selected=id==(mode or "wood")
             row.button.Text=selected and (busy and "TẢI…" or "ĐÃ CHỌN") or "SELECT"
@@ -8148,9 +8479,13 @@ local function makeButton(parent, value, x, y, width, height, color)
     corner(item, 8)
     return item
 end
-local ui=Instance.new("ScreenGui")
-ui.Name="BloxCatalogVisualizer"; ui.ResetOnSpawn=false; ui.IgnoreGuiInset=true
-ui.DisplayOrder=86; ui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+local ownUI=options.host==nil
+local ui=ownUI and Instance.new("ScreenGui") or options.host:FindFirstAncestorWhichIsA("ScreenGui")
+assert(ui,"Visualizer host must belong to a ScreenGui")
+if ownUI then
+    ui.Name="BloxCatalogVisualizer"; ui.ResetOnSpawn=false; ui.IgnoreGuiInset=true
+    ui.DisplayOrder=86; ui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+end
 local theme={surface=Color3.fromRGB(20,22,31),card=Color3.fromRGB(35,38,52),
     edge=Color3.fromRGB(66,66,89),purple=Color3.fromRGB(115,86,255),
     text=Color3.fromRGB(241,241,250),muted=Color3.fromRGB(152,156,180)}
@@ -8349,7 +8684,7 @@ autoExecuteLinkButton.Name="AutoExecuteInstallLink"
 autoExecuteLinkButton.TextSize=10
 makeText(automationCard,"Mỗi máy cài file autoexec một lần.",12,91,316,17,10,theme.muted)
 makeText(automationCard,"Bật ở đây cho game đang chơi.",12,109,316,17,10,theme.muted)
-local woodButton=makeButton(weaponPage,"Gậy gỗ / hình gốc",0,364,340,30,theme.card)
+local woodButton=makeButton(weaponPage,"Tắt vũ khí / khôi phục",0,364,340,30,theme.card)
 local statusBar=Instance.new("Frame"); statusBar.Name="StatusBar"
 statusBar.BackgroundColor3=Color3.fromRGB(27,29,40); statusBar.BorderSizePixel=0
 statusBar.Position=UDim2.fromOffset(10,466); statusBar.Size=UDim2.fromOffset(340,27)
@@ -8358,11 +8693,22 @@ makeText(statusBar,"•",8,4,12,18,13,Color3.fromRGB(154,129,255))
 local status=makeText(statusBar,"Sẵn sàng",24,4,306,19,10,theme.muted)
 showMenuPage(settings.page)
 usernameBox.Text=settings.username
-ui.Parent=playerGui
+if ownUI then ui.Parent=playerGui;ui.Enabled=not options.startHidden
+else
+    panel.Parent=options.host;header.Visible=false
+    panel.BackgroundTransparency=1;panel.Size=UDim2.fromOffset(360,504)
+    body.Position=UDim2.new();body.Size=UDim2.fromOffset(360,504)
+end
 state.gui=ui; state.panel=panel; state.Settings=settings
-ui.Enabled=not options.startHidden
 on(logo.MouseButton1Click,function() if options.onCatalog then options.onCatalog() end end)
 local function resizeVisualizer()
+    if not ownUI then
+        local scale=panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",panel)
+        scale.Scale=math.min(1,math.max(.4,(options.host.AbsoluteSize.X-8)/360))
+        panel.AnchorPoint=Vector2.new(.5,0);panel.Position=UDim2.fromScale(.5,0)
+        options.host.CanvasSize=UDim2.fromOffset(0,504*scale.Scale)
+        return
+    end
     local camera=workspace.CurrentCamera
     local bounds=camera and camera.ViewportSize or Vector2.new(800,600)
     local scale=panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",panel)
@@ -8370,6 +8716,7 @@ local function resizeVisualizer()
     panel.Position=UDim2.new(1,-12-360*scale.Scale,0,math.max(12,(bounds.Y-548*scale.Scale)/2))
 end
 resizeVisualizer()
+if options.host then on(options.host:GetPropertyChangedSignal("AbsoluteSize"),resizeVisualizer)end
 if workspace.CurrentCamera then on(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"),resizeVisualizer)end
 badge.Text=settingsPersistent and "SAVE" or "RAM"
 persistSettings=function()
@@ -10156,7 +10503,7 @@ end
 local weaponVisual = createWeaponPickerLocal({Instance=Instance, CFrame=CFrame, Vector3=Vector3,
     Color3=Color3, ColorSequence=ColorSequence, NumberSequence=NumberSequence,
     NumberSequenceKeypoint=NumberSequenceKeypoint, NumberRange=NumberRange, Vector2=Vector2,
-    getVisualHandOffset=currentVisualWeaponHandOffset, prepareWeaponHost=options.prepareWeaponHost, Enum=Enum, player=localPlayer, playerGui=playerGui,
+    getVisualHandOffset=currentVisualWeaponHandOffset, prepareWeaponHost=options.prepareWeaponHost,getHotbarFrame=options.getWeaponHotbarFrame, Enum=Enum, player=localPlayer, playerGui=playerGui,
     Workspace=game:GetService("Workspace"), ReplicatedStorage=game:GetService("ReplicatedStorage"),
     RunService=RunService, task=task, clock=os.clock, Players=Players, placeId=game.PlaceId, onStatus=setStatus, onReport=showWeaponReport,
     getCoreGui=function() return game:GetService("CoreGui") end,
@@ -10166,7 +10513,8 @@ local weaponVisual = createWeaponPickerLocal({Instance=Instance, CFrame=CFrame, 
         weaponPickerButton.Text=busy and "Đang tải vũ khí…" or "Chọn vũ khí…"
         if not busy and mode and mode~="wood" and not state.restoringWeapon then
             settings.weapon=mode; persistSettings()
-        elseif not busy and state.restoringWeapon then state.restoringWeapon=false end
+        elseif not busy and state.restoringWeapon then state.restoringWeapon=false
+        elseif not busy and not mode then settings.weapon="";persistSettings()end
     end})
 weaponPicker=createWeaponPickerUI({Instance=Instance,UDim2=UDim2,Color3=Color3,Enum=Enum,
     ui=ui,host=weaponPage,showPage=showMenuPage,on=on,corner=corner,makeText=makeText,makeButton=makeButton,
@@ -10327,7 +10675,7 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
         end
     end
 
-    if targetData.useBody then
+    if game.GameId~=994732206 and targetData.useBody then
         -- Classic clothing needs a passive Humanoid to render on the complete
         -- visual body. Mesh-only avatars can use the lighter display path.
         local hasClassicClothing = sourceModel:FindFirstChildOfClass("Shirt")
@@ -10340,7 +10688,7 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
         return
     end
     for _, item in ipairs(sourceModel:GetChildren()) do
-        if isCosmetic(item) then
+        if isCosmetic(item) and not (game.GameId==994732206 and item:IsA("CharacterMesh")) then
             local clone
             if item:IsA("Accoutrement") then
                 clone = cloneAccessory(item, sourceModel, character)
@@ -10350,8 +10698,13 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
             if clone then addCosmetic(snapshot, clone, character) end
         end
     end
-    extras:ApplyFace(snapshot, sourceHead, head, targetData)
-    partialLegDisplay:Apply(sourceModel,snapshot,targetData)
+    if game.GameId==994732206 then
+        local face=sourceHead and sourceHead:FindFirstChildWhichIsA("Decal")
+        if face and head then addCosmetic(snapshot,face:Clone(),head)end
+    else
+        extras:ApplyFace(snapshot, sourceHead, head, targetData)
+        partialLegDisplay:Apply(sourceModel,snapshot,targetData)
+    end
     humanoid.DisplayName = displayName
 end
 
@@ -10653,7 +11006,7 @@ function state.stop(keepGiftHidden)
     if snapshot then pcall(function() restoreAppearance(snapshot) end) end
     giftMask:close()
     for _, connection in ipairs(state.connections) do connection:Disconnect() end
-    ui:Destroy()
+    if ownUI then ui:Destroy()else panel:Destroy()end
     if options.onClose then options.onClose()end
     if env.__bloxCatalogVisualWeaponPicker == state then env.__bloxCatalogVisualWeaponPicker = nil end
 end
@@ -10780,15 +11133,14 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.29", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.29")
+    text(panel, "Title", "BLOX CATALOG v12.30", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.30")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
-    local openButton, visualizer, utilityView
+    local openButton, visualizer
     local function setVisible(visible)
-        panel.Visible = visible and not utilityView
-        if modal then modal.Visible = visible and not utilityView end
-        if visualizer and visualizer.alive then visualizer.gui.Enabled = visible and utilityView == true end
+        panel.Visible = visible
+        if modal then modal.Visible = visible end
         openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
@@ -10806,6 +11158,9 @@ function UI.start()
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
     local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local avatarHost = make("ScrollingFrame", panel, {Name="AvatarHost",BackgroundTransparency=1,BorderSizePixel=0,
+        Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
+        CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
         local top = gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
@@ -11076,16 +11431,16 @@ function UI.start()
         end
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
-                if key == "Avatar" then
-                    if visualizer and visualizer.alive then utilityView = true; setVisible(true)
-                    else tell("Visualizer đang khởi tạo; thử lại sau một chút.")end
-                    return
-                end
+                if key == "Avatar" then closeModal() end
                 tab = key; category = key == "Visual" and "Swords" or key == "Gift Perm" and "Permanent" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()
             end, key == tab and colors.edge or nil)
         end
-        search.Visible = tab ~= "Balance"
+        avatarHost.Visible = tab == "Avatar"
+        info.Visible = tab ~= "Avatar" and gui.AbsoluteSize.Y >= 540
+        content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar"; footer.Visible = tab ~= "Avatar"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar"
+        if tab == "Avatar" then return end
         if tab == "Balance" then
             text(content, "BalanceScope", "VISUAL ROBUX · SHOP GIFTS", UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, 28), 15)
             text(content, "Instructions", "Apply, then Shop → Gift → select a player → Buy. Confirmation and completion are local simulations. Reset restores real purchases.",
@@ -11375,10 +11730,7 @@ function UI.start()
     end)
     resize(); refreshModels()
     task.spawn(function()
-        local function catalogView()
-            if alive then utilityView = false; setVisible(true)end
-        end
-        local function prepareWeaponHost(tool,name)
+        local function prepareWeaponHost(tool,name,sourcePath)
             local function normalized(value)return value:lower():gsub("[^%w]","")end
             local selected
             for _,category in ipairs({"Swords","Guns","Skills"})do
@@ -11387,6 +11739,7 @@ function UI.start()
                 end
                 if selected then break end
             end
+            if sourcePath and sourcePath:find(".FX.",1,true)then selected=nil end
             if not selected then
                 for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
                     for _,real in ipairs(root:GetChildren())do
@@ -11399,7 +11752,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {startHidden = true, onCatalog = catalogView, onClose = catalogView,prepareWeaponHost=prepareWeaponHost})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

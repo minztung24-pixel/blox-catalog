@@ -293,9 +293,13 @@ local function makeButton(parent, value, x, y, width, height, color)
     corner(item, 8)
     return item
 end
-local ui=Instance.new("ScreenGui")
-ui.Name="BloxCatalogVisualizer"; ui.ResetOnSpawn=false; ui.IgnoreGuiInset=true
-ui.DisplayOrder=86; ui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+local ownUI=options.host==nil
+local ui=ownUI and Instance.new("ScreenGui") or options.host:FindFirstAncestorWhichIsA("ScreenGui")
+assert(ui,"Visualizer host must belong to a ScreenGui")
+if ownUI then
+    ui.Name="BloxCatalogVisualizer"; ui.ResetOnSpawn=false; ui.IgnoreGuiInset=true
+    ui.DisplayOrder=86; ui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+end
 local theme={surface=Color3.fromRGB(20,22,31),card=Color3.fromRGB(35,38,52),
     edge=Color3.fromRGB(66,66,89),purple=Color3.fromRGB(115,86,255),
     text=Color3.fromRGB(241,241,250),muted=Color3.fromRGB(152,156,180)}
@@ -494,7 +498,7 @@ autoExecuteLinkButton.Name="AutoExecuteInstallLink"
 autoExecuteLinkButton.TextSize=10
 makeText(automationCard,"Mỗi máy cài file autoexec một lần.",12,91,316,17,10,theme.muted)
 makeText(automationCard,"Bật ở đây cho game đang chơi.",12,109,316,17,10,theme.muted)
-local woodButton=makeButton(weaponPage,"Gậy gỗ / hình gốc",0,364,340,30,theme.card)
+local woodButton=makeButton(weaponPage,"Tắt vũ khí / khôi phục",0,364,340,30,theme.card)
 local statusBar=Instance.new("Frame"); statusBar.Name="StatusBar"
 statusBar.BackgroundColor3=Color3.fromRGB(27,29,40); statusBar.BorderSizePixel=0
 statusBar.Position=UDim2.fromOffset(10,466); statusBar.Size=UDim2.fromOffset(340,27)
@@ -503,11 +507,22 @@ makeText(statusBar,"•",8,4,12,18,13,Color3.fromRGB(154,129,255))
 local status=makeText(statusBar,"Sẵn sàng",24,4,306,19,10,theme.muted)
 showMenuPage(settings.page)
 usernameBox.Text=settings.username
-ui.Parent=playerGui
+if ownUI then ui.Parent=playerGui;ui.Enabled=not options.startHidden
+else
+    panel.Parent=options.host;header.Visible=false
+    panel.BackgroundTransparency=1;panel.Size=UDim2.fromOffset(360,504)
+    body.Position=UDim2.new();body.Size=UDim2.fromOffset(360,504)
+end
 state.gui=ui; state.panel=panel; state.Settings=settings
-ui.Enabled=not options.startHidden
 on(logo.MouseButton1Click,function() if options.onCatalog then options.onCatalog() end end)
 local function resizeVisualizer()
+    if not ownUI then
+        local scale=panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",panel)
+        scale.Scale=math.min(1,math.max(.4,(options.host.AbsoluteSize.X-8)/360))
+        panel.AnchorPoint=Vector2.new(.5,0);panel.Position=UDim2.fromScale(.5,0)
+        options.host.CanvasSize=UDim2.fromOffset(0,504*scale.Scale)
+        return
+    end
     local camera=workspace.CurrentCamera
     local bounds=camera and camera.ViewportSize or Vector2.new(800,600)
     local scale=panel:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",panel)
@@ -515,6 +530,7 @@ local function resizeVisualizer()
     panel.Position=UDim2.new(1,-12-360*scale.Scale,0,math.max(12,(bounds.Y-548*scale.Scale)/2))
 end
 resizeVisualizer()
+if options.host then on(options.host:GetPropertyChangedSignal("AbsoluteSize"),resizeVisualizer)end
 if workspace.CurrentCamera then on(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"),resizeVisualizer)end
 badge.Text=settingsPersistent and "SAVE" or "RAM"
 persistSettings=function()
@@ -2301,7 +2317,7 @@ end
 local weaponVisual = createWeaponPickerLocal({Instance=Instance, CFrame=CFrame, Vector3=Vector3,
     Color3=Color3, ColorSequence=ColorSequence, NumberSequence=NumberSequence,
     NumberSequenceKeypoint=NumberSequenceKeypoint, NumberRange=NumberRange, Vector2=Vector2,
-    getVisualHandOffset=currentVisualWeaponHandOffset, prepareWeaponHost=options.prepareWeaponHost, Enum=Enum, player=localPlayer, playerGui=playerGui,
+    getVisualHandOffset=currentVisualWeaponHandOffset, prepareWeaponHost=options.prepareWeaponHost,getHotbarFrame=options.getWeaponHotbarFrame, Enum=Enum, player=localPlayer, playerGui=playerGui,
     Workspace=game:GetService("Workspace"), ReplicatedStorage=game:GetService("ReplicatedStorage"),
     RunService=RunService, task=task, clock=os.clock, Players=Players, placeId=game.PlaceId, onStatus=setStatus, onReport=showWeaponReport,
     getCoreGui=function() return game:GetService("CoreGui") end,
@@ -2311,7 +2327,8 @@ local weaponVisual = createWeaponPickerLocal({Instance=Instance, CFrame=CFrame, 
         weaponPickerButton.Text=busy and "Đang tải vũ khí…" or "Chọn vũ khí…"
         if not busy and mode and mode~="wood" and not state.restoringWeapon then
             settings.weapon=mode; persistSettings()
-        elseif not busy and state.restoringWeapon then state.restoringWeapon=false end
+        elseif not busy and state.restoringWeapon then state.restoringWeapon=false
+        elseif not busy and not mode then settings.weapon="";persistSettings()end
     end})
 weaponPicker=createWeaponPickerUI({Instance=Instance,UDim2=UDim2,Color3=Color3,Enum=Enum,
     ui=ui,host=weaponPage,showPage=showMenuPage,on=on,corner=corner,makeText=makeText,makeButton=makeButton,
@@ -2472,7 +2489,7 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
         end
     end
 
-    if targetData.useBody then
+    if game.GameId~=994732206 and targetData.useBody then
         -- Classic clothing needs a passive Humanoid to render on the complete
         -- visual body. Mesh-only avatars can use the lighter display path.
         local hasClassicClothing = sourceModel:FindFirstChildOfClass("Shirt")
@@ -2485,7 +2502,7 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
         return
     end
     for _, item in ipairs(sourceModel:GetChildren()) do
-        if isCosmetic(item) then
+        if isCosmetic(item) and not (game.GameId==994732206 and item:IsA("CharacterMesh")) then
             local clone
             if item:IsA("Accoutrement") then
                 clone = cloneAccessory(item, sourceModel, character)
@@ -2495,8 +2512,13 @@ local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targ
             if clone then addCosmetic(snapshot, clone, character) end
         end
     end
-    extras:ApplyFace(snapshot, sourceHead, head, targetData)
-    partialLegDisplay:Apply(sourceModel,snapshot,targetData)
+    if game.GameId==994732206 then
+        local face=sourceHead and sourceHead:FindFirstChildWhichIsA("Decal")
+        if face and head then addCosmetic(snapshot,face:Clone(),head)end
+    else
+        extras:ApplyFace(snapshot, sourceHead, head, targetData)
+        partialLegDisplay:Apply(sourceModel,snapshot,targetData)
+    end
     humanoid.DisplayName = displayName
 end
 
@@ -2798,7 +2820,7 @@ function state.stop(keepGiftHidden)
     if snapshot then pcall(function() restoreAppearance(snapshot) end) end
     giftMask:close()
     for _, connection in ipairs(state.connections) do connection:Disconnect() end
-    ui:Destroy()
+    if ownUI then ui:Destroy()else panel:Destroy()end
     if options.onClose then options.onClose()end
     if env.__bloxCatalogVisualWeaponPicker == state then env.__bloxCatalogVisualWeaponPicker = nil end
 end

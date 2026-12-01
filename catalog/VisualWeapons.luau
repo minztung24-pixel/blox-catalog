@@ -1,3 +1,5 @@
+local WeaponMotion = require(script.Parent.WeaponMotion)
+local WeaponArchive = require(script.Parent.WeaponArchive)
 local function renderWeaponThumbnail(api,prepared,parent,options)
     local hotbar=options and options.hotbar
     local outlined=hotbar and prepared.fallbackOutline
@@ -75,6 +77,9 @@ local function renderWeaponThumbnail(api,prepared,parent,options)
 end
 local function createWeaponPickerLocal(api)
     local manager = {alive=true, generation=0, mode=nil, saved={}, characterConnections={}, cache={}, pendingToken=nil}
+    local archive=WeaponArchive.new(api.archiveOps)
+    local retained=archive:loadAll()
+    local motion=WeaponMotion.new(api.player,api.RunService)
     local definitions={}
     local names,byId={},{}
     for _,definition in ipairs(definitions) do names[definition.id]=definition.name; byId[definition.id]=definition end
@@ -108,6 +113,7 @@ local function installWeaponHotbarOverlay(api,manager)
     local entries,watchers={},{}
     local pending=false
     function manager:ClearOverlay()
+        if self.directHotbar then self.directHotbar:Destroy();self.directHotbar=nil end
         for _,connection in ipairs(watchers) do connection:Disconnect() end
         watchers={}; pending=false
         for _,entry in ipairs(entries) do
@@ -215,6 +221,19 @@ local function installWeaponHotbarOverlay(api,manager)
         return table.concat(lines," | ")
     end
     function manager:RefreshOverlay()
+        if api.getHotbarFrame and self.host and self.prepared then
+            local frame=api.getHotbarFrame(self.host)
+            if frame then
+                if self.directHotbar and self.directHotbar.Parent==frame and self.overlayPrepared==self.prepared then return end
+                self:ClearOverlay()
+                local view=api.renderThumbnail(self.prepared,frame,{hotbar=true})
+                view.Name="BloxCatalogWeaponThumbnail";view.Position=api.UDim2.fromOffset(3,3)
+                view.Size=api.UDim2.new(1,-6,1,-6);view.BackgroundTransparency=0
+                view.BackgroundColor3=api.Color3.fromRGB(35,38,52)
+                self.directHotbar=view;self.overlayPrepared=self.prepared;self.hotbarMatched=1
+                return
+            end
+        end
         if not api.renderThumbnail then return end
         local prepared=self.prepared
         if not self.alive or not prepared or not (prepared.modelIcon or prepared.fixHotbar) or not self.iconTool then
@@ -416,6 +435,10 @@ end
             end
         end
     end
+    function manager:Attack()
+        if not self.tool or self.tool.Parent~=api.player.Character then return end
+        self:AttackFX();motion:attack()
+    end
     local function hide(item)
         if manager.saved[item] then return end
         if item:IsA("BasePart") then
@@ -427,6 +450,7 @@ end
         end
     end
     function manager:Unmount()
+        motion:close()
         self.fxEpoch=(self.fxEpoch or 0)+1
         if self.attack then self.attack:Disconnect(); self.attack=nil end
         self:SetFX(false)
@@ -463,11 +487,6 @@ end
                 pivot=pivot+offset
             end
         end
-        if self.swingAt then
-            local progress=((api.clock or os.clock)()-self.swingAt)/.26
-            if progress>=1 then self.swingAt=nil
-            else pivot=pivot*api.CFrame.Angles(0,0,-math.sin(progress*math.pi)*math.rad(55))end
-        end
         for _,entry in ipairs(prepared.parts) do entry.part.CFrame=pivot*entry.offset end
         for item,entry in pairs(self.saved) do
             if item.Parent then
@@ -502,7 +521,7 @@ end
         handle.Transparency=1;handle.CanCollide=false;handle.CanTouch=false;handle.CanQuery=false;handle.Massless=true;handle.Parent=tool
         tool.Grip=api.CFrame.new();self.host=tool
         tool.Parent=bag
-        if api.prepareWeaponHost then self.hostCleanup=api.prepareWeaponHost(tool,names[self.mode])end
+        if api.prepareWeaponHost then self.hostCleanup=api.prepareWeaponHost(tool,names[self.mode],self.prepared.sourcePath)end
         humanoid:EquipTool(tool)
         assert(tool.Parent==character,"Không trang bị được Tool local")
     end
@@ -518,6 +537,7 @@ end
         end
         if not equipped then self:ApplyIcon(); return end
         self.tool,self.toolName=equipped,equipped.Name
+        motion:hold(equipped)
         self:ApplyIcon(equipped)
         self.toolAdded=listen(equipped.DescendantAdded,function(item)
             if self.tool ~= equipped then return end
@@ -530,7 +550,7 @@ end
         if not api.Workspace.CurrentCamera then return end
         self:Step()
         self:SetFX(true)
-        self.attack=listen(equipped.Activated,function() self:AttackFX();self.swingAt=(api.clock or os.clock)() end)
+        self.attack=listen(equipped.Activated,function()self:Attack()end)
         for _,item in ipairs(equipped:GetDescendants()) do hide(item) end
         self:ReorderRender()
     end
@@ -617,6 +637,8 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
         return false
     end
     local label=norm(item.Name)
+    local candidateName=label=="templateweapon"and item.Parent and norm(item.Parent.Name)or label
+    if candidateName=="dragontalon"or candidateName=="rengoku"then return nil end
     if label=="batrig" or label=="ratrig" or label=="stickrig" or label=="trngvng" or label=="goldstaff" then return nil end
     for _,key in ipairs({"DisplayName","WeaponName","Name"}) do
         local ok,value=pcall(function() return item:GetAttribute(key) end)
@@ -636,7 +658,7 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
     end
     local forms={"sword","katana","hammer","mallet","axe","spear","staff","scythe","mace","dagger","bat","club","stick","wand","trident","blade","chainsaw","scepter","sceptre","rifle","gun","cannon","bazooka","slingshot","flintlock","revolver"}
     local folder=norm(parent.Name)
-    local weaponFolder=folder=="weapons" or folder=="weaponskins" or folder=="weaponmodels" or folder=="bats" or folder=="batmodels" or folder=="swords" or folder=="hammers"
+    local weaponFolder=folder=="weapons" or folder=="weaponskins" or folder=="weaponmodels" or folder=="bats" or folder=="batmodels" or folder=="swords" or folder=="hammers" or folder=="guns" or folder=="gunmodels" or folder=="retainedweaponmodels"
     local named=has(label,forms)
     local cached=folder=="weaponassetcache" or folder=="previewweaponassetcache" or item.Name=="TemplateWeapon"
     if cached then weaponFolder=true end
@@ -660,8 +682,12 @@ local function discoverNativeWeapon(item,contextOf,byId,definitions,context)
     local hash=5381
     local identity=item:GetFullName().."/"..item.ClassName
     for index=1,#identity do hash=(hash*33+identity:byte(index))%4294967296 end
-    local id="native"..string.format("%.0f",hash)
-    if byId[id]then return byId[id]end
+    local saved=item:GetAttribute("VisualSourceId")
+    local id=type(saved)=="string"and saved:match("^native%d+$")and saved or "native"..string.format("%.0f",hash)
+    if byId[id]then
+        if not item:GetAttribute("BloxCatalogArchivedVisual")then byId[id].source=item end
+        return byId[id]
+    end
     local definition={id=id,name=name,detail=parent.Name,themes={},exact={},forms=forms,source=item}
     definitions[#definitions+1]=definition; byId[id]=definition
     return definition
@@ -671,7 +697,24 @@ end
         self.iconCache={}; self.companionCache=nil
         local candidates,report,catalog={},wantReport and {} or nil,{}
         for _,definition in ipairs(definitions) do catalog[definition.id]={} end
-        local roots={}
+        local flatStarted=now()
+        local flat=api.ReplicatedStorage:GetDescendants()
+        local directNames={"sword","katana","hammer","cannon","dagger","rifle","gun","trident","spear","staff","blade","bazooka","saber","yama","tushita","kabucha","musket","saishi","guitar","bow"}
+        for index,item in ipairs(flat)do
+            if index>200000 or now()-flatStarted>3 then break end
+            if item:IsA("Model")or item:IsA("Tool")then
+                local label=item.Name:lower()
+                if matches(label,directNames)then
+                    local source=discoverNativeWeapon(item,contextOf,byId,definitions)
+                    if source then
+                        names[source.id]=source.name;catalog[source.id]=catalog[source.id]or{}
+                        table.insert(catalog[source.id],{item=item,score=40})
+                    end
+                end
+            end
+            if index%1000==0 then api.task.wait()end
+        end
+        local roots={retained}
         local gear=api.ReplicatedStorage:FindFirstChild("GearTools")
         local shop=gear and gear:FindFirstChild("ShopItems")
         if shop then roots[#roots+1]=shop end
@@ -693,10 +736,11 @@ end
         local stack={}
         for i=#roots,1,-1 do if roots[i] then stack[#stack+1]=roots[i] end end
         local seen={}
+        local head=1
         local count,start,reportCount=0,now(),0
-        while #stack>0 and count<MAX_NODES and now()-start<MAX_SECONDS do
+        while head<=#stack and count<MAX_NODES and now()-start<MAX_SECONDS do
             if not self.alive or token and self.generation~=token then return nil end
-            local item=table.remove(stack)
+            local item=stack[head];head+=1
             if not seen[item] then
                 seen[item]=true; count+=1
                 local context
@@ -735,8 +779,7 @@ end
                     local list=catalog[source.id]
                     if #list==0 or list[#list].item~=item then list[#list+1]={item=item,score=40} end
                 end
-                local children=item:GetChildren()
-                for i=#children,1,-1 do stack[#stack+1]=children[i] end
+                if not source then for _,child in ipairs(item:GetChildren())do stack[#stack+1]=child end end
                 if count%120==0 then api.task.wait() end
             end
         end
@@ -745,7 +788,7 @@ end
         candidates=mode and catalog[mode] or {}
         if wantReport then
             self.lastReport="Blox Fruits — loaded weapon assets\nPlaceId="..tostring(api.placeId or "unknown")
-                .."\nInspected="..count.."; truncated="..tostring(#stack>0).."\n"
+                .."\nInspected="..count.."; truncated="..tostring(head<=#stack).."\n"
                 .."Only client-loaded instances inspected. No server data or script source read.\n\n"
                 ..table.concat(report,"\n")
         end
@@ -893,7 +936,7 @@ end
         local attachment=handle:FindFirstChild("RightGripAttachment")
         local pivot=handle.CFrame*(grip or attachment and attachment.CFrame or identity)
         local model=api.Instance.new("Model"); model.Name="LocalWeaponVisual"
-        local prepared={model=model,parts={},effects={},exact=true,sourcePath=path(source),sourceName=source.Name}
+        local prepared={model=model,parts={},effects={},exact=true,sourcePath=source:GetAttribute("VisualSourcePath")or path(source),sourceName=source.Name}
         prepared.icon,prepared.iconSource,prepared.iconRect=findIcon(source,mode)
         prepared.fixHotbar=prepared.iconSource=="exact weapon reward image" or prepared.iconSource=="indexed weapon reward image"
         prepared.hotbarRoll=mode=="katana" and 35 or 0
@@ -972,6 +1015,12 @@ end
             end
         end)
         if not ok then model:Destroy(); error(problem) end
+        local clonedHandle=model:FindFirstChild("Handle",true)
+        if clonedHandle and clonedHandle:IsA("BasePart")then model.PrimaryPart=clonedHandle end
+        if not grip and not attachment then pivot=WeaponMotion.grip(model)end
+        model:SetAttribute("VisualSourcePath",prepared.sourcePath)
+        archive:save(mode,names[mode]or source.Name,model)
+        WeaponMotion.fit(prepared,pivot,4.5)
         return prepared
     end
 local function chooseNativePrefab(mode,candidates,definition,prepare,current)
@@ -1243,7 +1292,7 @@ end
             end end end
             return nil
         end
-        local cached=self.cache[mode]
+        local cached=self.cache[mode]or byId[mode].source
         if cached and cached.Parent and not byId[mode].preferEffects then
             local ok,result=pcall(function() return prepareTemplate(cached,mode) end)
             if ok then return addScrambleSwordFX(api,result,cached) end
@@ -1389,10 +1438,12 @@ end
         self.pendingToken=token
         self.iconCache={}
         if api.onSelection then api.onSelection(mode,true) end
+        self.lastError=nil
         notify("Đang tìm "..names[mode].." trong dữ liệu game...")
         api.task.delay(4,function()
             if not self.alive or self.pendingToken~=token or self.generation~=token then return end
             self.generation+=1; self.pendingToken=nil; selection(false)
+            self.lastError="Weapon prepare timed out"
             notify("Tìm mẫu hết thời gian / bấm Quét mẫu gốc")
         end)
         api.task.spawn(function()
@@ -1403,6 +1454,7 @@ end
             end
             self.pendingToken=nil
             if not ok or not result then
+                self.lastError=ok and "No matching weapon model"or tostring(result)
                 selection(false)
                 notify(ok and "Chưa có model gốc / bấm Quét mẫu gốc"
                     or "Tìm vũ khí lỗi: "..tostring(result):gsub("^.-:%d+:%s*",""):sub(1,55))
@@ -1417,11 +1469,12 @@ end
                 self:MountCurrent(true)
             end)
             if not installed then
+                self.lastError=tostring(problem)
                 pcall(function() self:Unmount() end)
                 result.model:Destroy()
                 self:ClearHost()
                 self.prepared,self.mode=previous,previousMode
-                if previous then pcall(function() self:WatchCharacter(); self:MountCurrent(true) end) end
+                if previous then pcall(function()self:EnsureHost();self:WatchCharacter();self:MountCurrent(true)end)end
                 selection(false)
                 notify("Gắn vũ khí lỗi: "..tostring(problem):gsub("^.-:%d+:%s*",""):sub(1,55))
                 return
@@ -1437,7 +1490,7 @@ end
     end
     function manager:Destroy()
         if not self.alive then return end
-        self.alive=false; self:Disable()
+        self.alive=false; self:Disable();archive:close();retained:Destroy()
         if self.respawn then self.respawn:Disconnect() end
         if self.assetConnection then self.assetConnection:Disconnect() end
     end
@@ -1455,6 +1508,13 @@ local function createWeaponPickerUI(api)
     frame.Size=U.fromOffset(340,356); frame.Position=U.fromOffset(0,0)
     frame.ZIndex=api.host.ZIndex+1; frame.Parent=api.host
     api.makeText(frame,"VŨ KHÍ",10,0,190,19,10,C.fromRGB(165,147,255))
+    local toggle=api.makeButton(frame,"Vũ khí: OFF",225,-2,115,25,C.fromRGB(69,58,94));toggle.Name="WeaponEnabled"
+    local lastMode
+    api.on(toggle.MouseButton1Click,function()
+        if api.manager.mode then lastMode=api.manager.mode;api.manager:Disable()
+        elseif lastMode then api.manager:SetMode(lastMode)
+        else local definitions=api.manager:GetDefinitions();if definitions[1]then api.manager:SetMode(definitions[1].id)end end
+    end)
     local accent=api.Instance.new("Frame"); accent.Size=U.fromOffset(3,12); accent.Position=U.fromOffset(0,3)
     accent.BackgroundColor3=C.fromRGB(115,86,255); accent.BorderSizePixel=0; accent.ZIndex=frame.ZIndex+1; accent.Parent=frame
     local search=api.Instance.new("TextBox"); search.Name="WeaponSearch"
@@ -1504,6 +1564,9 @@ local function createWeaponPickerUI(api)
         self:Filter()
     end
     function picker:SetSelected(mode,busy)
+        if mode then lastMode=mode end
+        toggle.Text=busy and "Đang tải…"or mode and "Vũ khí: ON"or "Vũ khí: OFF"
+        toggle.BackgroundColor3=mode and C.fromRGB(46,160,112)or C.fromRGB(69,58,94)
         for id,row in pairs(self.rows) do
             local selected=id==(mode or "wood")
             row.button.Text=selected and (busy and "TẢI…" or "ĐÃ CHỌN") or "SELECT"

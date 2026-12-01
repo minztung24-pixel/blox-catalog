@@ -3,13 +3,42 @@
   "observedDate": "2026-12-01",
   "source": "User report and attached catalog screenshot",
   "verification": "User-observed, not a fresh automated model or VFX audit",
-  "scope": "Latest user report for base fruits and skins, including Creation correction",
-  "missingBaseModels": ["Celestial", "Oni", "Magnet", "Dragon (East)", "Venom"],
-  "missingMotion": ["Control", "Dragon", "Dragon (West)", "Tiger"],
-  "motionPresentMissingEffects": ["Kitsune", "Bomb", "Eagle", "Phoenix", "Dough", "Magma", "Creation"],
-  "skipMissingModelsByRequest": ["Venom", "Oni", "Celestial"],
-  "skinMissingMotion": ["Werewolf (Tiger)", "Ember Dragon West"],
-  "skinsReportedComplete": ["Galaxy Empyrean", "Startling Gravity", "Arcsteel Magnet"],
+  "scope": "Latest revised user list; unlisted base fruits are accepted and must stay unchanged",
+  "missingBaseModels": [
+    "Celestial",
+    "Oni",
+    "Magnet",
+    "Dragon (East)",
+    "Venom"
+  ],
+  "missingMotion": [
+    "Control",
+    "Dragon",
+    "Dragon (West)",
+    "Tiger"
+  ],
+  "motionPresentMissingEffects": [
+    "Kitsune",
+    "Bomb",
+    "Eagle",
+    "Phoenix",
+    "Dough",
+    "Magma"
+  ],
+  "skinMissingMotion": [
+    "Werewolf (Tiger)",
+    "Ember Dragon West"
+  ],
+  "skinsReportedComplete": [
+    "Galaxy Empyrean",
+    "Startling Gravity",
+    "Arcsteel Magnet"
+  ],
   "otherSkins": "User reports remaining skins lack models",
-  "supersedes": "Older missing-base-model observations as the latest user report; preserves dated instrumented failures as history"
+  "supersedes": "Older missing-base-model observations as the latest user report; preserves dated instrumented failures as history",
+  "lowPriorityMissingModels": [
+    "Venom",
+    "Oni",
+    "Celestial"
+  ]
 }

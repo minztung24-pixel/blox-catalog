@@ -84,15 +84,14 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "BLOX CATALOG v12.29", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.29")
+    text(panel, "Title", "BLOX CATALOG v12.30", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.30")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
-    local openButton, visualizer, utilityView
+    local openButton, visualizer
     local function setVisible(visible)
-        panel.Visible = visible and not utilityView
-        if modal then modal.Visible = visible and not utilityView end
-        if visualizer and visualizer.alive then visualizer.gui.Enabled = visible and utilityView == true end
+        panel.Visible = visible
+        if modal then modal.Visible = visible end
         openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
@@ -110,6 +109,9 @@ function UI.start()
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
     local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local avatarHost = make("ScrollingFrame", panel, {Name="AvatarHost",BackgroundTransparency=1,BorderSizePixel=0,
+        Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
+        CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
         local top = gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
@@ -380,16 +382,16 @@ function UI.start()
         end
         for index, key in ipairs(navigation) do
             button(nav, key, key, UDim2.fromScale((index - 1) / #navigation, 0), UDim2.new(1 / #navigation, -4, 1, 0), function()
-                if key == "Avatar" then
-                    if visualizer and visualizer.alive then utilityView = true; setVisible(true)
-                    else tell("Visualizer đang khởi tạo; thử lại sau một chút.")end
-                    return
-                end
+                if key == "Avatar" then closeModal() end
                 tab = key; category = key == "Visual" and "Swords" or key == "Gift Perm" and "Permanent" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()
             end, key == tab and colors.edge or nil)
         end
-        search.Visible = tab ~= "Balance"
+        avatarHost.Visible = tab == "Avatar"
+        info.Visible = tab ~= "Avatar" and gui.AbsoluteSize.Y >= 540
+        content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar"; footer.Visible = tab ~= "Avatar"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar"
+        if tab == "Avatar" then return end
         if tab == "Balance" then
             text(content, "BalanceScope", "VISUAL ROBUX · SHOP GIFTS", UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, 28), 15)
             text(content, "Instructions", "Apply, then Shop → Gift → select a player → Buy. Confirmation and completion are local simulations. Reset restores real purchases.",
@@ -679,10 +681,7 @@ function UI.start()
     end)
     resize(); refreshModels()
     task.spawn(function()
-        local function catalogView()
-            if alive then utilityView = false; setVisible(true)end
-        end
-        local function prepareWeaponHost(tool,name)
+        local function prepareWeaponHost(tool,name,sourcePath)
             local function normalized(value)return value:lower():gsub("[^%w]","")end
             local selected
             for _,category in ipairs({"Swords","Guns","Skills"})do
@@ -691,6 +690,7 @@ function UI.start()
                 end
                 if selected then break end
             end
+            if sourcePath and sourcePath:find(".FX.",1,true)then selected=nil end
             if not selected then
                 for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
                     for _,real in ipairs(root:GetChildren())do
@@ -703,7 +703,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {startHidden = true, onCatalog = catalogView, onClose = catalogView,prepareWeaponHost=prepareWeaponHost})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

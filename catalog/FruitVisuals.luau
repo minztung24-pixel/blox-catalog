@@ -86,8 +86,12 @@ function FruitVisuals.metadata(root)
     assert(id:match("^%d+$"),"Archive needs physical ItemId")
     return {schemaVersion=1,id=id,expected=expected,overrides=overrides}
 end
-function FruitVisuals.restore(root,meta,id)
-    assert(type(meta)=="table"and meta.schemaVersion==1 and meta.id==id,"Archive ItemId mismatch")
+function FruitVisuals.describe(root,key)
+    local expected,overrides=read(root)
+    return {schemaVersion=1,id=key,expected=expected,overrides=overrides}
+end
+function FruitVisuals.restoreVisual(root,meta)
+    assert(type(meta)=="table"and meta.schemaVersion==1,"Invalid visual snapshot")
     local all=nodes(root)
     local indices={}
     for i,node in ipairs(all)do indices[node]=i end
@@ -121,8 +125,12 @@ function FruitVisuals.restore(root,meta,id)
         else error("Unsupported archive repair")end
     end
     assert(equivalent(FruitVisuals.snapshot(root),meta.expected),"Archive lost visual/rig data")
-    root:SetAttribute("ItemId",tonumber(id))
-    root:SetAttribute("BloxCatalogOwned",true)
+    return root
+end
+function FruitVisuals.restore(root,meta,id)
+    assert(type(meta)=="table"and meta.schemaVersion==1 and meta.id==id,"Archive ItemId mismatch")
+    FruitVisuals.restoreVisual(root,meta)
+    root:SetAttribute("ItemId",tonumber(id));root:SetAttribute("BloxCatalogOwned",true)
     return root
 end
 return FruitVisuals

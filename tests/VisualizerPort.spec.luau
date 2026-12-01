@@ -7,12 +7,21 @@ return function(GiftMask, MotionPacks, VisualWeapons)
     local navigation=Instance.new("Frame",content);navigation.Name="Navigation"
     local search=Instance.new("Frame",navigation);search.Name="SearchFrame"
     local box=Instance.new("TextBox",search);box.Name="TextBox";box.Text=""
-    local mask=GiftMask.new(pg)
-    mask:setHidden(true);assert(not list.Visible)
-    box.Text="Player";mask:refresh();assert(list.Visible,"Native search results remain visible")
-    box.Text="";mask:refresh();assert(not list.Visible)
-    mask:setHidden(false);assert(list.Visible)
-    mask:setHidden(true);mask:close();assert(list.Visible,"Close restores native list visibility")
+    local store=Instance.new("TextButton",list);store.Text="Store into Inventory"
+    local global=Instance.new("Frame",list);local hint=Instance.new("TextLabel",global);hint.Text="Global:"
+    local row=Instance.new("Frame",list)
+    local button=Instance.new("TextButton",row);button.Name="TextButton"
+    local hiddenStore=Instance.new("Frame",button);hiddenStore.Name="Store";hiddenStore.Visible=false
+    local hiddenLabel=Instance.new("TextLabel",hiddenStore);hiddenLabel.Text="Store into Inventory"
+    local gift=Instance.new("Frame",button);gift.Name="Gift"
+    local label=Instance.new("TextLabel",gift);label.Text="@Alice"
+    local mask=GiftMask.new(pg,function()return {{Name="Alice",DisplayName="Alice",UserId=987}}end)
+    mask:setHidden(true);assert(list.Visible and store.Visible and global.Visible and not row.Visible,"Hide only server player rows")
+    box.Text="Player";mask:refresh();assert(row.Visible,"Native search results remain visible")
+    box.Text="";mask:refresh();assert(not row.Visible and store.Visible)
+    local late=Instance.new("Frame",list);late:SetAttribute("UserId",987);mask:refresh();assert(not late.Visible)
+    mask:setHidden(false);assert(row.Visible and late.Visible)
+    mask:setHidden(true);mask:close();assert(row.Visible and late.Visible and store.Visible,"Close restores rows, never hides Store or Global")
     pg:Destroy()
 
     local poses={"idle","walk","run","jump","fall","climb","swim"}
@@ -56,6 +65,10 @@ return function(GiftMask, MotionPacks, VisualWeapons)
         local second=VisualWeapons.new(api);second:Scan(nil,nil,false)
         assert(second:GetDefinitions()[1].id==definitions[1].id,"Saved selection must survive a fresh scan")
         second:Destroy()
+        Instance.new("Folder",root).Name="LaterUnrelatedResource"
+        task.wait()
+        assert(not manager.catalog,"Late resources invalidate scan results")
+        manager.Scan=function()error("Equipping a known loaded source must not rescan the whole world")end
         manager:SetMode(definitions[1].id)
         local deadline=os.clock()+6
         while not manager.host and os.clock()<deadline do task.wait(.05)end

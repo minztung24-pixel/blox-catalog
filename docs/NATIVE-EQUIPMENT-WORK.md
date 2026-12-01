@@ -24,7 +24,17 @@ Outer Shop gift selection/Store into Inventory currently unsupported. Any future
 
 Latest user observation: base Fruits lack models only for Oni, Magnet, Celestial, Dragon (East), Venom. Other fruits have models with mixed animation/VFX coverage. Fruit Skins remain a separate incomplete audit. Previous dated asset-load failures do not override this newer user observation.
 
-Latest scope correction: physical Magnet and Dragon (East) remain missing; physical Oni, Celestial and Venom are explicitly skipped. The user's latest list identifies missing motion on Control, Dragon, Dragon (West), Tiger and two skins, and missing FX on Kitsune, Bomb, Eagle, Phoenix, Dough, Magma and Creation. The current session's bounded replicated-resource scan finds Magnet arms but no physical Magnet model; arms must not substitute for the fruit.
+Latest scope correction: physical Magnet and Dragon (East) remain missing; physical Oni, Celestial and Venom are optional low-priority finds. The user's latest list identifies missing motion on Control, Dragon, Dragon (West), Tiger and two skins, and missing FX on Kitsune, Bomb, Eagle, Phoenix, Dough and Magma. Creation is omitted from the latest list and stays unchanged. The bounded replicated-resource scan finds Magnet arms but no physical Magnet model; arms must not substitute for the fruit.
+
+## v12.30 corrections
+
+- Main Catalog owns the embedded Avatar/Weapons/Effects/Clones panel; one T toggle and outer navigation remain usable.
+- Native Gift Server masking changes recipient rows only. Store remains visible. A separately observed Global tab keeps Store and its search placeholder.
+- Blox avatar cosmetics preserve the native body, joints and Animate IDs. Repeated live Apply passed; every avatar/accessory fit and walking gait has not been exhaustively verified.
+- Weapon ON/OFF, current-source reuse after scan invalidation, independent held Tools, model thumbnails, bounded 4.5-stud preview fit, alternating shoulder swings and OFF cleanup passed for the four reported FX models. Ten candidates were discovered; this is not complete weapon-model coverage.
+- Weapon archive validates native exporter round trips and maintains a recoverable backup index. The focused regression covers a partial index write.
+- Bomb/Eagle bind their verified EXPLODE marker to authored burst counts/delays. Control's existing motion also passed a live production-loader probe. Other reported motion/FX and missing models remain incomplete. No authored native attachment or unavailable asset is replaced with an invented one.
+- See data/revision30-check-2026-12-01.json for sanitized runtime evidence and limits.
 
 ## v12.28 controls and Shop preview
 
