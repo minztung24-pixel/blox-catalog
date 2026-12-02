@@ -1,5 +1,28 @@
 local NativeItems = {}
 
+function NativeItems.tradeInventory(service, config, items, all)
+    assert(config and type(config.tryGet)=="function", "Open Items, then Rescan first")
+    local rows={}
+    for _,item in pairs(items)do
+        if item.idType=="PhysicalMoveset"and not item.hiddenInCatalog then
+            local id=tonumber(item.id)
+            local native=id and config.tryGet(id)
+            local price=native and native.Quality and native.Quality.MoneyPrice
+            local reducer=native and native.Economy and native.Economy.TradeReducer
+            local special=type(reducer)=="number"and reducer==reducer and reducer>=0 and reducer<=1
+            local priced=type(price)=="number"and price==price and price>0 and price<math.huge
+            local amount=all and 4 or service:ReadItem(service.KEYS.QUANTITY,id,nil)
+            if native and (special or priced)and type(amount)=="number"and amount==amount
+                and amount>0 and amount<math.huge and amount%1==0 then
+                table.insert(rows,{id=item.id,item=item,count=amount,price=special and 0 or price,
+                    special=special,reducer=special and reducer or 0})
+            end
+        end
+    end
+    table.sort(rows,function(a,b)return a.price==b.price and a.item.name<b.item.name or a.price<b.price end)
+    return rows
+end
+
 function NativeItems.shopPermanents(items, products)
     local result = {}
     for _, item in ipairs(items) do
@@ -29,6 +52,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     local keys = assert(service.KEYS, "Native item keys unavailable")
     local quantityKey = assert(keys.QUANTITY, "Native quantity key unavailable")
     local bridge = {entries = {}}
+    function bridge:tradeInventory(items, all)
+        assert(not self.closed,"Catalog closed")
+        return NativeItems.tradeInventory(service,config,items,all)
+    end
     local pending = {}
     local function read(id,key) return service:ReadItem(key or quantityKey, id, nil) end
     local function scalar(value)

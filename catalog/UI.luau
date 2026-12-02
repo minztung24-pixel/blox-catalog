@@ -4,6 +4,7 @@ local NativeItems = require(script.Parent.NativeItems)
 local NativeEquip = require(script.Parent.NativeEquip)
 local NativeAbilities = require(script.Parent.NativeAbilities)
 local NativeShop = require(script.Parent.NativeShop)
+local NativeTrade = require(script.Parent.NativeTrade)
 local NativeDialogue = require(script.Parent.NativeDialogue)
 local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
@@ -84,8 +85,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.36", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.36")
+    text(panel, "Title", "CATALOG v12.37", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.37")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -113,7 +114,7 @@ function UI.start()
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
     local function layoutContent()
-        local top = gui.AbsoluteSize.Y < 540 and 164 or 210
+        local top = tab=="Trade"and 110 or gui.AbsoluteSize.Y < 540 and 164 or 210
         quickActions.Visible = tab == "Inventory" and category == "Permanent"
         quickActions.Position = UDim2.fromOffset(12, top)
         quickActions.Size = UDim2.new(1, -24, 0, 44)
@@ -199,8 +200,20 @@ function UI.start()
         end
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
+    local tradeName,tradeStatus="",nil
+    local trade=NativeTrade.new(playerGui,function(all)
+        assert(state.native,"Open Items, then press Rescan first")
+        return state.native:tradeInventory(Catalog.byId,all)
+    end,tell)
     task.spawn(function()
-        while alive do nativeEquip:refresh();shopGifts:refresh();task.wait(0.2) end
+        local previous=os.clock()
+        while alive do
+            local now=os.clock();trade:step(now-previous);previous=now
+            if tradeStatus and tradeStatus.Parent then
+                tradeStatus.Text=trade.phase.." · "..trade.partner.."\nYour offer: "..#trade.offers[1].." / 4 · Opponent: "..#trade.offers[2].." / 4"
+            end
+            nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
+        end
     end)
     local function useVisual(item)
         if not Equipment.findExistingTool(player, item) and not state.items[item.id] then
@@ -386,7 +399,7 @@ function UI.start()
             end, state.allShop.enabled and colors.green or colors.surface)
             text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
         end
-        local navigation = {"Inventory", "Added", "Avatar"}
+        local navigation = {"Inventory", "Added", "Avatar", "Trade"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
             if flags[key] then table.insert(navigation, key) end
         end
@@ -398,10 +411,46 @@ function UI.start()
             end, key == tab and colors.edge or nil)
         end
         avatarHost.Visible = tab == "Avatar"
-        info.Visible = tab ~= "Avatar" and gui.AbsoluteSize.Y >= 540
-        content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar"; footer.Visible = tab ~= "Avatar"
-        search.Visible = tab ~= "Balance" and tab ~= "Avatar"
+        info.Visible = tab ~= "Avatar" and tab ~= "Trade" and gui.AbsoluteSize.Y >= 540
+        content.Visible = tab ~= "Avatar"; tabs.Visible = tab ~= "Avatar" and tab ~= "Trade"; footer.Visible = tab ~= "Avatar" and tab ~= "Trade"
+        search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"
         if tab == "Avatar" then return end
+        if tab == "Trade"then
+            text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
+            text(content,"TradeInstructions","Your side: use +, Search, Back, Accept and Cancel in the Trade window.\nOpponent side: use the controls below. T shows/hides Catalog.",
+                UDim2.fromOffset(4,34),UDim2.new(1,-8,0,62),13,true)
+            local name=box(content,"TradePartner","Opponent username",UDim2.fromOffset(4,104),UDim2.new(1,-8,0,44))
+            name.Text=tradeName
+            name.FocusLost:Connect(function()tradeName=name.Text end)
+            local function partner()
+                tradeName=name.Text
+                local ok,message=trade:setPartner(tradeName)
+                if not ok then tell(message)end
+                return ok
+            end
+            button(content,"ApplyTradePartner","Apply name",UDim2.fromOffset(4,160),UDim2.new(.4,-6,0,44),function()
+                if partner()then tell("Opponent preview name updated.")end
+            end)
+            button(content,"OpenTrade","Open Treasure Trade",UDim2.new(.4,4,0,160),UDim2.new(.6,-8,0,44),function()
+                if not partner()then return end
+                local ok,message=trade:open()
+                if ok then gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1);setVisible(false)
+                else tell(message)end
+            end,colors.edge)
+            button(content,"PeerAdd","Choose opponent fruit",UDim2.fromOffset(4,216),UDim2.new(1,-8,0,44),function()
+                if trade:picker(2)then setVisible(false)else tell("Open a trade preview with an unlocked opponent offer first.")end
+            end)
+            button(content,"PeerAccept","Opponent · Accept",UDim2.fromOffset(4,272),UDim2.new(.5,-6,0,44),function()
+                if not trade:accept(2)and not trade.gui then tell("Open the trade preview first.")end
+            end,colors.green)
+            button(content,"PeerCancel","Opponent · Cancel",UDim2.new(.5,4,0,272),UDim2.new(.5,-8,0,44),function()
+                if not trade:cancel(2)then tell("No trade preview is open.")end
+            end,colors.red)
+            tradeStatus=text(content,"TradeStatus",trade.phase,UDim2.fromOffset(4,328),UDim2.new(1,-8,0,48),13)
+            text(content,"TradeLimit","Opponent items and acceptance are simulated on this client. Completing the preview leaves inventory unchanged.",
+                UDim2.fromOffset(4,384),UDim2.new(1,-8,0,52),12,true)
+            return
+        end
         if tab == "Balance" then
             text(content, "BalanceScope", "VISUAL ROBUX · SHOP GIFTS", UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, 28), 15)
             text(content, "Instructions", "Apply, then Shop → Gift → select a player → Buy. Confirmation and completion are local simulations. Reset restores real purchases.",
@@ -687,6 +736,7 @@ function UI.start()
         fruitModels:close()
         nativeEquip:close()
         shopGifts:close()
+        trade:close()
         if nativeDialogue then nativeDialogue:close() end
         if state.native then
             local called, ok, err = pcall(state.native.close, state.native)

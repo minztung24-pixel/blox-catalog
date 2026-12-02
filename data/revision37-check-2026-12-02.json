@@ -1,0 +1,25 @@
+{
+  "version": "12.37",
+  "date": "2026-12-02",
+  "checks": {
+    "luauSuitesPassed": 2,
+    "pythonTestsPassed": 8,
+    "nativeInventoryKinds": 11,
+    "pickerKinds": 11,
+    "nativeTradeUnchanged": true,
+    "searchAndBack": true,
+    "bothSidesAccept": true,
+    "bothSidesCancel": true,
+    "catalogAddAndClearReflected": true,
+    "temporaryStockCleaned": true,
+    "controlledLocalCallbacks": true,
+    "actualTradesExecuted": false,
+    "rejoinTested": false,
+    "touchAndGamepadHardwareTested": false
+  },
+  "limits": [
+    "Opponent inventory and acceptance are local simulations.",
+    "Completing the preview does not move items.",
+    "Existing asset gaps remain unchanged."
+  ]
+}

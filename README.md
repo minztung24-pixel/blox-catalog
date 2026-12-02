@@ -21,4 +21,4 @@ python tools/build_catalog.py
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Chi tiết và giới hạn: [12.36](docs/RELEASE-v12.36.md).
+`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Thêm Treasure Trade ở 12.37: dấu + hiện fruit đang có trong kho; đối phương điều khiển từ tab Trade. Chi tiết và giới hạn: [12.37](docs/RELEASE-v12.37.md).
