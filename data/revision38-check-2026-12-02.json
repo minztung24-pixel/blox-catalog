@@ -1,0 +1,29 @@
+{
+  "version": "12.38",
+  "date": "2026-12-02",
+  "checks": {
+    "ownedKinds": 11,
+    "offerAndAccept": true,
+    "borderMax": 50,
+    "borderMin": 7,
+    "complete": true,
+    "localTrackStopped": true,
+    "nativeMusicUntouched": true,
+    "version": "12.38",
+    "transparent": true,
+    "inlineFruitKinds": 79,
+    "localTrackPlaying": true,
+    "localTrackLoaded": true,
+    "musicMode": "Native"
+  },
+  "luauTradeSuitePassed": true,
+  "pythonTestsPassed": 8,
+  "controlledLocalCallbacks": true,
+  "realTradeActionsInvoked": false,
+  "limits": [
+    "Opponent items and acceptance remain local simulations.",
+    "An ongoing native trade retains its own music.",
+    "Rejoin, touch and gamepad hardware not tested.",
+    "Existing model, animation and FX gaps unchanged."
+  ]
+}

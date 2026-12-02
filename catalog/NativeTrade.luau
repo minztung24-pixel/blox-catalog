@@ -1,5 +1,9 @@
 local NativeTrade={}
 
+function NativeTrade.borderSize(loudness)
+    return 2+loudness/1000*88
+end
+
 local function comma(value)
     local text=tostring(math.floor(value))
     return text:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
@@ -11,14 +15,19 @@ function NativeTrade.new(playerGui,readInventory,notify)
     local pickerSide,connections,elapsed=nil,{},0
     local draw,drawPicker
     local function tell(message)if notify then notify(message)end end
-    local function release()
+    local function release(destroying)
         for _,connection in ipairs(connections)do connection:Disconnect()end
         table.clear(connections)
         local selected=navigation.SelectedObject
         if selected and binding.gui and selected:IsDescendantOf(binding.gui)then navigation.SelectedObject=nil end
-        if binding.root then binding.root:Destroy()end
-        if binding.gui then binding.gui:Destroy()end
+        if binding.music and binding.ownsMusic then binding.music:Stop();binding.music:Destroy()end
+        binding.music=nil;binding.ownsMusic=nil
+        local root,gui=binding.root,binding.gui
         binding.gui=nil;binding.root=nil;binding.searches=nil;pickerSide=nil
+        if not destroying then
+            if root then root:Destroy()end
+            if gui then gui:Destroy()end
+        end
     end
     local function resetReady()
         binding.ready={false,false};binding.phase="Open";binding.remaining=0;elapsed=0
@@ -33,7 +42,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         local rows,message=stock(side)
         if not rows then tell("Trade inventory unavailable: "..message);return {}end
         local counts={}
-        for _,row in ipairs(self.offers[side])do counts[row.id]=(counts[row.id]or 0)+1 end
+        if self.gui then for _,row in ipairs(self.offers[side])do counts[row.id]=(counts[row.id]or 0)+1 end end
         local remaining={}
         for _,row in ipairs(rows)do
             local count=row.count-(counts[row.id]or 0)
@@ -63,6 +72,11 @@ function NativeTrade.new(playerGui,readInventory,notify)
             totals[side]+=row.price;reducer+=row.reducer;special=special or row.special
         end end
         return totals,1-math.min(totals[1],totals[2])/math.max(totals[1],totals[2],.01),math.min(1,.4+reducer),special
+    end
+    function binding:canAccept(side)
+        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]then return false end
+        local _,difference,limit=values()
+        return #self.offers[1]+#self.offers[2]>0 and difference<=limit
     end
     function binding:setPartner(name)
         name=tostring(name):match("^%s*(.-)%s*$")
@@ -98,8 +112,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"then return false end
         local valid,message=reconcile()
         if not valid then resetReady();draw();tell(message);return false end
-        local _,difference,limit=values()
-        if #self.offers[1]+#self.offers[2]==0 or difference>limit then tell("Value must be around the same.");return false end
+        if not self:canAccept(side)then tell("Add fruit to the offer and keep values around the same.");return false end
         self.ready[side]=true
         pickerSide=nil
         if self.ready[1]and self.ready[2]then self.phase="Countdown";self.remaining=10;elapsed=0 end
@@ -130,7 +143,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
     local function empty(frame,name,symbol,callback)
         local button=frame.EmptyTemplate:Clone();button.Name=name;button.LayoutOrder=name=="Back"and -1 or 10
         for _,child in ipairs(button:GetDescendants())do if child:IsA("TextLabel")then child.Text=symbol end end
-        button.Visible=true;button.Selectable=true;button.Parent=frame;button.Activated:Connect(callback)
+        button.Visible=true;button.Selectable=true;button.Active=true;button.Interactable=true;button.Parent=frame;button.Activated:Connect(callback)
         return button
     end
     local function itemButton(frame,row,order,callback)
@@ -146,7 +159,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         for _,child in ipairs(button.IconLabel:GetChildren())do
             if child:IsA("GuiObject")and child~=icon then child.Visible=false end
         end
-        button.Visible=true;button.Selectable=true;button.Parent=frame;button.Activated:Connect(callback)
+        button.Visible=true;button.Selectable=true;button.Active=true;button.Interactable=true;button.Parent=frame;button.Activated:Connect(callback)
         return button
     end
     drawPicker=function()
@@ -192,6 +205,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         root.Container.FrameAdd.Position=UDim2.new(pickerSide==2 and .5 or 0,0,root.Container.FrameAdd.Position.Y.Scale,root.Container.FrameAdd.Position.Y.Offset)
         root.Container.FrameAdd.Visible=pickerSide~=nil
         root.Countdown.Visible=binding.phase=="Countdown";root.Countdown.Text=tostring(binding.remaining)
+        root.Info.Accept.Interactable=binding:canAccept(1)
         root.BottomTitle.Text="Value difference: "..math.ceil(difference*100).."% (Max. "..math.ceil(limit*100).."%)"
             ..(difference>limit and " - Value must be around the same."or special and " - Special items are auto-redeemed."or "")
         root.BottomTitle.TextColor3=difference>limit and Color3.new(1,.1,.1)or Color3.new(1,1,1)
@@ -218,10 +232,10 @@ function NativeTrade.new(playerGui,readInventory,notify)
             gui.DisplayOrder=math.max(84,main.DisplayOrder+1);gui.ZIndexBehavior=main.ZIndexBehavior
             gui.ScreenInsets=main.ScreenInsets;gui:SetAttribute("Simulation",true)
             for _,child in ipairs(clone:GetDescendants())do
-                if child:IsA("LuaSourceContainer")then child:Destroy()end
+                if child:IsA("LuaSourceContainer")or child:IsA("Sound")then child:Destroy()end
             end
             local shield=Instance.new("TextButton",gui);shield.Name="InputShield";shield.Text=""
-            shield.BackgroundColor3=Color3.new(0,0,0);shield.BackgroundTransparency=.45
+            shield.BackgroundTransparency=1
             shield.Size=UDim2.fromScale(1,1);shield.Selectable=false;shield.Modal=true;shield.ZIndex=0
             clone.Parent=gui;clone.Visible=true;clone.Active=true
             self.offers={{},{}};resetReady()
@@ -230,13 +244,33 @@ function NativeTrade.new(playerGui,readInventory,notify)
             self.searches={left.SearchFrame,left.SearchFrame:Clone()}
             self.searches[2].Parent=right
             local border=clone:FindFirstChild("Border")
-            if border then border.BorderSizePixel=math.min(border.BorderSizePixel,10)end
+            local function startMusic()
+                local native=source:FindFirstChildWhichIsA("Sound")
+                if source.Visible and native and native.IsPlaying and native.SoundId=="rbxassetid://9165268097"then
+                    self.music=native;self.ownsMusic=false
+                else
+                    local sound=Instance.new("Sound")
+                    sound.Name="TradeMusic";sound.SoundId="rbxassetid://9165268097";sound.Looped=true;sound.Volume=.85
+                    local group=native and native.SoundGroup or game:GetService("SoundService"):FindFirstChild("HighPriority")
+                    if group and group:IsA("SoundGroup")then sound.SoundGroup=group end
+                    sound.Parent=clone;self.music=sound;self.ownsMusic=true;sound:Play()
+                end
+                gui:SetAttribute("TradeMusicMode",self.ownsMusic and "Local"or "Native")
+            end
+            startMusic()
+            table.insert(connections,game:GetService("RunService").RenderStepped:Connect(function()
+                -- Reuse active native music; never layer another copy over a real trade.
+                if not self.ownsMusic and (not self.music.Parent or not self.music.IsPlaying)then startMusic()end
+                if border then border.BorderSizePixel=NativeTrade.borderSize(self.music.PlaybackLoudness)end
+            end))
             clone.Info.Accept.Activated:Connect(function()self:accept(1)end)
             clone.Info.Cancel.Activated:Connect(function()self:cancel(1)end)
             for _,search in ipairs(self.searches)do
                 table.insert(connections,search.TextBox:GetPropertyChangedSignal("Text"):Connect(drawPicker))
             end
             gui.Parent=playerGui
+            table.insert(connections,gui.Destroying:Connect(function()self.phase="Cancelled";release(true)end))
+            table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:cancel(1)end end))
             if playerGui:IsA("PlayerGui")then
                 local function guardSelection()
                     local selected=navigation.SelectedObject
