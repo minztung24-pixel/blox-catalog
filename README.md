@@ -21,4 +21,4 @@ python tools/build_catalog.py
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Permanent có nút Add và Equip riêng; Eat chuyển fruit cục bộ sang phần xem trước Permanent. Chi tiết bản hiện tại: [12.34](docs/RELEASE-v12.34.md).
+`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Tool thật đã sở hữu được giữ nguyên để dùng kỹ năng gốc. Chi tiết và giới hạn: [12.35](docs/RELEASE-v12.35.md).

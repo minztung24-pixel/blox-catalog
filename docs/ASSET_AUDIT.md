@@ -2,6 +2,8 @@
 
 ## Cập nhật hiện tại — 02/12/2026, Catalog 12.34
 
+Catalog 12.35 sửa UI Equip, Eat và Mastery; không bổ sung nguồn asset hoặc nâng coverage. Xem [giới hạn kỹ năng trong 12.35](RELEASE-v12.35.md).
+
 Control đã được người dùng xác nhận đúng model; giữ nguồn archive hiện tại. Kiểm kê lại 81 mục theo đường nạp như UI: 48 nguồn nạp được cấu trúc, 30 thiếu nguồn khớp hoặc bị từ chối, 3 mục không tìm theo yêu cầu. Đây không phải 48 mục đã đạt render, chuyển động và FX đầy đủ.
 
 Lượt đo mới ghi nhận Control, Kitsune, Eagle, Dough, Galaxy, Fiend, Yeti, Arcsteel và Starlight đổi pose. Dragon/Dragon West/Tiger/Werewolf/Ember vẫn lỗi preload clip. Kitsune thiếu emitter; Dough thiếu timing FX đã xác minh; Eagle có 12 emitter nối marker nhưng vẫn cần đối chiếu hình ảnh. Empyrean đỏ vẫn bị chặn vì nguồn trùng Galaxy. Magnet/Dragon East và các skin liệt kê trong báo cáo vẫn thiếu nguồn đúng.

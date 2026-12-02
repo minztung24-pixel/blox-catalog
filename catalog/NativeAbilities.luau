@@ -19,7 +19,8 @@ function NativeAbilities.unlockedMastery(metadata)
     for _,value in pairs(levels)do
         if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or metadata.mastery,value)end
     end
-    return mastery
+    -- The native skill UI caps mastery at 600, separately from skill thresholds.
+    return mastery and 600
 end
 
 local function connect(player)
@@ -206,7 +207,7 @@ function NativeAbilities.new(state,player,connector)
         return false
     end
     function binding:equip(item,variant)
-        local hotbarOnly
+        local hotbarOnly,mode
         local ok,message=pcall(function()
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
@@ -217,13 +218,24 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
-            if row.unlockAll then
+            if (item.category=="Permanent"or row.unlockAll)and not metadata.hotbarOnly then
                 metadata=table.clone(metadata)
                 metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
             end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
+            if item.category=="Permanent"then
+                for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
+                    if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and not real:GetAttribute("ClientCatalogOwned")and real.ToolTip==metadata.tooltip
+                        and (real:GetAttribute("ItemId")==metadata.id or real:GetAttribute("ItemId")==nil and real.Name==metadata.name)then
+                        humanoid:EquipTool(real)
+                        assert(real.Parent==character,"Existing ability Tool did not equip")
+                        mode="existing"
+                        return
+                    end
+                end end
+            end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
@@ -253,7 +265,7 @@ function NativeAbilities.new(state,player,connector)
             row.equipped=true
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
-        return true,nil,hotbarOnly and "hotbar"or "ability"
+        return true,nil,mode or (hotbarOnly and "hotbar"or "ability")
     end
     function binding:close(final)
         local ids={}

@@ -161,6 +161,8 @@ return function(NativeItems)
     while not equipStarted and os.clock()<deadline do task.wait()end
     assert(equipStarted,"Worker must accept a request before closure")
     assert(bridge:close() and remote.invokeAction == original)
+    local closedWrites=writes
+    assert(not bridge:sync(item,1,false,false)and writes==closedWrites,"Cancelled Eat cannot write stock after Catalog closes")
     assert(remote.invokeFruitSwitch==switchOriginal,"Close restores native fruit switching")
     assert(shop.tryEquipFruit==shopOriginal,"Close restores native Shop Equip")
     deadline=os.clock()+1

@@ -362,8 +362,47 @@ local function dropCollider(tool,handle)
 end
 
 function Equipment.new(state, player, getSource, notify, onFruitActivated, abilities)
-    local controller = {bindings = {}, animations = {}, dropBindings = {}}
+    local controller = {bindings = {}, animations = {}, dropBindings = {},epoch=0}
     local animationLoader = Equipment.animationLoader()
+    function controller:playEat(item,tool)
+        if self.eating then return false,"Finish eating first"end
+        local row=state.items[item.id]
+        local character=player.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        local epoch=self.epoch
+        local function current()
+            return self.epoch==epoch and player.Character==character and humanoid and humanoid.Health>0
+                and state.items[item.id]==row and row and row.tool==tool and tool
+                and tool:GetAttribute("BloxCatalogOwned")and tool.Parent==character
+        end
+        local track,connection
+        self.eating=true
+        local ok,message=pcall(function()
+            assert(current(),"Hold the local fruit first")
+            local storage=game:GetService("ReplicatedStorage"):FindFirstChild("Storage")
+            local anims=storage and storage:FindFirstChild("Anims")
+            local clip=anims and anims:FindFirstChild("FruitEat",true)
+            local animator=humanoid:FindFirstChildOfClass("Animator")
+            assert(clip and clip:IsA("Animation")and animator,"Native Eat animation unavailable")
+            track=animationLoader:load(animator,clip);self.eatTrack=track
+            local deadline=os.clock()+8
+            while current()and track.Length==0 and os.clock()<deadline do task.wait()end
+            assert(current()and track.Length>0,"Eat animation did not load or was cancelled")
+            local finished=false
+            connection=track.Stopped:Connect(function()finished=true end)
+            track.Looped=false;track.Priority=Enum.AnimationPriority.Action4
+            tool:SetAttribute("BloxCatalogEatStatus","Playing")
+            track:Play(.1)
+            deadline=os.clock()+track.Length+2
+            repeat task.wait()until finished or not current()or os.clock()>deadline
+            assert(current()and finished,"Eat animation was cancelled or timed out")
+        end)
+        if connection then connection:Disconnect()end
+        if track and self.eatTrack==track then track:Stop(.1);track:Destroy();self.eatTrack=nil end
+        self.eating=nil
+        if tool and tool.Parent then tool:SetAttribute("BloxCatalogEatStatus",ok and "Complete"or "Cancelled")end
+        return ok,not ok and tostring(message)or nil
+    end
     function controller:remove(id)
         if abilities and abilities:remove(id)then return end
         if self.dropBindings[id] then self.dropBindings[id]:Disconnect(); self.dropBindings[id] = nil end
@@ -379,6 +418,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     end
     function controller:store(item)
         local row=state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned") then return false,"Only local fruit visuals can be stored here" end
         if state.native then
             local ok,message=state.native:sync(item,row.count,false,false)
@@ -390,6 +430,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     end
     function controller:drop(item)
         local row=state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         local tool=row and row.tool
         local character=player.Character
         local root=character and character:FindFirstChild("HumanoidRootPart")
@@ -431,6 +472,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     function controller:equip(item,variant)
         if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item,variant)end
         local row = state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         local backpack = player:FindFirstChildOfClass("Backpack")
@@ -520,6 +562,8 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         return true, nil, "visual"
     end
     function controller:close(final)
+        self.epoch+=1
+        if self.eatTrack then self.eatTrack:Stop(.1);self.eatTrack:Destroy();self.eatTrack=nil end
         for id in pairs(state.items) do self:remove(id) end
         if abilities then abilities:close(final)end
         if final then animationLoader:close() end

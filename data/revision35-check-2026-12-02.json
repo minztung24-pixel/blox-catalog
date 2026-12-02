@@ -1,0 +1,66 @@
+{
+  "version": "12.35",
+  "date": "2026-12-02",
+  "scope": "Catalog client simulation. Existing genuine Tools retain server-owned behavior and mastery.",
+  "checks": {
+    "clientPlaySuitesPassed": 6,
+    "pythonTestsPassed": 8,
+    "controlledLiveEatCallback": true,
+    "nativeEatMenuClickTested": false,
+    "rejoinTested": false,
+    "modelsPreloaded": true,
+    "fruitAndSkinDirectEquip": true,
+    "addSeparateFromEquip": true,
+    "duplicateEquipAddsNothing": true,
+    "permanentAddCount": 3,
+    "afterEatCount": 4,
+    "previewMastery": 600,
+    "eatAnimationLengths": [
+      3
+    ],
+    "eatMovedJoints": 15,
+    "eatStatuses": [
+      "Playing",
+      "Complete"
+    ],
+    "nativeActivationNotification": "Displayed",
+    "temporaryStocksCleaned": true,
+    "consumedStockRestored": true
+  },
+  "skills": {
+    "existingGenuineToolReuseUnitTested": true,
+    "genuineToolLiveTested": false,
+    "realSkillCastTested": false,
+    "allSimulatedPermanentsCanCast": false,
+    "limitation": "Native skill execution requires server-created Tools and Remotes. Preview mastery does not grant server mastery, ownership or damage. Genuine Tools remain unchanged."
+  },
+  "assetChanges": null,
+  "latestUserAssetReport": {
+    "correctControlModelPreserved": true,
+    "missingMotion": [
+      "Dragon",
+      "Dragon (West)",
+      "Tiger",
+      "Werewolf (Tiger)",
+      "Ember Dragon West"
+    ],
+    "missingEffects": [
+      "Kitsune",
+      "Dough"
+    ],
+    "missingModels": [
+      "Magnet",
+      "Dragon (East)",
+      "Venom",
+      "Oni",
+      "Celestial"
+    ],
+    "fullyReportedSkins": [
+      "Galaxy Empyrean",
+      "Startling Gravity",
+      "Arcsteel Magnet"
+    ],
+    "otherSkinsReportedMissing": true,
+    "note": "User observations are separate from structure-loading measurements. No new source models or clips are included."
+  }
+}

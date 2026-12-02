@@ -1,7 +1,7 @@
 return function(Abilities)
     assert(Abilities.unlockedMastery({mastery=17,combat={Lvl={}}})==nil,"Do not claim unlocked skills without native thresholds")
-    assert(Abilities.unlockedMastery({mastery=17,combat={Lvl={Z=1,X=50,C=100,V=300,F=200}}})==300,"Use native skill thresholds for the full preview")
-    assert(Abilities.unlockedMastery({mastery=450,combat={Lvl={Z=1,V=300}}})==450,"Keep a higher existing mastery")
+    assert(Abilities.unlockedMastery({mastery=17,combat={Lvl={Z=1,X=50,C=100,V=300,F=200}}})==600,"Max mastery is distinct from the last skill threshold")
+    assert(Abilities.unlockedMastery({mastery=450,combat={Lvl={Z=1,V=300}}})==600,"Permanent previews use the native maximum")
     assert(not Abilities.unlockedMastery({mastery=1}),"Missing skill data cannot claim a full unlock")
     assert(not Abilities.supports({category="Swords",idType="Tool"}),"Admin Tools must not be advertised as native movesets")
     local root=Instance.new("Folder",workspace)
@@ -45,14 +45,21 @@ return function(Abilities)
         assert(binding:equip(permanent))
         local fruitProxy=state.items[permanent.id].tool
         assert(fruitProxy.Name=="Control-Control"and fruitProxy:GetAttribute("ItemId")==402 and fruitProxy.ToolTip=="Blox Fruit")
+        assert(fruitProxy.Level.Value==600 and fruitProxy:GetAttribute("Level")==600,"Direct Permanent Equip also uses max mastery")
         assert(calls[#calls].slot==2 and state.items[second.id].tool.Parent==backpack)
         assert(not binding:equip({id="missing",category="Skills"}),"Unsupported metadata cannot fabricate a moveset")
         assert(binding:remove(permanent.id)and fruit.Parent==backpack and not fruitProxy.Parent)
         state.items[permanent.id].unlockAll=true;data.Lvl.V=300
         assert(binding:equip(permanent))
         local full=state.items[permanent.id].tool
-        assert(full.Level.Value==300 and full:GetAttribute("Level")==300 and not full.Enabled,"Full local skill preview uses the authored highest threshold")
+        assert(full.Level.Value==600 and full:GetAttribute("Level")==600 and not full.Enabled,"Full local skill preview uses max mastery")
         assert(data.Lvl.V==300 and binding:remove(permanent.id)and fruit.Parent==backpack)
+        fruit.Name="Control-Control";fruit:SetAttribute("ItemId",402)
+        local equipped,_,mode=binding:equip(permanent)
+        assert(equipped and mode=="existing"and fruit.Parent==character,"Reuse a matching server-owned Tool so its original skills remain usable")
+        assert(fruit.Enabled and not fruit.ManualActivationOnly and not fruit:GetAttribute("BloxCatalogOwned"),"Never replace or disable the genuine skill Tool")
+        assert(not state.items[permanent.id].tool,"A genuine Tool must not become simulated stock equipment")
+        character.Humanoid:UnequipTools();fruit.Parent=backpack;fruit.Name="Real fruit";fruit:SetAttribute("ItemId",nil)
         for _,case in ipairs({{id="605",name="Permanent Celestial",moveset=603},{id="606",name="Permanent Oni",moveset=604}})do
             local item={id=case.id,name=case.name,category="Permanent",icon="rbxassetid://123"}
             state.items[item.id]={item=item,count=1}

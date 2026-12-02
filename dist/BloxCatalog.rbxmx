@@ -671,6 +671,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         return ok,message
     end
     function bridge:sync(item, count, outsideStock)
+        if self.closed then return false,"Catalog closed"end
         self.lastFailure = nil
         local id = tonumber(item.id)
         if not id then return false, "Invalid ItemId" end
@@ -1020,7 +1021,8 @@ function NativeAbilities.unlockedMastery(metadata)
     for _,value in pairs(levels)do
         if type(value)=="number"and value==value and value&gt;=1 and value&lt;=600 and value%1==0 then mastery=math.max(mastery or metadata.mastery,value)end
     end
-    return mastery
+    -- The native skill UI caps mastery at 600, separately from skill thresholds.
+    return mastery and 600
 end
 
 local function connect(player)
@@ -1207,7 +1209,7 @@ function NativeAbilities.new(state,player,connector)
         return false
     end
     function binding:equip(item,variant)
-        local hotbarOnly
+        local hotbarOnly,mode
         local ok,message=pcall(function()
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
@@ -1218,13 +1220,24 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health&gt;0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
-            if row.unlockAll then
+            if (item.category=="Permanent"or row.unlockAll)and not metadata.hotbarOnly then
                 metadata=table.clone(metadata)
                 metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
             end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
+            if item.category=="Permanent"then
+                for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
+                    if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and not real:GetAttribute("ClientCatalogOwned")and real.ToolTip==metadata.tooltip
+                        and (real:GetAttribute("ItemId")==metadata.id or real:GetAttribute("ItemId")==nil and real.Name==metadata.name)then
+                        humanoid:EquipTool(real)
+                        assert(real.Parent==character,"Existing ability Tool did not equip")
+                        mode="existing"
+                        return
+                    end
+                end end
+            end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
@@ -1254,7 +1267,7 @@ function NativeAbilities.new(state,player,connector)
             row.equipped=true
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
-        return true,nil,hotbarOnly and "hotbar"or "ability"
+        return true,nil,mode or (hotbarOnly and "hotbar"or "ability")
     end
     function binding:close(final)
         local ids={}
@@ -1730,8 +1743,47 @@ local function dropCollider(tool,handle)
 end
 
 function Equipment.new(state, player, getSource, notify, onFruitActivated, abilities)
-    local controller = {bindings = {}, animations = {}, dropBindings = {}}
+    local controller = {bindings = {}, animations = {}, dropBindings = {},epoch=0}
     local animationLoader = Equipment.animationLoader()
+    function controller:playEat(item,tool)
+        if self.eating then return false,"Finish eating first"end
+        local row=state.items[item.id]
+        local character=player.Character
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        local epoch=self.epoch
+        local function current()
+            return self.epoch==epoch and player.Character==character and humanoid and humanoid.Health&gt;0
+                and state.items[item.id]==row and row and row.tool==tool and tool
+                and tool:GetAttribute("BloxCatalogOwned")and tool.Parent==character
+        end
+        local track,connection
+        self.eating=true
+        local ok,message=pcall(function()
+            assert(current(),"Hold the local fruit first")
+            local storage=game:GetService("ReplicatedStorage"):FindFirstChild("Storage")
+            local anims=storage and storage:FindFirstChild("Anims")
+            local clip=anims and anims:FindFirstChild("FruitEat",true)
+            local animator=humanoid:FindFirstChildOfClass("Animator")
+            assert(clip and clip:IsA("Animation")and animator,"Native Eat animation unavailable")
+            track=animationLoader:load(animator,clip);self.eatTrack=track
+            local deadline=os.clock()+8
+            while current()and track.Length==0 and os.clock()&lt;deadline do task.wait()end
+            assert(current()and track.Length&gt;0,"Eat animation did not load or was cancelled")
+            local finished=false
+            connection=track.Stopped:Connect(function()finished=true end)
+            track.Looped=false;track.Priority=Enum.AnimationPriority.Action4
+            tool:SetAttribute("BloxCatalogEatStatus","Playing")
+            track:Play(.1)
+            deadline=os.clock()+track.Length+2
+            repeat task.wait()until finished or not current()or os.clock()&gt;deadline
+            assert(current()and finished,"Eat animation was cancelled or timed out")
+        end)
+        if connection then connection:Disconnect()end
+        if track and self.eatTrack==track then track:Stop(.1);track:Destroy();self.eatTrack=nil end
+        self.eating=nil
+        if tool and tool.Parent then tool:SetAttribute("BloxCatalogEatStatus",ok and "Complete"or "Cancelled")end
+        return ok,not ok and tostring(message)or nil
+    end
     function controller:remove(id)
         if abilities and abilities:remove(id)then return end
         if self.dropBindings[id] then self.dropBindings[id]:Disconnect(); self.dropBindings[id] = nil end
@@ -1747,6 +1799,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     end
     function controller:store(item)
         local row=state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         if not row or not row.tool or not row.tool:GetAttribute("BloxCatalogOwned") then return false,"Only local fruit visuals can be stored here" end
         if state.native then
             local ok,message=state.native:sync(item,row.count,false,false)
@@ -1758,6 +1811,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     end
     function controller:drop(item)
         local row=state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         local tool=row and row.tool
         local character=player.Character
         local root=character and character:FindFirstChild("HumanoidRootPart")
@@ -1799,6 +1853,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
     function controller:equip(item,variant)
         if abilities and (item.category=="Skills"or item.category=="Permanent")then return abilities:equip(item,variant)end
         local row = state.items[item.id]
+        if row and row.eating then return false,"Finish eating first"end
         local character = player.Character
         local humanoid = character and character:FindFirstChildOfClass("Humanoid")
         local backpack = player:FindFirstChildOfClass("Backpack")
@@ -1888,6 +1943,8 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         return true, nil, "visual"
     end
     function controller:close(final)
+        self.epoch+=1
+        if self.eatTrack then self.eatTrack:Stop(.1);self.eatTrack:Destroy();self.eatTrack=nil end
         for id in pairs(state.items) do self:remove(id) end
         if abilities then abilities:close(final)end
         if final then animationLoader:close() end
@@ -11269,8 +11326,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.34", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.34")
+    text(panel, "Title", "CATALOG v12.35", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.35")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -11445,7 +11502,11 @@ function UI.start()
         local called,ok,message=pcall(nativeDialogue.show,nativeDialogue,tool,{
             Eat=function()
                 if tool.Parent~=player.Character then return false,"Hold the local fruit first"end
-                local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)return equipment:equip(permanent)end)
+                local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)
+                    local animated,why=equipment:playEat(item,tool)
+                    if not animated then return false,why end
+                    return equip(permanent)
+                end)
                 updateQuantity();render()
                 tell(success and "Local fruit eaten / permanent and full skill preview activated."or tostring(err))
                 return success,err
@@ -11693,15 +11754,17 @@ function UI.start()
                 end, colors.red)
             else
                 local details=button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                if tab=="Inventory"and item.category=="Permanent"then
+                local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
+                if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",stock and stock.equipped and "Equipped"or "Equip",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",stock and stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                        if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
                             updateQuantity()
                         end
                         equip(item)
-                    end,colors.green)
+                    end,(available or hotbarOnly)and colors.green or colors.surface)
                 end
                 local action=button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
@@ -11723,7 +11786,7 @@ function UI.start()
                             end
                         end
                     end, tab == "Visual" and not available and colors.surface or colors.green)
-                if tab=="Inventory"and item.category=="Permanent"then
+                if directEquip then
                     action.Position=UDim2.new(2/3,4,1,-48);action.Size=UDim2.new(1/3,-12,0,42)
                 end
             end

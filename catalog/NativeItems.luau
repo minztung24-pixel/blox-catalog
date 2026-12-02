@@ -154,6 +154,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
         return ok,message
     end
     function bridge:sync(item, count, outsideStock)
+        if self.closed then return false,"Catalog closed"end
         self.lastFailure = nil
         local id = tonumber(item.id)
         if not id then return false, "Invalid ItemId" end
