@@ -7,6 +7,7 @@ local NativeShop = require(script.Parent.NativeShop)
 local NativeTrade = require(script.Parent.NativeTrade)
 local TradeIdentity = require(script.Parent.TradeIdentity)
 local TradeLayout = require(script.Parent.TradeLayout)
+local CloneChat = require(script.Parent.CloneChat)
 local NativeDialogue = require(script.Parent.NativeDialogue)
 local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
@@ -89,8 +90,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.42", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.42");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.43", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.43");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -207,6 +208,10 @@ function UI.start()
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
+    local cloneChat=CloneChat.new({http=game:GetService("HttpService"),read=readfile,write=writefile,
+        path="catalog-clone-chat-"..game.PlaceId..".json"})
+    local chatOpen=false
+    local chatDraft=table.concat(cloneChat.lines,"\n")
     local trade=NativeTrade.new(playerGui,function(all)
         assert(state.native,"Open Items, then press Rescan first")
         return state.native:tradeInventory(Catalog.byId,all)
@@ -232,7 +237,13 @@ function UI.start()
         while alive do
             local now=os.clock();trade:step(now-previous);previous=now
             trade:setOwnName(TradeIdentity.own(player,visualizer))
-            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then tradeClone:Leave()end
+            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then
+                if trade.phase=="Completed"then
+                    local _,why=cloneChat:afterTrade(tradeClone,trade.revision)
+                    if why then tell(why)elseif cloneChat.warning then tell(cloneChat.warning)end
+                end
+                tradeClone:Leave()
+            end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
         end
@@ -450,6 +461,34 @@ function UI.start()
         search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"
         if tab == "Avatar" then return end
         if tab == "Trade"then
+            if chatOpen then
+                text(content,"ChatTitle","CLONE CHAT · LOCAL",UDim2.fromOffset(4,0),UDim2.new(1,-98,0,24),13)
+                button(content,"BackToTrade","← Trade",UDim2.new(1,-90,0,0),UDim2.fromOffset(82,28),function()chatOpen=false;render()end).TextSize=11
+                text(content,"ChatInstructions","Mỗi trade thành công: một dòng, theo thứ tự đã lưu. Hết danh sách sẽ quay lại dòng đầu.",UDim2.fromOffset(4,36),UDim2.new(1,-8,0,44),12,true)
+                local manual=box(content,"CloneChatText","Nhập chat thủ công",UDim2.fromOffset(4,86),UDim2.new(1,-78,0,42))
+                local function send()
+                    local ok,why=cloneChat:say(tradeClone,manual.Text)
+                    if ok then manual.Text="";tell("Clone đã chat cục bộ.")else tell(why)end
+                end
+                button(content,"SendCloneChat","Gửi",UDim2.new(1,-68,0,86),UDim2.fromOffset(60,42),send,colors.green)
+                manual.FocusLost:Connect(function(enter)if enter then send()end end)
+                text(content,"SavedChatTitle","Các dòng lưu · mỗi dòng một câu",UDim2.fromOffset(4,140),UDim2.new(1,-8,0,24),12)
+                local savedHeight=math.clamp(content.AbsoluteSize.Y-260,84,160)
+                local saved=box(content,"CloneChatLines","Mỗi dòng một câu…",UDim2.fromOffset(4,170),UDim2.new(1,-8,0,savedHeight))
+                saved.MultiLine=true;saved.TextWrapped=true;saved.TextXAlignment=Enum.TextXAlignment.Left;saved.TextYAlignment=Enum.TextYAlignment.Top
+                saved.Text=chatDraft
+                saved:GetPropertyChangedSignal("Text"):Connect(function()chatDraft=saved.Text end)
+                local nextLine=text(content,"NextChatLine","",UDim2.fromOffset(4,218+savedHeight),UDim2.new(1,-8,0,40),11,true)
+                local function updateNext()
+                    nextLine.Text=#cloneChat.lines==0 and "Chưa lưu dòng nào."or "Lần trade tới: "..cloneChat.nextIndex.."/"..#cloneChat.lines.." · "..cloneChat.lines[cloneChat.nextIndex]
+                end
+                button(content,"SaveCloneChat","Lưu danh sách",UDim2.fromOffset(4,180+savedHeight),UDim2.new(1,-8,0,32),function()
+                    local ok,why=cloneChat:save(saved.Text)
+                    if ok then chatDraft=table.concat(cloneChat.lines,"\n");saved.Text=chatDraft;tell("Đã lưu · bắt đầu từ dòng 1.");updateNext()else tell(why)end
+                end,colors.edge)
+                tradeRefresh=updateNext;updateNext()
+                return
+            end
             local split,controls,fruitX,fruitY=true,.40,.43,132
             text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,20),13)
             text(content,"TradeInstructions","Your offer: + in Trade. Opponent: Add / Remove here.",
@@ -498,7 +537,8 @@ function UI.start()
                 if tradeRefresh then tradeRefresh(true)end
             end)
             spawn.TextSize=11
-            local cloneStatus=text(content,"CloneStatus",cloneMessage,UDim2.fromOffset(4,102),UDim2.new(1,-96,0,22),11,true)
+            local cloneStatus=text(content,"CloneStatus",cloneMessage,UDim2.fromOffset(4,102),UDim2.new(1,-154,0,22),11,true)
+            button(content,"CloneChat","Chat",UDim2.new(1,-146,0,102),UDim2.fromOffset(54,24),function()chatOpen=true;render()end).TextSize=11
             local clearClone=button(content,"ClearClone","Xóa clone",UDim2.new(1,-86,0,102),UDim2.fromOffset(78,24),function()
                 local hadClone=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 stopTradeClone()

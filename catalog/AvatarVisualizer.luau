@@ -1347,7 +1347,7 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
             return false
         end
         local pose = not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
-            or speed >= 12 and "run" or "walk"
+            or (motion.running or speed >= 12) and "run" or "walk"
         local track = self.tracks[pose]
         if not track then stopPose(); return false end
         local nominal = ids.rig == "R6" and 14.5

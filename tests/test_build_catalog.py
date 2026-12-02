@@ -86,7 +86,7 @@ class BuildCatalogTests(unittest.TestCase):
     def test_studio_package_contains_required_fruit_model_module(self):
         folder = Path(__file__).parents[1] / "catalog"
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
-                   for name in ("Catalog", "NativeItems", "NativeEquip", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "TradeActor", "AvatarClones", "AvatarVisualizer", "UI")}
+                   for name in ("Catalog", "NativeItems", "NativeEquip", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
@@ -100,7 +100,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertIn("RobloxPrompt", names, "Studio package includes the common renderer")
         self.assertIn("NativeTrade", names, "Studio package includes isolated Treasure Trade")
         self.assertIn("NativeShop", names, "Studio package must include the native gift preview adapter")
-        self.assertTrue({"GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "TradeActor", "AvatarClones", "AvatarVisualizer"} <= names)
+        self.assertTrue({"GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "AvatarVisualizer"} <= names)
 
     def test_default_appearance_of_variant_is_still_a_skin(self):
         configs = [

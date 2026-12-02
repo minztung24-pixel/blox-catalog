@@ -1,5 +1,6 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
+local CloneMovement = require(script.Parent.CloneMovement)
 local Actor={}
 
 function Actor.opposite(own)
@@ -32,12 +33,14 @@ function Actor.attachInfo(model,template,profile)
     local root=model.HumanoidRootPart
     local plate=template and template:Clone()or Instance.new("BillboardGui")
     plate.Name="InfoBBG";plate.Adornee=root;plate.PlayerToHideFrom=nil;plate.Enabled=true;plate.MaxDistance=100
+    local head=model:FindFirstChild("Head")or root
+    plate.Size=UDim2.fromScale(10,3.333);plate.StudsOffset=Vector3.zero;plate.ExtentsOffset=Vector3.zero;plate.ExtentsOffsetWorldSpace=Vector3.zero
+    plate.StudsOffsetWorldSpace=Vector3.new(0,head.Position.Y-root.Position.Y+head.Size.Y/2+.85+3.333/2,0)
     if not template then
-        plate.Size=UDim2.fromScale(10,3.333);plate.StudsOffsetWorldSpace=Vector3.new(0,4,0)
         local frame=Instance.new("Frame",plate);frame.Name="Frame";frame.Size=UDim2.fromScale(1,1);frame.BackgroundTransparency=1
         for index,name in ipairs({"Rank","Bounty","Title"})do
             local label=Instance.new("TextLabel",frame);label.Name=name;label.BackgroundTransparency=1
-            label.Position=UDim2.fromScale(0,(index-1)*.25);label.Size=UDim2.fromScale(1,.25)
+            label.Position=UDim2.fromScale(0,({.41,.63,.8})[index]);label.Size=UDim2.fromScale(1,index==1 and .23 or .18)
             label.Font=index==1 and Enum.Font.SourceSansBold or Enum.Font.SourceSans;label.TextScaled=true;label.TextStrokeTransparency=.5
         end
     end
@@ -48,50 +51,50 @@ function Actor.attachInfo(model,template,profile)
             v.RichText=false
             if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
             elseif v.Name=="Bounty"then
-                v.Text="Honor: "..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
-                v.Visible=true;v.TextColor3=Color3.new(0,1,1)
+                v.Text=(profile.team=="Pirates"and "Crew Bounty: "or "Honor: ")..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+                v.Visible=true;v.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,191,0)or Color3.new(0,1,1)
             elseif v.Name=="Title"then
                 v.Text=profile.title;v.Visible=profile.title~=""
-                v.TextColor3=profile.title=="[Genesis]"and Color3.new(1,0,1)or Color3.fromRGB(255,245,186)
+                v.TextColor3=profile.titleColor or Color3.fromRGB(255,245,186)
             end
         end
+    end
+    local frame=plate:FindFirstChild("Frame")
+    if frame then
+        local old=frame:FindFirstChild("Logo");if old then old:Destroy()end
+        local logo=Instance.new("ImageLabel",frame)
+        logo.Name="Logo";logo.BackgroundTransparency=1;logo.AnchorPoint=Vector2.new(.5,0)
+        logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
+        logo.Image=profile.team=="Pirates"and "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=3025004395"or "rbxassetid://11906397741"
     end
     plate.Parent=root
     return plate
 end
 function Actor.profile(random)
-    if random:NextInteger(1,4)==1 then return {rank="Seaman Recruit",honor=0,title=""}end
-    return {rank="Commander",honor=random:NextInteger(2450000,2549999),
-        title=random:NextInteger(1,2)==1 and "[Sea Monster]"or "[Genesis]"}
+    local pirate=random:NextInteger(1,2)==1
+    local level=random:NextInteger(1,3)
+    if pirate then
+        local flash=random:NextInteger(1,2)==1
+        return {team="Pirates",rank=({"Sea Wanderers","Crimson Sail","Ocean Dawn"})[level],honor=random:NextInteger(3500000,26000000),
+            title=flash and "[The Flash]"or "[God Blade]",titleColor=flash and Color3.fromRGB(175,221,255)or Color3.fromRGB(255,190,255)}
+    end
+    return {team="Marines",rank=({"Seaman Recruit","Lieutenant Commander","Commander"})[level],
+        honor=level==1 and 0 or level==2 and random:NextInteger(1700000,1899999)or random:NextInteger(2450000,2549999),
+        title=level==1 and ""or level==2 and "[Celestial Swordsman]"or "[Sea Monster]",
+        titleColor=level==2 and Color3.fromRGB(190,255,190)or Color3.fromRGB(255,245,186)}
 end
 local function route(api,own,seat,character)
-    local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances={character,api.Workspace.CurrentCamera}
-    params.RespectCanCollide=true
-    local function floor(point)
-        local hit=api.Workspace:Raycast(point+Vector3.new(0,3,0),Vector3.new(0,-16,0),params)
-        return hit and hit.Normal.Y>.8 and hit.Position or nil
-    end
+    local function floor(point)return CloneMovement.floor(api,character,point)end
     -- Approach beside the chair; the last second settles onto the seat, never through the table.
     for _,side in ipairs({1,-1})do
         local finish=floor(seat.Position+seat.CFrame.RightVector*3.5*side)
         if finish then
-            for _,offset in ipairs({Vector3.new(0,0,24),Vector3.new(0,0,-24),Vector3.new(18,0,12),Vector3.new(18,0,-12)})do
+            for _,offset in ipairs({Vector3.new(0,0,64),Vector3.new(0,0,-64),Vector3.new(0,0,48),Vector3.new(0,0,-48),Vector3.new(0,0,32),Vector3.new(0,0,-32),Vector3.new(18,0,12),Vector3.new(18,0,-12)})do
                 if not api.isCurrent()then return nil end
                 local start=floor(own.CFrame:PointToWorldSpace(offset))
                 if start and math.abs(start.Y-finish.Y)<2 and (start-finish).Magnitude>=16 then
-                    local path=api.PathfindingService:CreatePath({AgentRadius=1.5,AgentHeight=4,AgentCanJump=false,WaypointSpacing=3})
-                    local ok=pcall(path.ComputeAsync,path,start,finish)
-                    if ok and path.Status==Enum.PathStatus.Success then
-                        local points={start}
-                        for _,waypoint in ipairs(path:GetWaypoints())do
-                            if (waypoint.Position-points[#points]).Magnitude>.1 then table.insert(points,waypoint.Position)end
-                        end
-                        if (finish-points[#points]).Magnitude>.1 then table.insert(points,finish)end
-                        path:Destroy()
-                        return points
-                    end
-                    path:Destroy()
+                    local points=CloneMovement.path(api,start,finish)
+                    if points then return points end
                 end
             end
         end
@@ -122,13 +125,15 @@ function Actor.new(api,identity,onReady,onStop)
     hum.NameDisplayDistance=100;hum.HealthDisplayDistance=0
     local nameplate=Instance.new("BillboardGui")
     nameplate.Name="CatalogDisplayName";nameplate.Adornee=model:FindFirstChild("Head")or root
-    nameplate.Size=UDim2.fromScale(5,.5);nameplate.StudsOffsetWorldSpace=Vector3.new(0,1,0)
+    nameplate.Size=UDim2.fromScale(5,.5);nameplate.StudsOffsetWorldSpace=Vector3.new(0,nameplate.Adornee.Size.Y/2+.15,0)
     nameplate.MaxDistance=100;nameplate.Parent=root
     local label=Instance.new("TextLabel",nameplate)
     label.Name="DisplayName";label.BackgroundTransparency=1;label.Size=UDim2.fromScale(1,1)
     label.Font=Enum.Font.SourceSans;label.Text=identity.displayName;label.RichText=false;label.TextScaled=true
     label.TextColor3=Color3.fromRGB(190,200,210);label.TextStrokeTransparency=.5
     local profile=Actor.profile(Random.new())
+    label.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
+    model:SetAttribute("Team",profile.team)
     local native=realRoot:FindFirstChild("InfoBBG")
     Actor.attachInfo(model,native,profile)
     local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
@@ -136,8 +141,9 @@ function Actor.new(api,identity,onReady,onStop)
     local links=api.buildLinks(model,root)
     local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
     local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
-    local lengths,total={},0
-    for i=2,#points do local length=(points[i]-points[i-1]).Magnitude;lengths[i]=length;total+=length end
+    local plan=CloneMovement.plan(points,groundOffset)
+    local total=plan.total
+    local wander=CloneMovement.wander(api,character,model,root,groundOffset)
     local connection,driver
     local worn=AvatarWearables.new(character,model,model,true)
     function self:Destroy(reason)
@@ -145,7 +151,7 @@ function Actor.new(api,identity,onReady,onStop)
         self.closed=true;self.phase="Closed"
         if connection then connection:Disconnect()end
         if driver then driver:Destroy()end
-        worn:close();model:Destroy()
+        wander:Destroy();worn:close();model:Destroy()
         if reason and onStop then onStop(reason)end
     end
     local function current()
@@ -155,17 +161,7 @@ function Actor.new(api,identity,onReady,onStop)
     model.Parent=api.Workspace.CurrentCamera or api.Workspace
     worn:refresh()
     if api.createDriver then driver=api.createDriver(model,character,hum.RigType.Name,function()return not self.closed and api.isCurrent()end)end
-    local function walkFrame(distance)
-        for i=2,#points do
-            if distance<=lengths[i]or i==#points then
-                local a,b=points[i-1],points[i]
-                local position=a:Lerp(b,math.clamp(distance/lengths[i],0,1))+Vector3.new(0,groundOffset,0)
-                local direction=Vector3.new(b.X-a.X,0,b.Z-a.Z)
-                return CFrame.lookAt(position,position+direction)
-            end
-            distance-=lengths[i]
-        end
-    end
+    local function walkFrame(distance)return plan:frame(distance)end
     local lastWalk=walkFrame(total)
     function self:Leave()
         if self.closed or self.exitElapsed then return false end
@@ -189,6 +185,11 @@ function Actor.new(api,identity,onReady,onStop)
         local frame=phase=="Walking"and walkFrame(total*self.elapsed/self.walkTime)or lastWalk:Lerp(seatedFrame,alpha)
         local walking=phase=="Walking"
         local speed=walking and total/self.walkTime or 0
+        local airborne=false
+        if walking then
+            local jump=CloneMovement.hop((self.elapsed-.9)/.65,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/.65,2.2)
+            frame+=Vector3.new(0,jump,0);airborne=jump>.01
+        end
         if self.exitElapsed then
             self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed);alpha=0
             local travel=math.clamp((self.exitElapsed-.7)/2,0,1)*self.exitDistance
@@ -198,8 +199,16 @@ function Actor.new(api,identity,onReady,onStop)
                 frame=self.exitStart:Lerp(destination,t)+Vector3.new(0,4*t*(1-t)*2.2,0)
             else frame=destination end
             walking=phase=="Leaving";speed=walking and self.exitDistance/2 or 0
+            airborne=phase=="Jumping"
+            if phase=="Idle"then
+                wander:Start(frame)
+                frame,walking,speed,airborne=wander:Step(dt);phase=wander.phase
+            end
         end
-        local nativePose=driver and driver:Step({grounded=phase~="Jumping",airState="jump",speed=speed,amount=walking and 1 or 0})
+        local nativePose=driver and driver:Step({grounded=not airborne,airState="jump",speed=speed,amount=walking and 1 or 0,running=phase=="Walking"})
+        if walking and self.elapsed>dt then
+            frame=CFrame.new(frame.Position)*root.CFrame.Rotation:Lerp(frame.Rotation,1-math.exp(-dt*14))
+        end
         root.CFrame=frame
         for _,link in ipairs(links)do
             local joint=link.joint
@@ -230,3 +239,4 @@ function Actor.new(api,identity,onReady,onStop)
     return self
 end
 return Actor
+

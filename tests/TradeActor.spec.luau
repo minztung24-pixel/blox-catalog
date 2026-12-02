@@ -33,10 +33,22 @@ return function(Actor)
     assert(plate.Frame.Visible and plate.Frame.Rank.Visible and plate.Frame.Rank.Text=="Commander"and plate.Frame.Title.Visible)
     assert(not frame.Visible,"Leave the real player's information untouched")
     avatar:Destroy();template:Destroy();native:Destroy();nativeRoot:Destroy()
-    for seed=1,20 do
+    local teams={}
+    for seed=1,40 do
         local stats=Actor.profile(Random.new(seed))
-        assert(stats.honor>=0 and (stats.rank=="Seaman Recruit"and stats.honor==0 or stats.rank=="Commander"and stats.honor>=2450000 and stats.honor<=2549999))
+        teams[stats.team]=true
+        if stats.team=="Marines"then
+            assert(stats.rank=="Seaman Recruit"and stats.honor==0 or stats.rank=="Lieutenant Commander"and stats.honor>=1700000 and stats.honor<=1899999 or stats.rank=="Commander"and stats.honor>=2450000 and stats.honor<=2549999)
+        else
+            assert(stats.team=="Pirates"and stats.honor>=3500000 and stats.honor<=26000000 and stats.title~="")
+        end
+        local m=Instance.new("Model");Instance.new("Part",m).Name="HumanoidRootPart"
+        local info=Actor.attachInfo(m,nil,stats)
+        assert(info.Frame.Bounty.Text:find(stats.team=="Pirates"and "Crew Bounty:"or "Honor:",1,true))
+        assert(info.Frame.Logo.Image:find(stats.team=="Pirates"and "3025004395"or "11906397741",1,true))
+        m:Destroy()
     end
+    assert(teams.Marines and teams.Pirates,"Generate both factions")
     tables:Destroy()
     return "Same-table seat selection, run/sit timing and coherent local profiles passed"
 end
