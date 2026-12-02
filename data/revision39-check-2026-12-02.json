@@ -1,0 +1,42 @@
+{
+  "version": "12.39",
+  "date": "2026-12-02",
+  "checks": {
+    "skinKinds": 34,
+    "hudRestored": true,
+    "outsideInputUnblocked": true,
+    "complete": true,
+    "suggestionsRefreshOnOwnRemove": true,
+    "hudHidden": true,
+    "completedCount": 1,
+    "withdraw": true,
+    "fruitKinds": 45,
+    "nativeTradeUnchanged": true
+  },
+  "suggestionCount": 2,
+  "suggestionsOnlyFruit": true,
+  "notifications": [
+    {
+      "message": "Trade must have at least 1 item.",
+      "color": "Red"
+    },
+    {
+      "message": "The value difference between the two offers is too high.",
+      "color": "Red"
+    },
+    {
+      "message": "Trade completed (1/5).\nCheck your Inventory.",
+      "color": "Green"
+    }
+  ],
+  "tradeLuauSuitePassed": true,
+  "counterWrapOneToFiveToOneTested": true,
+  "pythonTestsPassed": 8,
+  "controlledLocalCallbacks": true,
+  "realTradeActionsInvoked": false,
+  "limits": [
+    "Outside input routing checked via GUI properties and hit-testing; real right-mouse dragging not tested.",
+    "Rejoin and touch/gamepad hardware not tested.",
+    "Counter and opponent offers are local previews; no items are transferred."
+  ]
+}

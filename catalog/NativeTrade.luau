@@ -9,12 +9,35 @@ local function comma(value)
     return text:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
 end
 
-function NativeTrade.new(playerGui,readInventory,notify)
-    local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0}
+function NativeTrade.evaluate(offers)
+    local totals,reducer,special={0,0},0,false
+    for side=1,2 do for _,row in ipairs(offers[side])do
+        totals[side]+=row.price;reducer+=row.reducer;special=special or row.special
+    end end
+    local difference=1-math.min(totals[1],totals[2])/math.max(totals[1],totals[2],.01)
+    local limit=math.min(1,.4+reducer)
+    local empty=#offers[1]+#offers[2]==0
+    return {totals=totals,difference=difference,limit=limit,differencePercent=math.ceil(difference*100),
+        limitPercent=math.min(100,math.ceil(reducer*100+40)),special=special,valid=not empty and difference<=limit,
+        message=empty and "Trade must have at least 1 item."or difference>limit and "The value difference between the two offers is too high."or "Ready to trade."}
+end
+
+function NativeTrade.new(playerGui,readInventory,notify,hud)
+    local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0,completedCount=0,revision=0}
     local navigation=game:GetService("GuiService")
     local pickerSide,connections,elapsed=nil,{},0
+    local restoreHUD,sourceTrade=false,nil
+    if not hud and playerGui:IsA("PlayerGui")and type(getloadedmodules)=="function"then
+        for _,module in ipairs(getloadedmodules())do
+            if module.Name=="HUD"and module:GetFullName()=="ReplicatedStorage.Controllers.UI.HUD"then
+                local ok,value=pcall(require,module)
+                if ok then hud=value end
+                break
+            end
+        end
+    end
     local draw,drawPicker
-    local function tell(message)if notify then notify(message)end end
+    local function tell(message,color)if notify then notify(message,color)end end
     local function release(destroying)
         for _,connection in ipairs(connections)do connection:Disconnect()end
         table.clear(connections)
@@ -22,8 +45,13 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if selected and binding.gui and selected:IsDescendantOf(binding.gui)then navigation.SelectedObject=nil end
         if binding.music and binding.ownsMusic then binding.music:Stop();binding.music:Destroy()end
         binding.music=nil;binding.ownsMusic=nil
+        if restoreHUD and (not sourceTrade or not sourceTrade.Parent or not sourceTrade.Visible)then
+            pcall(function()if not hud:GetMenuVisibility()then hud:SetMenuVisibility(true)end end)
+        end
+        restoreHUD=false
         local root,gui=binding.root,binding.gui
         binding.gui=nil;binding.root=nil;binding.searches=nil;pickerSide=nil
+        binding.revision+=1
         if not destroying then
             if root then root:Destroy()end
             if gui then gui:Destroy()end
@@ -37,7 +65,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not ok or type(rows)~="table"then return nil,tostring(rows)end
         return rows
     end
-    function binding:inventory(side)
+    function binding:inventory(side,category)
         if side~=1 and side~=2 then return {}end
         local rows,message=stock(side)
         if not rows then tell("Trade inventory unavailable: "..message);return {}end
@@ -46,7 +74,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         local remaining={}
         for _,row in ipairs(rows)do
             local count=row.count-(counts[row.id]or 0)
-            if count>0 then local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)end
+            if count>0 and (not category or (row.item.category=="Fruit Skins"and "Fruit Skins"or "Fruits")==category)then
+                local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)
+            end
         end
         return remaining
     end
@@ -66,17 +96,30 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if changed then resetReady();draw();tell("Inventory changed. Check the offer and accept again.")end
         return not changed,"Inventory changed"
     end
-    local function values()
-        local totals,reducer,special={0,0},0,false
-        for side=1,2 do for _,row in ipairs(binding.offers[side])do
-            totals[side]+=row.price;reducer+=row.reducer;special=special or row.special
-        end end
-        return totals,1-math.min(totals[1],totals[2])/math.max(totals[1],totals[2],.01),math.min(1,.4+reducer),special
+    function binding:status()
+        return NativeTrade.evaluate(self.offers)
+    end
+    function binding:suggestions()
+        if not self.gui or self.phase~="Open"or #self.offers[1]==0 or #self.offers[2]>=4 then return {}end
+        local result={}
+        for _,row in ipairs(self:inventory(2,"Fruits"))do
+            local offer=table.clone(self.offers[2]);table.insert(offer,row)
+            local status=NativeTrade.evaluate({self.offers[1],offer})
+            if status.valid then
+                local suggestion=table.clone(row);suggestion.difference=status.difference
+                table.insert(result,suggestion)
+            end
+        end
+        table.sort(result,function(a,b)
+            if a.difference~=b.difference then return a.difference<b.difference end
+            if a.price~=b.price then return a.price<b.price end
+            return a.id<b.id
+        end)
+        return result
     end
     function binding:canAccept(side)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]then return false end
-        local _,difference,limit=values()
-        return #self.offers[1]+#self.offers[2]>0 and difference<=limit
+        return self:status().valid
     end
     function binding:setPartner(name)
         name=tostring(name):match("^%s*(.-)%s*$")
@@ -98,7 +141,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         return false
     end
     function binding:remove(side,index)
-        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]
+        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or (side==1 and self.ready[side])
             or type(index)~="number"or index%1~=0 or not self.offers[side][index]then return false end
         table.remove(self.offers[side],index);resetReady();draw();return true
     end
@@ -112,7 +155,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"then return false end
         local valid,message=reconcile()
         if not valid then resetReady();draw();tell(message);return false end
-        if not self:canAccept(side)then tell("Add fruit to the offer and keep values around the same.");return false end
+        if self.ready[side]then return false end
+        local status=self:status()
+        if not status.valid then tell(status.message,"Red");return false end
         self.ready[side]=true
         pickerSide=nil
         if self.ready[1]and self.ready[2]then self.phase="Countdown";self.remaining=10;elapsed=0 end
@@ -121,6 +166,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
     function binding:cancel(side)
         if not self.gui or (side~=1 and side~=2)then return false end
         self.phase="Cancelled";self.ready={false,false};self.remaining=0
+        self.offers={{},{}}
         release();tell("Trade cancelled locally.");return true
     end
     function binding:step(dt)
@@ -131,7 +177,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not valid then resetReady();draw();tell(message);return end
         local seconds=math.floor(elapsed);elapsed-=seconds;self.remaining=math.max(0,self.remaining-seconds)
         if self.remaining==0 then
-            self.phase="Completed";release();tell("Trade preview completed locally. Inventory unchanged.")
+            self.phase="Completed";self.completedCount=self.completedCount%5+1
+            self.offers={{},{}}
+            release();tell("Trade completed ("..self.completedCount.."/5).\nCheck your Inventory.","Green")
         else draw()end
     end
     local function clearGrid(frame)
@@ -185,7 +233,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
     draw=function()
         local root=binding.root
         if not root then return end
-        local totals,difference,limit,special=values()
+        binding.revision+=1
+        local status=binding:status()
+        local totals,difference,limit,special=status.totals,status.difference,status.limit,status.special
         root.Container["2"].TextLabel.Text=binding.partner
         root.Container["2"].TextLabel.RichText=false
         for side=1,2 do
@@ -205,8 +255,8 @@ function NativeTrade.new(playerGui,readInventory,notify)
         root.Container.FrameAdd.Position=UDim2.new(pickerSide==2 and .5 or 0,0,root.Container.FrameAdd.Position.Y.Scale,root.Container.FrameAdd.Position.Y.Offset)
         root.Container.FrameAdd.Visible=pickerSide~=nil
         root.Countdown.Visible=binding.phase=="Countdown";root.Countdown.Text=tostring(binding.remaining)
-        root.Info.Accept.Interactable=binding:canAccept(1)
-        root.BottomTitle.Text="Value difference: "..math.ceil(difference*100).."% (Max. "..math.ceil(limit*100).."%)"
+        root.Info.Accept.Interactable=binding.phase=="Open"and not binding.ready[1]
+        root.BottomTitle.Text="Value difference: "..status.differencePercent.."% (Max. "..status.limitPercent.."%)"
             ..(difference>limit and " - Value must be around the same."or special and " - Special items are auto-redeemed."or "")
         root.BottomTitle.TextColor3=difference>limit and Color3.new(1,.1,.1)or Color3.new(1,1,1)
         binding.gui:SetAttribute("Phase",binding.phase)
@@ -233,10 +283,11 @@ function NativeTrade.new(playerGui,readInventory,notify)
             gui.ScreenInsets=main.ScreenInsets;gui:SetAttribute("Simulation",true)
             for _,child in ipairs(clone:GetDescendants())do
                 if child:IsA("LuaSourceContainer")or child:IsA("Sound")then child:Destroy()end
+                if child:IsA("GuiButton")then child.Modal=false end
             end
-            local shield=Instance.new("TextButton",gui);shield.Name="InputShield";shield.Text=""
+            local shield=Instance.new("Frame",gui);shield.Name="InputShield"
             shield.BackgroundTransparency=1
-            shield.Size=UDim2.fromScale(1,1);shield.Selectable=false;shield.Modal=true;shield.ZIndex=0
+            shield.Size=UDim2.fromScale(1,1);shield.Active=false;shield.Selectable=false;shield.ZIndex=0
             clone.Parent=gui;clone.Visible=true;clone.Active=true
             self.offers={{},{}};resetReady()
             clone.Title.Text="TREASURE TRADE"
@@ -269,13 +320,21 @@ function NativeTrade.new(playerGui,readInventory,notify)
                 table.insert(connections,search.TextBox:GetPropertyChangedSignal("Text"):Connect(drawPicker))
             end
             gui.Parent=playerGui
+            sourceTrade=source
+            if hud then
+                local ok,visible=pcall(hud.GetMenuVisibility,hud)
+                if ok and visible then
+                    restoreHUD=pcall(hud.SetMenuVisibility,hud,false)
+                end
+                gui:SetAttribute("HUDHidden",ok and (not visible or restoreHUD))
+            end
             table.insert(connections,gui.Destroying:Connect(function()self.phase="Cancelled";release(true)end))
             table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:cancel(1)end end))
             if playerGui:IsA("PlayerGui")then
                 local function guardSelection()
                     local selected=navigation.SelectedObject
                     local catalog=playerGui:FindFirstChild("BloxCatalogSim")
-                    if selected and not selected:IsDescendantOf(gui)
+                    if selected and selected:IsDescendantOf(playerGui)and not selected:IsDescendantOf(gui)
                         and not (catalog and selected:IsDescendantOf(catalog))then navigation.SelectedObject=clone.Info.Cancel end
                 end
                 table.insert(connections,navigation:GetPropertyChangedSignal("SelectedObject"):Connect(guardSelection))

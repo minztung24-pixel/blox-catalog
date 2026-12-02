@@ -27,18 +27,21 @@ return function(NativeTrade, NativeItems)
     for _,name in ipairs({"Ready1","Ready2","Value1","Value2"})do make("TextLabel",info,name)end
     for _,name in ipairs({"Countdown","BottomTitle","Lock1","Lock2"})do make("TextLabel",source,name)end
     make("LocalScript",source,"MustNotRun")
-    local fruit={id="1",idType="PhysicalMoveset",name="Fixture fruit",icon="rbxassetid://1"}
-    local other={id="2",idType="PhysicalMoveset",name="Other fruit",icon="rbxassetid://2"}
+    local fruit={id="1",idType="PhysicalMoveset",category="Fruits",name="Fixture fruit",icon="rbxassetid://1"}
+    local other={id="2",idType="PhysicalMoveset",category="Fruits",name="Other fruit",icon="rbxassetid://2"}
     local permanent={id="3",idType="Redeemable",category="Permanent",name="Permanent"}
     local items={fruit,other,permanent}
     local quantity={[1]=2,[2]=1,[3]=10}
     local service={KEYS={QUANTITY="quantity"},ReadItem=function(_,key,id,uid)
         assert(key=="quantity"and uid==nil);return quantity[id]
     end}
-    local config={tryGet=function(id)return {Quality={MoneyPrice=id==1 and 100 or 200}}end}
+    local config={tryGet=function(id)return {Quality={MoneyPrice=(id==1 or id==4)and 100 or 200}}end}
     local notices={}
+    local colors={}
+    local hudVisible=false
+    local hud={GetMenuVisibility=function()return hudVisible end,SetMenuVisibility=function(_,value)hudVisible=value end}
     local function inventory(all)return NativeItems.tradeInventory(service,config,items,all)end
-    local binding=NativeTrade.new(pg,inventory,function(message)table.insert(notices,message)end)
+    local binding=NativeTrade.new(pg,inventory,function(message,color)table.insert(notices,message);table.insert(colors,color or "")end,hud)
     local ok,why=pcall(function()
         local owned=inventory(false)
         assert(#owned==2 and owned[1].count==2,"Only owned physical fruit belong in the picker")
@@ -50,10 +53,15 @@ return function(NativeTrade, NativeItems)
         quantity[2]=0/0;assert(#inventory(false)==1,"Reject invalid quantities");quantity[2]=1
         assert(not binding:setPartner("<bad>"));assert(binding:setPartner("Fixture_User"))
         assert(binding:open());assert(binding.gui:GetAttribute("Simulation"))
-        assert(binding.gui.InputShield.BackgroundTransparency==1,"Input protection must not darken the world")
+        assert(binding.gui.InputShield.BackgroundTransparency==1 and not binding.gui.InputShield.Active
+            and not binding.gui.InputShield:IsA("GuiButton"),"Outside world input must reach the camera")
         assert(binding.music and binding.music.SoundId=="rbxassetid://9165268097"and binding.music.Looped,"Use the native Trade track")
         assert(NativeTrade.borderSize(0)==2 and NativeTrade.borderSize(250)==24 and NativeTrade.borderSize(1000)==90,"Border follows the native loudness curve")
-        assert(not binding.root.Info.Accept.Interactable and not binding:accept(1),"Add fruit before accepting")
+        assert(NativeTrade.evaluate({{{price=100,reducer=.3,special=true}},{{price=70,reducer=0}}}).limitPercent==70,
+            "Use the native percentage calculation without rounding 70 percent up to 71")
+        assert(binding.root.Info.Accept.Interactable and not binding:accept(1),"Empty Accept remains clickable to report the game error")
+        assert(notices[#notices]=="Trade must have at least 1 item.")
+        assert(colors[#colors]=="Red")
         assert(source.Visible and source:FindFirstChild("MustNotRun"),"Never alter the real Trade UI")
         assert(not binding.root:FindFirstChildWhichIsA("LuaSourceContainer",true),"Clones must not run native scripts")
         assert(binding:picker(1));assert(#binding:inventory(1)==2)
@@ -74,6 +82,8 @@ return function(NativeTrade, NativeItems)
         assert(quantity[1]==2 and quantity[2]==1,"Preview never writes inventory")
         assert(binding:open());assert(binding:add(1,"1")and binding:add(2,"2"))
         assert(not binding:accept(1),"Block values differing by more than 40 percent")
+        assert(notices[#notices]=="The value difference between the two offers is too high.")
+        assert(colors[#colors]=="Red")
         assert(binding:add(1,"1"));assert(binding:accept(1)and binding:accept(2))
         quantity[1]=1;binding:step(1)
         assert(binding.phase=="Open"and #binding.offers[1]==1 and not binding.ready[1],"Stock changes invalidate acceptance")
@@ -81,6 +91,26 @@ return function(NativeTrade, NativeItems)
         assert(binding:open());assert(binding:add(1,"1")and binding:add(2,"1"))
         assert(binding:accept(1)and binding:accept(2));music=binding.music;binding:step(10)
         assert(binding.phase=="Completed"and not binding.gui and quantity[1]==2 and not music.IsPlaying)
+        assert(binding.completedCount==1 and notices[#notices]=="Trade completed (1/5).\nCheck your Inventory.")
+        assert(colors[#colors]=="Green")
+        for count=2,6 do
+            assert(binding:open()and binding:add(1,"1")and binding:add(2,"1"))
+            assert(binding:accept(1)and binding:accept(2));binding:step(10);binding:step(10)
+            assert(binding.completedCount==((count-1)%5)+1,"Only a completed preview increments the wrapping counter")
+        end
+        assert(binding:open()and binding:add(1,"1"))
+        table.insert(items,{id="4",idType="PhysicalMoveset",category="Fruit Skins",name="Fixture skin",icon="rbxassetid://4"});quantity[4]=1
+        assert(#binding:inventory(2,"Fruits")==2 and #binding:inventory(2,"Fruit Skins")==1,"Fruit and skin lists stay separate")
+        local suggestions=binding:suggestions()
+        assert(#suggestions==1 and suggestions[1].id=="1","Suggest a valid fruit, excluding a skin with the same price")
+        assert(binding:add(2,"1")and binding:accept(2)and binding:remove(2,1))
+        assert(not binding.ready[1]and not binding.ready[2],"Withdrawing an opponent item resets both ready states")
+        assert(binding:remove(1,1)and #binding:suggestions()==0,"Removing my offer updates recommendations")
+        binding:cancel(1)
+        source.Visible=false;hudVisible=true
+        assert(binding:open()and not hudVisible,"Opening a preview hides the game HUD like native Trade")
+        binding:cancel(1);assert(hudVisible,"Closing restores HUD only when the preview hid it")
+        source.Visible=true;hudVisible=false
         local native=make("Sound",source,"NativeMusic");native.SoundId="rbxassetid://9165268097";native.Volume=0;native:Play()
         assert(binding:open()and binding.music==native and not binding.ownsMusic,"Reuse music from an active real trade")
         binding:cancel(1);assert(native.IsPlaying,"A preview must not stop an ongoing real trade's music");native:Stop();native:Destroy()

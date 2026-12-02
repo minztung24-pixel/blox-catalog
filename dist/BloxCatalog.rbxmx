@@ -3464,12 +3464,35 @@ local function comma(value)
     return text:reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
 end
 
-function NativeTrade.new(playerGui,readInventory,notify)
-    local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0}
+function NativeTrade.evaluate(offers)
+    local totals,reducer,special={0,0},0,false
+    for side=1,2 do for _,row in ipairs(offers[side])do
+        totals[side]+=row.price;reducer+=row.reducer;special=special or row.special
+    end end
+    local difference=1-math.min(totals[1],totals[2])/math.max(totals[1],totals[2],.01)
+    local limit=math.min(1,.4+reducer)
+    local empty=#offers[1]+#offers[2]==0
+    return {totals=totals,difference=difference,limit=limit,differencePercent=math.ceil(difference*100),
+        limitPercent=math.min(100,math.ceil(reducer*100+40)),special=special,valid=not empty and difference&lt;=limit,
+        message=empty and "Trade must have at least 1 item."or difference&gt;limit and "The value difference between the two offers is too high."or "Ready to trade."}
+end
+
+function NativeTrade.new(playerGui,readInventory,notify,hud)
+    local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0,completedCount=0,revision=0}
     local navigation=game:GetService("GuiService")
     local pickerSide,connections,elapsed=nil,{},0
+    local restoreHUD,sourceTrade=false,nil
+    if not hud and playerGui:IsA("PlayerGui")and type(getloadedmodules)=="function"then
+        for _,module in ipairs(getloadedmodules())do
+            if module.Name=="HUD"and module:GetFullName()=="ReplicatedStorage.Controllers.UI.HUD"then
+                local ok,value=pcall(require,module)
+                if ok then hud=value end
+                break
+            end
+        end
+    end
     local draw,drawPicker
-    local function tell(message)if notify then notify(message)end end
+    local function tell(message,color)if notify then notify(message,color)end end
     local function release(destroying)
         for _,connection in ipairs(connections)do connection:Disconnect()end
         table.clear(connections)
@@ -3477,8 +3500,13 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if selected and binding.gui and selected:IsDescendantOf(binding.gui)then navigation.SelectedObject=nil end
         if binding.music and binding.ownsMusic then binding.music:Stop();binding.music:Destroy()end
         binding.music=nil;binding.ownsMusic=nil
+        if restoreHUD and (not sourceTrade or not sourceTrade.Parent or not sourceTrade.Visible)then
+            pcall(function()if not hud:GetMenuVisibility()then hud:SetMenuVisibility(true)end end)
+        end
+        restoreHUD=false
         local root,gui=binding.root,binding.gui
         binding.gui=nil;binding.root=nil;binding.searches=nil;pickerSide=nil
+        binding.revision+=1
         if not destroying then
             if root then root:Destroy()end
             if gui then gui:Destroy()end
@@ -3492,7 +3520,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not ok or type(rows)~="table"then return nil,tostring(rows)end
         return rows
     end
-    function binding:inventory(side)
+    function binding:inventory(side,category)
         if side~=1 and side~=2 then return {}end
         local rows,message=stock(side)
         if not rows then tell("Trade inventory unavailable: "..message);return {}end
@@ -3501,7 +3529,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         local remaining={}
         for _,row in ipairs(rows)do
             local count=row.count-(counts[row.id]or 0)
-            if count&gt;0 then local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)end
+            if count&gt;0 and (not category or (row.item.category=="Fruit Skins"and "Fruit Skins"or "Fruits")==category)then
+                local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)
+            end
         end
         return remaining
     end
@@ -3521,17 +3551,30 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if changed then resetReady();draw();tell("Inventory changed. Check the offer and accept again.")end
         return not changed,"Inventory changed"
     end
-    local function values()
-        local totals,reducer,special={0,0},0,false
-        for side=1,2 do for _,row in ipairs(binding.offers[side])do
-            totals[side]+=row.price;reducer+=row.reducer;special=special or row.special
-        end end
-        return totals,1-math.min(totals[1],totals[2])/math.max(totals[1],totals[2],.01),math.min(1,.4+reducer),special
+    function binding:status()
+        return NativeTrade.evaluate(self.offers)
+    end
+    function binding:suggestions()
+        if not self.gui or self.phase~="Open"or #self.offers[1]==0 or #self.offers[2]&gt;=4 then return {}end
+        local result={}
+        for _,row in ipairs(self:inventory(2,"Fruits"))do
+            local offer=table.clone(self.offers[2]);table.insert(offer,row)
+            local status=NativeTrade.evaluate({self.offers[1],offer})
+            if status.valid then
+                local suggestion=table.clone(row);suggestion.difference=status.difference
+                table.insert(result,suggestion)
+            end
+        end
+        table.sort(result,function(a,b)
+            if a.difference~=b.difference then return a.difference&lt;b.difference end
+            if a.price~=b.price then return a.price&lt;b.price end
+            return a.id&lt;b.id
+        end)
+        return result
     end
     function binding:canAccept(side)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]then return false end
-        local _,difference,limit=values()
-        return #self.offers[1]+#self.offers[2]&gt;0 and difference&lt;=limit
+        return self:status().valid
     end
     function binding:setPartner(name)
         name=tostring(name):match("^%s*(.-)%s*$")
@@ -3553,7 +3596,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
         return false
     end
     function binding:remove(side,index)
-        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]
+        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or (side==1 and self.ready[side])
             or type(index)~="number"or index%1~=0 or not self.offers[side][index]then return false end
         table.remove(self.offers[side],index);resetReady();draw();return true
     end
@@ -3567,7 +3610,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"then return false end
         local valid,message=reconcile()
         if not valid then resetReady();draw();tell(message);return false end
-        if not self:canAccept(side)then tell("Add fruit to the offer and keep values around the same.");return false end
+        if self.ready[side]then return false end
+        local status=self:status()
+        if not status.valid then tell(status.message,"Red");return false end
         self.ready[side]=true
         pickerSide=nil
         if self.ready[1]and self.ready[2]then self.phase="Countdown";self.remaining=10;elapsed=0 end
@@ -3576,6 +3621,7 @@ function NativeTrade.new(playerGui,readInventory,notify)
     function binding:cancel(side)
         if not self.gui or (side~=1 and side~=2)then return false end
         self.phase="Cancelled";self.ready={false,false};self.remaining=0
+        self.offers={{},{}}
         release();tell("Trade cancelled locally.");return true
     end
     function binding:step(dt)
@@ -3586,7 +3632,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
         if not valid then resetReady();draw();tell(message);return end
         local seconds=math.floor(elapsed);elapsed-=seconds;self.remaining=math.max(0,self.remaining-seconds)
         if self.remaining==0 then
-            self.phase="Completed";release();tell("Trade preview completed locally. Inventory unchanged.")
+            self.phase="Completed";self.completedCount=self.completedCount%5+1
+            self.offers={{},{}}
+            release();tell("Trade completed ("..self.completedCount.."/5).\nCheck your Inventory.","Green")
         else draw()end
     end
     local function clearGrid(frame)
@@ -3640,7 +3688,9 @@ function NativeTrade.new(playerGui,readInventory,notify)
     draw=function()
         local root=binding.root
         if not root then return end
-        local totals,difference,limit,special=values()
+        binding.revision+=1
+        local status=binding:status()
+        local totals,difference,limit,special=status.totals,status.difference,status.limit,status.special
         root.Container["2"].TextLabel.Text=binding.partner
         root.Container["2"].TextLabel.RichText=false
         for side=1,2 do
@@ -3660,8 +3710,8 @@ function NativeTrade.new(playerGui,readInventory,notify)
         root.Container.FrameAdd.Position=UDim2.new(pickerSide==2 and .5 or 0,0,root.Container.FrameAdd.Position.Y.Scale,root.Container.FrameAdd.Position.Y.Offset)
         root.Container.FrameAdd.Visible=pickerSide~=nil
         root.Countdown.Visible=binding.phase=="Countdown";root.Countdown.Text=tostring(binding.remaining)
-        root.Info.Accept.Interactable=binding:canAccept(1)
-        root.BottomTitle.Text="Value difference: "..math.ceil(difference*100).."% (Max. "..math.ceil(limit*100).."%)"
+        root.Info.Accept.Interactable=binding.phase=="Open"and not binding.ready[1]
+        root.BottomTitle.Text="Value difference: "..status.differencePercent.."% (Max. "..status.limitPercent.."%)"
             ..(difference&gt;limit and " - Value must be around the same."or special and " - Special items are auto-redeemed."or "")
         root.BottomTitle.TextColor3=difference&gt;limit and Color3.new(1,.1,.1)or Color3.new(1,1,1)
         binding.gui:SetAttribute("Phase",binding.phase)
@@ -3688,10 +3738,11 @@ function NativeTrade.new(playerGui,readInventory,notify)
             gui.ScreenInsets=main.ScreenInsets;gui:SetAttribute("Simulation",true)
             for _,child in ipairs(clone:GetDescendants())do
                 if child:IsA("LuaSourceContainer")or child:IsA("Sound")then child:Destroy()end
+                if child:IsA("GuiButton")then child.Modal=false end
             end
-            local shield=Instance.new("TextButton",gui);shield.Name="InputShield";shield.Text=""
+            local shield=Instance.new("Frame",gui);shield.Name="InputShield"
             shield.BackgroundTransparency=1
-            shield.Size=UDim2.fromScale(1,1);shield.Selectable=false;shield.Modal=true;shield.ZIndex=0
+            shield.Size=UDim2.fromScale(1,1);shield.Active=false;shield.Selectable=false;shield.ZIndex=0
             clone.Parent=gui;clone.Visible=true;clone.Active=true
             self.offers={{},{}};resetReady()
             clone.Title.Text="TREASURE TRADE"
@@ -3724,13 +3775,21 @@ function NativeTrade.new(playerGui,readInventory,notify)
                 table.insert(connections,search.TextBox:GetPropertyChangedSignal("Text"):Connect(drawPicker))
             end
             gui.Parent=playerGui
+            sourceTrade=source
+            if hud then
+                local ok,visible=pcall(hud.GetMenuVisibility,hud)
+                if ok and visible then
+                    restoreHUD=pcall(hud.SetMenuVisibility,hud,false)
+                end
+                gui:SetAttribute("HUDHidden",ok and (not visible or restoreHUD))
+            end
             table.insert(connections,gui.Destroying:Connect(function()self.phase="Cancelled";release(true)end))
             table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:cancel(1)end end))
             if playerGui:IsA("PlayerGui")then
                 local function guardSelection()
                     local selected=navigation.SelectedObject
                     local catalog=playerGui:FindFirstChild("BloxCatalogSim")
-                    if selected and not selected:IsDescendantOf(gui)
+                    if selected and selected:IsDescendantOf(playerGui)and not selected:IsDescendantOf(gui)
                         and not (catalog and selected:IsDescendantOf(catalog))then navigation.SelectedObject=clone.Info.Cancel end
                 end
                 table.insert(connections,navigation:GetPropertyChangedSignal("SelectedObject"):Connect(guardSelection))
@@ -11673,8 +11732,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.38", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.38")
+    text(panel, "Title", "CATALOG v12.39", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.39")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -11788,19 +11847,19 @@ function UI.start()
         end
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
-    local tradeName,tradeStatus,tradeAccept="",nil,nil
+    local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
     local trade=NativeTrade.new(playerGui,function(all)
         assert(state.native,"Open Items, then press Rescan first")
         return state.native:tradeInventory(Catalog.byId,all)
-    end,tell)
+    end,function(message,color)
+        tell(message)
+        if color then displayNotification("&lt;Color="..color.."&gt;"..message.."&lt;Color=/&gt;","TradeNotificationStatus")end
+    end)
     task.spawn(function()
         local previous=os.clock()
         while alive do
             local now=os.clock();trade:step(now-previous);previous=now
-            if tradeStatus and tradeStatus.Parent then
-                tradeStatus.Text=trade.phase.." · "..trade.partner.."\nYour offer: "..#trade.offers[1].." / 4 · Opponent: "..#trade.offers[2].." / 4"
-            end
-            if tradeAccept and tradeAccept.Parent then tradeAccept.Interactable=trade:canAccept(2)end
+            if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
         end
     end)
@@ -11965,6 +12024,7 @@ function UI.start()
     local scrollContext, allShopBusy
     render = function()
         if not alive then return end
+        tradeRefresh=nil
         local context = table.concat({tab, category, query, tostring(page)}, "\0")
         local scroll = context == scrollContext and content.CanvasPosition or Vector2.zero
         scrollContext = context
@@ -12008,10 +12068,11 @@ function UI.start()
             local split=panel.AbsoluteSize.X&gt;=520
             local controls=split and .52 or 1
             local fruitX=split and .54 or 0
-            text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,28),15)
-            text(content,"TradeInstructions","Your side: use + in Trade. Opponent: Add fruit below, then Accept.\nT shows/hides Catalog.",
-                UDim2.fromOffset(4,34),UDim2.new(1,-8,0,44),13,true)
-            local name=box(content,"TradePartner","Opponent username",UDim2.fromOffset(4,86),UDim2.new(controls,-8,0,44))
+            local fruitY=split and 60 or 500
+            text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,24),15)
+            text(content,"TradeInstructions","Your offer: + in Trade. Opponent: Add / Remove here. T shows Catalog.",
+                UDim2.fromOffset(4,28),UDim2.new(1,-8,0,28),12,true)
+            local name=box(content,"TradePartner","Opponent username",UDim2.fromOffset(4,64),UDim2.new(controls*.65,-6,0,44))
             name.Text=tradeName
             name.FocusLost:Connect(function()tradeName=name.Text end)
             local function partner()
@@ -12020,55 +12081,117 @@ function UI.start()
                 if not ok then tell(message)end
                 return ok
             end
-            button(content,"ApplyTradePartner","Apply name",UDim2.fromOffset(4,142),UDim2.new(controls*.4,-6,0,44),function()
-                if partner()then tell("Opponent preview name updated.")end
-            end)
-            button(content,"OpenTrade","Open Treasure Trade",UDim2.new(controls*.4,4,0,142),UDim2.new(controls*.6,-8,0,44),function()
-                if not partner()then return end
+            local function open()
+                if not partner()then return false end
                 local ok,message=trade:open()
-                if ok then gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1);setVisible(false)
-                else tell(message)end
+                if not ok then tell(message);return false end
+                gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
+                return true
+            end
+            button(content,"OpenTrade","Open Trade",UDim2.new(controls*.65,4,0,64),UDim2.new(controls*.35,-8,0,44),function()
+                if open()then setVisible(false)end
             end,colors.edge)
-            tradeAccept=button(content,"PeerAccept","Opponent · Accept",UDim2.fromOffset(4,198),UDim2.new(controls*.5,-6,0,44),function()
+            tradeAccept=button(content,"PeerAccept","Accept",UDim2.fromOffset(4,118),UDim2.new(controls*.5,-6,0,44),function()
                 if not trade:accept(2)and not trade.gui then tell("Open the trade preview first.")end
+                if tradeRefresh then tradeRefresh(true)end
             end,colors.green)
-            button(content,"PeerCancel","Opponent · Cancel",UDim2.new(controls*.5,4,0,198),UDim2.new(controls*.5,-8,0,44),function()
+            button(content,"PeerCancel","Cancel",UDim2.new(controls*.5,4,0,118),UDim2.new(controls*.5,-8,0,44),function()
                 if not trade:cancel(2)then tell("No trade preview is open.")end
+                if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
-            tradeStatus=text(content,"TradeStatus",trade.phase,UDim2.fromOffset(4,split and 254 or 602),UDim2.new(controls,-8,0,48),13)
-            tradeAccept.Interactable=trade:canAccept(2)
-            text(content,"TradeInventoryTitle","OPPONENT FRUIT · ADD",UDim2.new(fruitX,4,0,split and 86 or 254),UDim2.new(1-fruitX,-8,0,26),13)
-            local filter=box(content,"TradeFruitSearch","Search fruit",UDim2.new(fruitX,4,0,split and 118 or 286),UDim2.new(1-fruitX,-8,0,44))
-            local list=make("ScrollingFrame",content,{Name="TradeFruitList",Position=UDim2.new(fruitX,4,0,split and 170 or 342),
-                Size=split and UDim2.new(1-fruitX,-8,1,-174)or UDim2.new(1,-8,0,252),
+            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,172),UDim2.new(controls,-8,0,44),12)
+            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,220),UDim2.new(controls,-8,0,22),12,true)
+            local offerTitle=text(content,"PeerOfferTitle","OPPONENT OFFER · 0/4",UDim2.fromOffset(4,248),UDim2.new(controls,-8,0,22),12)
+            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,276),
+                Size=split and UDim2.new(controls,-8,1,-280)or UDim2.new(1,-8,0,196),
                 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
-            local function inventory()
+            make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
+            text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
+            local categoryButtons={}
+            for index,entry in ipairs({{"Fruits","Fruits"},{"Fruit Skins","Skins"}})do
+                categoryButtons[entry[1]]=button(content,"Trade"..entry[2],entry[2],UDim2.new(fruitX+(index-1)*(1-fruitX)/2,4,0,fruitY+26),
+                    UDim2.new((1-fruitX)/2,-8,0,44),function()
+                        tradeView=entry[1]
+                        if tradeRefresh then tradeRefresh(true)end
+                    end)
+            end
+            local filter=box(content,"TradeFruitSearch","Search name",UDim2.new(fruitX,4,0,fruitY+78),UDim2.new(1-fruitX,-8,0,44))
+            local suggested=button(content,"TradeSuggestions","Suggested: ON",UDim2.new(fruitX,4,0,fruitY+130),UDim2.new(1-fruitX,-8,0,44),function()
+                tradeSuggested=not tradeSuggested
+                if tradeRefresh then tradeRefresh(true)end
+            end)
+            local list=make("ScrollingFrame",content,{Name="TradeFruitList",Position=UDim2.new(fruitX,4,0,fruitY+184),
+                Size=split and UDim2.new(1-fruitX,-8,1,-fruitY-188)or UDim2.new(1,-8,0,252),
+                BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
+            local revision=-1
+            local function money(value)
+                return "$"..tostring(math.floor(value)):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+            end
+            tradeRefresh=function(force)
+                if not list.Parent or not force and revision==trade.revision then return end
+                revision=trade.revision
+                local summary=trade:status()
+                balance.Text="Your: "..money(summary.totals[1]).." · Opponent: "..money(summary.totals[2])
+                    .."\nDifference: "..summary.differencePercent.."% / Max "..summary.limitPercent.."%"
+                balance.TextColor3=summary.valid and Color3.fromRGB(101,224,164)or Color3.fromRGB(255,130,142)
+                tradeStatus.Text=trade.phase..(trade.phase=="Countdown"and (" "..trade.remaining.."s")or "").." · Preview trades "..trade.completedCount.."/5"
+                tradeAccept.Interactable=trade.gui~=nil and trade.phase=="Open"and not trade.ready[2]
+                offerTitle.Text="OPPONENT OFFER · "..#trade.offers[2].."/4"
+                for _,child in ipairs(offers:GetChildren())do if not child:IsA("UISizeConstraint")then child:Destroy()end end
+                make("UIListLayout",offers,{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
+                for index,row in ipairs(trade.offers[2])do
+                    local entry=row
+                    local card=make("Frame",offers,{Name="Offer_"..index,LayoutOrder=index,Size=UDim2.new(1,-6,0,44),
+                        BackgroundColor3=colors.available,BorderSizePixel=0})
+                    round(card)
+                    image(card,row.item,UDim2.fromOffset(4,6),UDim2.fromOffset(32,32))
+                    text(card,"Name",row.item.name,UDim2.fromOffset(42,0),UDim2.new(1,-106,1,0),11)
+                    local remove=button(card,"Remove","Remove",UDim2.new(1,-60,0,0),UDim2.fromOffset(58,44),function()
+                        local current=table.find(trade.offers[2],entry)
+                        if current and trade:remove(2,current)then tell("Opponent item removed.")
+                        else tell("Offer is locked during countdown. Cancel first.")end
+                        tradeRefresh(true)
+                    end,colors.red)
+                    remove.Interactable=trade.gui~=nil and trade.phase=="Open"
+                end
+                if #trade.offers[2]==0 then text(offers,"Empty","No opponent items.",UDim2.new(),UDim2.new(1,-8,0,44),12,true)end
+                for key,button in pairs(categoryButtons)do button.BackgroundColor3=key==tradeView and colors.edge or colors.surface end
+                local suggestions=trade:suggestions()
+                suggested.Interactable=tradeView=="Fruits"
+                suggested.Text=tradeView~="Fruits"and "Suggestions: fruit only"or tradeSuggested and ("Suggested: ON · "..#suggestions)or "Suggested: OFF"
+                suggested.BackgroundColor3=tradeView=="Fruits"and tradeSuggested and colors.edge or colors.surface
+                local recommend=tradeView=="Fruits"and tradeSuggested and trade.gui~=nil and #trade.offers[1]&gt;0
+                local rows=recommend and suggestions or trade:inventory(2,tradeView)
+                local scroll=list.CanvasPosition
                 list:ClearAllChildren()
                 make("UIGridLayout",list,{CellSize=UDim2.new(split and 1 or .5,-6,0,94),CellPadding=UDim2.fromOffset(8,8),SortOrder=Enum.SortOrder.LayoutOrder})
-                local query=filter.Text:lower()
-                for index,row in ipairs(trade:inventory(2))do
+                local query=filter.Text:lower():match("^%s*(.-)%s*$")
+                local shown=0
+                for index,row in ipairs(rows)do
                     if row.item.name:lower():find(query,1,true)then
+                        shown+=1
                         local card=make("Frame",list,{Name="Fruit_"..row.id,LayoutOrder=index,BackgroundColor3=colors.available,BorderSizePixel=0})
                         round(card)
                         image(card,row.item,UDim2.fromOffset(6,6),UDim2.fromOffset(38,38))
-                        text(card,"Name",row.item.name,UDim2.fromOffset(50,4),UDim2.new(1,-54,0,38),12)
-                        button(card,"Add","+ Add",UDim2.fromOffset(6,44),UDim2.new(1,-12,0,44),function()
-                            if not trade.gui then
-                                if not partner()then return end
-                                local ok,message=trade:open()
-                                if not ok then tell(message);return end
-                                gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
-                            end
-                            if trade:add(2,row.id)then tell("Opponent offer: "..row.item.name)
-                            else tell("Opponent offer is locked or has four items. Cancel to start again.")end
-                        end,colors.green)
+                        text(card,"Name",row.item.name.."\n"..(row.special and "Special"or money(row.price)),UDim2.fromOffset(50,4),UDim2.new(1,-54,0,38),11)
+                        local add=button(card,"Add",recommend and ("+ Add · "..math.ceil(row.difference*100).."%")or "+ Add",
+                            UDim2.fromOffset(6,44),UDim2.new(1,-12,0,44),function()
+                                if not trade.gui and not open()then return end
+                                if trade:add(2,row.id)then tell("Opponent offer: "..row.item.name)
+                                else tell("Opponent offer is locked or has four items.")end
+                                tradeRefresh(true)
+                            end,colors.green)
+                        add.Interactable=not trade.gui or trade.phase=="Open"and not trade.ready[2]and #trade.offers[2]&lt;4
                     end
                 end
+                if shown==0 then
+                    text(list,"Empty",trade.phase=="Countdown"and "Trade countdown in progress."or recommend and "No fruit fits this offer. Remove an opponent item, or turn Suggested off."or "No matching items.",
+                        UDim2.new(),UDim2.new(1,-8,0,90),12,true)
+                end
+                list.CanvasPosition=scroll
             end
-            filter:GetPropertyChangedSignal("Text"):Connect(inventory)
-            inventory()
-            text(content,"TradeLimit","Opponent items and acceptance are simulated on this client. Completing the preview leaves inventory unchanged.",
-                UDim2.fromOffset(4,split and 314 or 662),UDim2.new(controls,-8,0,76),12,true)
+            filter:GetPropertyChangedSignal("Text"):Connect(function()tradeRefresh(true)end)
+            tradeRefresh(true)
             return
         end
         if tab == "Balance" then
