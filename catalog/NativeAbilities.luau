@@ -12,6 +12,16 @@ function NativeAbilities.supports(item)
 end
 local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
 
+function NativeAbilities.unlockedMastery(metadata)
+    local levels=metadata.combat and metadata.combat.Lvl
+    if type(levels)~="table"then return nil end
+    local mastery
+    for _,value in pairs(levels)do
+        if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or metadata.mastery,value)end
+    end
+    return mastery
+end
+
 local function connect(player)
     assert(type(getloadedmodules)=="function"and type(hookfunction)=="function"
         and debug and type(debug.getupvalues)=="function"and type(getconnections)=="function",
@@ -207,6 +217,10 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
+            if row.unlockAll then
+                metadata=table.clone(metadata)
+                metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
+            end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end

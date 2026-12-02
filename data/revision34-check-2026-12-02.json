@@ -1,0 +1,705 @@
+{
+  "version": "12.34",
+  "date": "2026-12-02",
+  "scope": "Local Catalog simulation; no server ownership, purchases or abilities granted.",
+  "checks": {
+    "clientPlaySuitesPassed": 8,
+    "pythonTestsPassed": 8,
+    "controlledLiveEatCallback": true,
+    "physicalModelPreloaded": true,
+    "nativeEatMenuClickTested": false,
+    "rejoinTested": false,
+    "permanentAddCount": 3,
+    "afterEatCount": 4,
+    "mastery": 300,
+    "skillKeys": [
+      "Z",
+      "X",
+      "C",
+      "V",
+      "F"
+    ],
+    "fallbackAddOnly": true,
+    "layoutWidths": [
+      520,
+      220
+    ],
+    "consumedStockRestored": true,
+    "temporaryStocksCleaned": true
+  },
+  "sourceAudit": {
+    "physicalRecords": 81,
+    "structureLoadable": 48,
+    "unavailableOrRejected": 30,
+    "excluded": 3,
+    "scope": "Structure loading is not visual correctness or complete rendering/FX. Motion measured on hidden owned copies, not held comparisons."
+  },
+  "notes": [
+    "Control model accepted by user; preserved. Runtime movement is measured separately from visual FX completeness.",
+    "Empyrean red source duplicates Galaxy mesh/texture; genuine red source still unavailable.",
+    "Five supplied clips still fail preload: Dragon, Dragon (West), Tiger, Werewolf (Tiger), Ember.",
+    "Kitsune has no source emitters. Dough burst timing remains unverified. Eagle has 12 marker emitters; full visual comparison remains unverified.",
+    "Magnet and Dragon (East) lack a matching model. Venom, Oni, Celestial are excluded from searches.",
+    "No private asset files, account identifiers or source probes are published."
+  ],
+  "records": [
+    {
+      "id": "1399",
+      "name": "Blade",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 6,
+      "emitters": 0
+    },
+    {
+      "id": "1416",
+      "name": "Blizzard",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 8,
+      "emitters": 8
+    },
+    {
+      "id": "1397",
+      "name": "Bomb",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 10,
+      "emitters": 12
+    },
+    {
+      "id": "1393",
+      "name": "Buddha",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 2
+    },
+    {
+      "id": "1428",
+      "name": "Celestial",
+      "category": "Fruits",
+      "modelSource": "excluded"
+    },
+    {
+      "id": "1409",
+      "name": "Control",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 10,
+      "emitters": 51,
+      "motion": {
+        "status": "Ready",
+        "moved": 94,
+        "enabled": 29,
+        "native": "ControlRework.PhysicalFruit"
+      }
+    },
+    {
+      "id": "1426",
+      "name": "Creation",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 27,
+      "emitters": 0
+    },
+    {
+      "id": "1395",
+      "name": "Dark",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 8,
+      "emitters": 0
+    },
+    {
+      "id": "1421",
+      "name": "Diamond",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 7,
+      "emitters": 3
+    },
+    {
+      "id": "1417",
+      "name": "Dough",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 9,
+      "emitters": 6,
+      "motion": {
+        "status": "Ready",
+        "moved": 77,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "1447",
+      "name": "Dragon",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 10,
+      "emitters": 8,
+      "motion": {
+        "status": "Failed",
+        "moved": 0,
+        "enabled": 8
+      }
+    },
+    {
+      "id": "885",
+      "name": "Dragon (East)",
+      "category": "Fruits",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "884",
+      "name": "Dragon (West)",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 18,
+      "emitters": 33,
+      "motion": {
+        "status": "Failed",
+        "moved": 0,
+        "enabled": 33
+      }
+    },
+    {
+      "id": "1425",
+      "name": "Eagle",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 7,
+      "emitters": 12,
+      "motion": {
+        "status": "Ready",
+        "moved": 51,
+        "enabled": 0,
+        "markerEmitters": 12
+      }
+    },
+    {
+      "id": "1394",
+      "name": "Flame",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 7,
+      "emitters": 6
+    },
+    {
+      "id": "1422",
+      "name": "Gas",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 7
+    },
+    {
+      "id": "1412",
+      "name": "Ghost",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 6,
+      "emitters": 4
+    },
+    {
+      "id": "1405",
+      "name": "Gravity",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 8,
+      "emitters": 0
+    },
+    {
+      "id": "1392",
+      "name": "Ice",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 8,
+      "emitters": 10
+    },
+    {
+      "id": "1423",
+      "name": "Kitsune",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 8,
+      "emitters": 0,
+      "motion": {
+        "status": "Ready",
+        "moved": 131,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "1407",
+      "name": "Light",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 11,
+      "emitters": 3
+    },
+    {
+      "id": "1427",
+      "name": "Lightning",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 14,
+      "emitters": 7
+    },
+    {
+      "id": "1408",
+      "name": "Love",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 3
+    },
+    {
+      "id": "1391",
+      "name": "Magma",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 10,
+      "emitters": 16
+    },
+    {
+      "id": "1516",
+      "name": "Magnet",
+      "category": "Fruits",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1418",
+      "name": "Mammoth",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 8,
+      "emitters": 0
+    },
+    {
+      "id": "1431",
+      "name": "Meme",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 4,
+      "emitters": 0
+    },
+    {
+      "id": "1429",
+      "name": "Oni",
+      "category": "Fruits",
+      "modelSource": "excluded"
+    },
+    {
+      "id": "1406",
+      "name": "Pain",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 8,
+      "emitters": 0
+    },
+    {
+      "id": "1401",
+      "name": "Phoenix",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 15,
+      "emitters": 5
+    },
+    {
+      "id": "1414",
+      "name": "Portal",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 12,
+      "emitters": 0
+    },
+    {
+      "id": "1389",
+      "name": "Quake",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 7
+    },
+    {
+      "id": "1390",
+      "name": "Rocket",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 10,
+      "emitters": 6
+    },
+    {
+      "id": "1396",
+      "name": "Rubber",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 5,
+      "emitters": 0
+    },
+    {
+      "id": "1404",
+      "name": "Sand",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 7,
+      "emitters": 5
+    },
+    {
+      "id": "1413",
+      "name": "Shadow",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 9,
+      "emitters": 4
+    },
+    {
+      "id": "1400",
+      "name": "Smoke",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 6,
+      "emitters": 0
+    },
+    {
+      "id": "1419",
+      "name": "Sound",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 10,
+      "emitters": 7
+    },
+    {
+      "id": "1403",
+      "name": "Spider",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 11,
+      "emitters": 0
+    },
+    {
+      "id": "1398",
+      "name": "Spike",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 0
+    },
+    {
+      "id": "1411",
+      "name": "Spin",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 5,
+      "emitters": 0
+    },
+    {
+      "id": "1415",
+      "name": "Spirit",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 13,
+      "emitters": 0
+    },
+    {
+      "id": "1402",
+      "name": "Spring",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 6,
+      "emitters": 0
+    },
+    {
+      "id": "1420",
+      "name": "T-Rex",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 5,
+      "emitters": 4
+    },
+    {
+      "id": "1430",
+      "name": "Tiger",
+      "category": "Fruits",
+      "modelSource": "local",
+      "parts": 8,
+      "emitters": 0,
+      "motion": {
+        "status": "Failed",
+        "moved": 0,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "1410",
+      "name": "Venom",
+      "category": "Fruits",
+      "modelSource": "excluded"
+    },
+    {
+      "id": "1424",
+      "name": "Yeti",
+      "category": "Fruits",
+      "modelSource": "archive",
+      "parts": 7,
+      "emitters": 8,
+      "motion": {
+        "status": "Ready",
+        "moved": 108,
+        "enabled": 8
+      }
+    },
+    {
+      "id": "1525",
+      "name": "Arcsteel Magnet",
+      "category": "Fruit Skins",
+      "modelSource": "archive",
+      "parts": 15,
+      "emitters": 51,
+      "motion": {
+        "status": "Ready",
+        "moved": 49,
+        "enabled": 9
+      }
+    },
+    {
+      "id": "512",
+      "name": "Azura Bomb",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "539",
+      "name": "Celebration Bomb",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "498",
+      "name": "Celestial Pain",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1048",
+      "name": "Divine",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1047",
+      "name": "Ember",
+      "category": "Fruit Skins",
+      "modelSource": "local",
+      "parts": 10,
+      "emitters": 8,
+      "motion": {
+        "status": "Failed",
+        "moved": 0,
+        "enabled": 8
+      }
+    },
+    {
+      "id": "471",
+      "name": "Emerald Diamond",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1041",
+      "name": "Empyrean",
+      "category": "Fruit Skins",
+      "modelSource": "rejected_duplicate_galaxy",
+      "motion": {
+        "moved": 0,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "1060",
+      "name": "Fiend (Yeti)",
+      "category": "Fruit Skins",
+      "modelSource": "archive",
+      "parts": 9,
+      "emitters": 7,
+      "motion": {
+        "status": "Ready",
+        "moved": 61,
+        "enabled": 7
+      }
+    },
+    {
+      "id": "492",
+      "name": "Frustration Pain",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1042",
+      "name": "Galaxy",
+      "category": "Fruit Skins",
+      "modelSource": "local",
+      "parts": 9,
+      "emitters": 3,
+      "motion": {
+        "status": "Ready",
+        "moved": 102,
+        "enabled": 3
+      }
+    },
+    {
+      "id": "496",
+      "name": "Glacier Eagle",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "462",
+      "name": "Green Lightning",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1601",
+      "name": "Hellfire (Gas)",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1526",
+      "name": "Lime Blade",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "502",
+      "name": "Matrix Eagle",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "508",
+      "name": "Nuclear Bomb",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "463",
+      "name": "Orange Portal",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "458",
+      "name": "Pink Portal",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "460",
+      "name": "Purple Lightning",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "540",
+      "name": "Red Lightning",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "495",
+      "name": "Requiem Eagle",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "470",
+      "name": "Rose Quartz Diamond",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "468",
+      "name": "Ruby Diamond",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1522",
+      "name": "Runic Fiend",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "479",
+      "name": "Sadness Pain",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1524",
+      "name": "Scarlet Ghost",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "1523",
+      "name": "Starlight Gravity",
+      "category": "Fruit Skins",
+      "modelSource": "local",
+      "parts": 11,
+      "emitters": 0,
+      "motion": {
+        "status": "Ready",
+        "moved": 29,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "541",
+      "name": "Super Spirit Pain",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "511",
+      "name": "Thermite Bomb",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "469",
+      "name": "Topaz Diamond",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "491",
+      "name": "Torment Pain",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    },
+    {
+      "id": "814",
+      "name": "Werewolf (Tiger)",
+      "category": "Fruit Skins",
+      "modelSource": "local",
+      "parts": 8,
+      "emitters": 0,
+      "motion": {
+        "status": "Failed",
+        "moved": 0,
+        "enabled": 0
+      }
+    },
+    {
+      "id": "450",
+      "name": "Yellow Lightning",
+      "category": "Fruit Skins",
+      "modelSource": "unavailable"
+    }
+  ]
+}

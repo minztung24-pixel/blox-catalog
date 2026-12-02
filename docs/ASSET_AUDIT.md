@@ -1,5 +1,13 @@
 # ASSET_AUDIT — Fruit gốc và skin
 
+## Cập nhật hiện tại — 02/12/2026, Catalog 12.34
+
+Control đã được người dùng xác nhận đúng model; giữ nguồn archive hiện tại. Kiểm kê lại 81 mục theo đường nạp như UI: 48 nguồn nạp được cấu trúc, 30 thiếu nguồn khớp hoặc bị từ chối, 3 mục không tìm theo yêu cầu. Đây không phải 48 mục đã đạt render, chuyển động và FX đầy đủ.
+
+Lượt đo mới ghi nhận Control, Kitsune, Eagle, Dough, Galaxy, Fiend, Yeti, Arcsteel và Starlight đổi pose. Dragon/Dragon West/Tiger/Werewolf/Ember vẫn lỗi preload clip. Kitsune thiếu emitter; Dough thiếu timing FX đã xác minh; Eagle có 12 emitter nối marker nhưng vẫn cần đối chiếu hình ảnh. Empyrean đỏ vẫn bị chặn vì nguồn trùng Galaxy. Magnet/Dragon East và các skin liệt kê trong báo cáo vẫn thiếu nguồn đúng.
+
+Xem [ghi chú 12.34](RELEASE-v12.34.md) và [kiểm kê từng mục](../data/revision34-check-2026-12-02.json). Các con số, bảng và nhận định bên dưới là lịch sử theo ngày ghi; không thay thế kiểm kê hiện tại.
+
 Kiểm kê cập nhật ngày 27/11/2026 cho 81 trái vật phẩm trong Fruits và Fruit Skins. Model, Mesh, Texture, Animation và VFX trong bảng dùng báo cáo grouped audit vừa chạy trong Catalog; Cầm / Equip và Ghi chú giữ bằng chứng người dùng cùng các lượt đo cũ. Bộ nguồn có 50 file .rbxm trong Work Potassium. Phạm vi ban đầu là tab Fruits của v12.1, hiện đã phân loại lại và ghi rõ tab riêng.
 
 - Bộ file gốc nạp được: **45/81**. File có một root Tool/Model và có BasePart. Kết quả này chưa kiểm tra thao tác Equip của từng trái và không xác nhận Control là model hiện hành.

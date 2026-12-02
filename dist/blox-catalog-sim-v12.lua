@@ -1,4 +1,4 @@
--- Catalog v12.33 simulator. Snapshot place version 4632.
+-- Catalog v12.34 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -109,7 +109,7 @@ local DataFruitSkins = (function()
 return {
 	{["id"] = "480", ["name"] = "Agony", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "PAINSKINdefault", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Common", ["icon"] = "rbxassetid://98614986419454", ["title"] = "Agony <Pain>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:480", ["iconRectOffset"] = {305, 601}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1406, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "1538", ["name"] = "Arcsteel", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "MAGNETSKINarksteel", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Arcsteel <Magnet>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1538", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1525, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
-	{["id"] = "1525", ["name"] = "Arcsteel Magnet", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Arcsteel Magnet", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://107963440655746", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1525", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1538", ["isDefaultSkin"] = false},
+	{["id"] = "1525", ["name"] = "Arcsteel Magnet", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Arcsteel Magnet", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://107963440655746", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1525", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1538", ["isDefaultSkin"] = false, ["baseFruitId"] = "1516", ["baseFruitName"] = "Magnet"},
 	{["id"] = "529", ["name"] = "Azura", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "BOMBSKINazura", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Common", ["icon"] = "rbxassetid://98614986419454", ["title"] = "Azura <Bomb>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:529", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {130, 142}, ["physicalId"] = 512, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
 	{["id"] = "512", ["name"] = "Azura Bomb", ["category"] = "Fruit Skins", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Azura Bomb", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Common", ["icon"] = "rbxassetid://98614986419454", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:512", ["iconRectOffset"] = {1, 1}, ["iconRectSize"] = {130, 142}, ["isPhysicalFruit"] = true, ["skinId"] = "529", ["isDefaultSkin"] = false},
 	{["id"] = "263", ["name"] = "Black", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINblack", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Black <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:263", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
@@ -141,7 +141,7 @@ return {
 	{["id"] = "281", ["name"] = "Eclipse", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINeclipse", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Eclipse <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:281", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "264", ["name"] = "Ember", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINember", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Ember <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:264", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "298", ["name"] = "Ember", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "WSTDSKINember", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://99780179842020", ["title"] = "Ember <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:298", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1047, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
-	{["id"] = "1047", ["name"] = "Ember", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Ember Dragon (West)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://98614986419454", ["title"] = "Ember <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1047", ["iconRectOffset"] = {1, 297}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "298", ["isDefaultSkin"] = false},
+	{["id"] = "1047", ["name"] = "Ember", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Ember Dragon (West)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://98614986419454", ["title"] = "Ember <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1047", ["iconRectOffset"] = {1, 297}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "298", ["isDefaultSkin"] = false, ["baseFruitId"] = "884", ["baseFruitName"] = "Dragon (West)"},
 	{["id"] = "256", ["name"] = "Emerald", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "WSTDSKINemerald", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://99780179842020", ["title"] = "Emerald <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:256", ["iconRectOffset"] = {305, 305}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "300", ["name"] = "Emerald", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINemerald", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Emerald <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:300", ["iconRectOffset"] = {761, 305}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "456", ["name"] = "Emerald", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "DIAMONDSKINgreen", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Emerald <Lightning>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:456", ["iconRectOffset"] = {609, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 471, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
@@ -159,7 +159,7 @@ return {
 	{["id"] = "974", ["name"] = "Frostbite (East)", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINfrostbite", ["idType"] = "Redeemable", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://126465832526701", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:974", ["iconRectOffset"] = {457, 609}, ["iconRectSize"] = {150, 150}},
 	{["id"] = "489", ["name"] = "Frustration", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "PAINSKINorange", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Frustration <Pain>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:489", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 492, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
 	{["id"] = "492", ["name"] = "Frustration Pain", ["category"] = "Fruit Skins", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Frustration Pain", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:492", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "489", ["isDefaultSkin"] = false},
-	{["id"] = "1042", ["name"] = "Galaxy", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Galaxy Empyrean Kitsune", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Galaxy <Empyrean (Kitsune)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1042", ["iconRectOffset"] = {153, 457}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1046", ["isDefaultSkin"] = false},
+	{["id"] = "1042", ["name"] = "Galaxy", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Galaxy Empyrean Kitsune", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Galaxy <Empyrean (Kitsune)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1042", ["iconRectOffset"] = {153, 457}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1046", ["isDefaultSkin"] = false, ["baseFruitId"] = "1423", ["baseFruitName"] = "Kitsune"},
 	{["id"] = "1046", ["name"] = "Galaxy", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "KYUKONSKINgalaxy", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Galaxy <Empyrean (Kitsune)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1046", ["iconRectOffset"] = {153, 457}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1042, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
 	{["id"] = "1535", ["name"] = "Ghost", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "GHOSTSKINdefault", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Rare", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Ghost <Ghost>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1535", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1412, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "499", ["name"] = "Glacier", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "FALCSKINglacier", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Glacier <Eagle>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:499", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 496, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
@@ -219,7 +219,7 @@ return {
 	{["id"] = "1536", ["name"] = "Scarlet", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "GHOSTSKINred", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Rare", ["icon"] = "rbxassetid://77505335507737", ["title"] = "Scarlet <Ghost>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1536", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1524, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
 	{["id"] = "1524", ["name"] = "Scarlet Ghost", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Red Ghost", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Rare", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1524", ["iconRectOffset"] = {153, 305}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1536", ["isDefaultSkin"] = false},
 	{["id"] = "1534", ["name"] = "Starlight", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "GRAVITYSKINheavenly", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://77505335507737", ["title"] = "Starlight <Gravity>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1534", ["iconRectOffset"] = {153, 761}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1523, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
-	{["id"] = "1523", ["name"] = "Starlight Gravity", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Heavenly Gravity", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1523", ["iconRectOffset"] = {153, 761}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1534", ["isDefaultSkin"] = false},
+	{["id"] = "1523", ["name"] = "Starlight Gravity", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Heavenly Gravity", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1523", ["iconRectOffset"] = {153, 761}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1534", ["isDefaultSkin"] = false, ["baseFruitId"] = "1405", ["baseFruitName"] = "Gravity"},
 	{["id"] = "538", ["name"] = "Super Spirit", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "PAINSKINsuperspirit", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Super Spirit <Pain>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:538", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 541, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
 	{["id"] = "541", ["name"] = "Super Spirit Pain", ["category"] = "Fruit Skins", ["nameSource"] = "Index.StorageKey", ["storageKey"] = "Super Spirit Pain", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://107963440655746", ["title"] = "", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:541", ["iconRectOffset"] = {457, 305}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "538", ["isDefaultSkin"] = false},
 	{["id"] = "528", ["name"] = "Thermite", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "BOMBSKINthermite", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Common", ["icon"] = "rbxassetid://98614986419454", ["title"] = "Thermite <Bomb>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:528", ["iconRectOffset"] = {529, 1}, ["iconRectSize"] = {130, 142}, ["physicalId"] = 511, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
@@ -520,6 +520,15 @@ for _, category in ipairs(Catalog.categories) do
             toolName(item.storageKey, item.id); toolName(item.name, item.id)
         end
     end
+end
+function Catalog.permanentFor(item)
+    if not (item.category=="Fruits"or item.isPhysicalFruit)then return nil end
+    local base=item.baseFruitId and Catalog.byId[item.baseFruitId]or item
+    if not base then return nil end
+    for _,permanent in ipairs(Database.Permanent)do
+        if permanent.name=="Permanent "..base.name then return permanent end
+    end
+    return nil
 end
 function Catalog.matches(item, query)
     local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or ""}, " "):lower()
@@ -1041,6 +1050,16 @@ function NativeAbilities.supports(item)
 end
 local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
 
+function NativeAbilities.unlockedMastery(metadata)
+    local levels=metadata.combat and metadata.combat.Lvl
+    if type(levels)~="table"then return nil end
+    local mastery
+    for _,value in pairs(levels)do
+        if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or metadata.mastery,value)end
+    end
+    return mastery
+end
+
 local function connect(player)
     assert(type(getloadedmodules)=="function"and type(hookfunction)=="function"
         and debug and type(debug.getupvalues)=="function"and type(getconnections)=="function",
@@ -1236,6 +1255,10 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
+            if row.unlockAll then
+                metadata=table.clone(metadata)
+                metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
+            end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
@@ -1891,7 +1914,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
                 if state.items[item.id] ~= row or row.tool ~= tool then return end
                 row.equipped = tool.Parent == player.Character
                 if motion then motion:setActive(tool:IsDescendantOf(workspace)) end
-                if state.native then
+                if state.native and not row.eating then
                     local ok, message = state.native:sync(item, row.count, tool.Parent ~= nil, row.equipped)
                     if not ok then notify(message) end
                 end
@@ -2573,6 +2596,7 @@ function Inventory.new()
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]
+    if row and row.eating then return false,"Finish eating first" end
     local count = (row and row.count or 0) + 1
     if count > 9007199254740991 then return false, "Quantity limit reached" end
     if state.native then
@@ -2587,6 +2611,9 @@ function Inventory.add(state, item)
     return true
 end
 function Inventory.clear(state, id)
+    for key,row in pairs(state.items)do
+        if (id==nil or key==id)and row.eating then return false,"Finish eating first" end
+    end
     local removed = {}
     for key, row in pairs(state.items) do
         if id == nil or key == id then
@@ -2607,8 +2634,62 @@ function Inventory.clear(state, id)
     if state.allShop and next(state.allShop.added)==nil then state.allShop.enabled=false end
     return true
 end
+function Inventory.eat(state,item,tool,permanent,activate)
+    local row=state.items[item.id]
+    if not row or row.eating or row.count<1 or row.tool~=tool
+        or not tool or not tool:GetAttribute("BloxCatalogOwned")
+        or not tool.Parent or not tool.Parent:FindFirstChildOfClass("Humanoid")
+        or not tool:IsDescendantOf(workspace)or not (item.category=="Fruits"or item.isPhysicalFruit)
+        or not permanent or permanent.category~="Permanent"then return false,"Hold the local fruit first"end
+    row.eating=true
+    local previous=state.items[permanent.id]
+    local count=previous and previous.count or 0
+    local unlock=previous and previous.unlockAll
+    local undo=state.lastClear
+    local added,message=Inventory.add(state,permanent)
+    if not added then row.eating=nil;return false,message end
+    local target=state.items[permanent.id]
+    target.eating=true
+    target.unlockAll=true
+    local nextCount=row.count-1
+    local synced=true
+    if state.native then
+        if nextCount==0 then synced,message=state.native:restore(item)
+        else synced,message=state.native:sync(item,nextCount,false,false)end
+    end
+    local activated=false
+    if synced then
+        local called,success,why=pcall(activate,permanent)
+        activated=called and success==true
+        if not activated then message=called and why or success end
+    end
+    if not activated then
+        target.eating=nil
+        local restored,why=true,nil
+        if previous then
+            if state.native then restored,why=state.native:sync(permanent,count,target.tool and target.tool.Parent~=nil,target.equipped)end
+            if restored then target.count=count;target.unlockAll=unlock end
+        else
+            restored,why=Inventory.clear(state,permanent.id);state.lastClear=undo
+        end
+        if synced and state.native then
+            local back,errorText=state.native:sync(item,row.count,true,row.equipped)
+            if not back then restored=false;why=errorText end
+        end
+        row.eating=nil
+        return false,tostring(message or "Fruit activation failed")..(restored and ""or " / rollback: "..tostring(why))
+    end
+    if state.removeEquipment then state.removeEquipment(item.id)end
+    target.eating=nil
+    row.count=nextCount;row.eating=nil
+    if nextCount==0 then state.items[item.id]=nil end
+    return true
+end
 function Inventory.setAllShop(state,items,enabled)
     local group=state.allShop
+    for id in pairs(group.added)do
+        if state.items[id]and state.items[id].eating then return false,"Finish eating first"end
+    end
     local undo=state.lastClear
     local function release()
         local ids={};for id in pairs(group.added)do table.insert(ids,id)end
@@ -2649,6 +2730,7 @@ function Inventory.undoClear(state)
     if not state.lastClear then return false end
     for id, row in pairs(state.lastClear) do
         local current = state.items[id]
+        if current and current.eating then return false,"Finish eating first"end
         if current and current.count > 9007199254740991 - row.count then return false end
     end
     for id, row in pairs(state.lastClear) do
@@ -11281,8 +11363,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.33", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.33")
+    text(panel, "Title", "CATALOG v12.34", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.34")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -11451,11 +11533,17 @@ function UI.start()
             nativeDialogue=value
         end
         if not alive then nativeDialogue:close();return end
-        tell("Local visual menu / Drop and Store affect this client only.")
+        tell("Local visual menu / Eat, Drop and Store affect this client only.")
         local wasEnabled=gui.Enabled
         gui.Enabled=false
         local called,ok,message=pcall(nativeDialogue.show,nativeDialogue,tool,{
-            Eat=function()tell("Eating requires a real server-owned fruit; this visual grants no abilities.")end,
+            Eat=function()
+                if tool.Parent~=player.Character then return false,"Hold the local fruit first"end
+                local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)return equipment:equip(permanent)end)
+                updateQuantity();render()
+                tell(success and "Local fruit eaten / permanent and full skill preview activated."or tostring(err))
+                return success,err
+            end,
             Drop=function()
                 local success,err=equipment:drop(item)
                 tell(success and "Dropped local visual. Walk into it to pick it up." or tostring(err))
@@ -11698,18 +11786,26 @@ function UI.start()
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
                 end, colors.red)
             else
-                button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift"
-                    or item.category == "Permanent" and stock and (stock.equipped and "Equipped"or "Equip") or "+ Add",
+                local details=button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
+                if tab=="Inventory"and item.category=="Permanent"then
+                    details.Size=UDim2.new(1/3,-12,0,42)
+                    button(card,"Equip",stock and stock.equipped and "Equipped"or "Equip",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                        if not state.items[item.id]then
+                            local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
+                            updateQuantity()
+                        end
+                        equip(item)
+                    end,colors.green)
+                end
+                local action=button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)
                         else
-                            if item.category=="Permanent"and state.items[item.id]then if not state.items[item.id].equipped then equip(item)end;return end
                             local ok, err = Inventory.add(state, item)
                             if ok then
                                 updateQuantity()
-                                if item.category=="Permanent"or hotbarOnly then equip(item)
+                                if hotbarOnly and item.category~="Permanent"then equip(item)
                                 else tell((state.native and "Added to Items locally: " or "Added to panel only / Items offline: ") .. item.name)end
                             else
                                 tell("Add failed: " .. tostring(err))
@@ -11721,6 +11817,9 @@ function UI.start()
                             end
                         end
                     end, tab == "Visual" and not available and colors.surface or colors.green)
+                if tab=="Inventory"and item.category=="Permanent"then
+                    action.Position=UDim2.new(2/3,4,1,-48);action.Size=UDim2.new(1/3,-12,0,42)
+                end
             end
         end
     end

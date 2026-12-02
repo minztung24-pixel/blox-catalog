@@ -81,6 +81,7 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertEqual(visible[0]["skinId"], "1538")
         self.assertEqual(sum(len(rows) for rows in groups.values()), 4)
         self.assertEqual(visible[0]["storageKey"], "Arcsteel Magnet")
+        self.assertEqual(visible[0]["baseFruitId"], "1516")
 
     def test_studio_package_contains_required_fruit_model_module(self):
         folder = Path(__file__).parents[1] / "catalog"

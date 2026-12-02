@@ -4,6 +4,7 @@ function Inventory.new()
 end
 function Inventory.add(state, item)
     local row = state.items[item.id]
+    if row and row.eating then return false,"Finish eating first" end
     local count = (row and row.count or 0) + 1
     if count > 9007199254740991 then return false, "Quantity limit reached" end
     if state.native then
@@ -18,6 +19,9 @@ function Inventory.add(state, item)
     return true
 end
 function Inventory.clear(state, id)
+    for key,row in pairs(state.items)do
+        if (id==nil or key==id)and row.eating then return false,"Finish eating first" end
+    end
     local removed = {}
     for key, row in pairs(state.items) do
         if id == nil or key == id then
@@ -38,8 +42,62 @@ function Inventory.clear(state, id)
     if state.allShop and next(state.allShop.added)==nil then state.allShop.enabled=false end
     return true
 end
+function Inventory.eat(state,item,tool,permanent,activate)
+    local row=state.items[item.id]
+    if not row or row.eating or row.count<1 or row.tool~=tool
+        or not tool or not tool:GetAttribute("BloxCatalogOwned")
+        or not tool.Parent or not tool.Parent:FindFirstChildOfClass("Humanoid")
+        or not tool:IsDescendantOf(workspace)or not (item.category=="Fruits"or item.isPhysicalFruit)
+        or not permanent or permanent.category~="Permanent"then return false,"Hold the local fruit first"end
+    row.eating=true
+    local previous=state.items[permanent.id]
+    local count=previous and previous.count or 0
+    local unlock=previous and previous.unlockAll
+    local undo=state.lastClear
+    local added,message=Inventory.add(state,permanent)
+    if not added then row.eating=nil;return false,message end
+    local target=state.items[permanent.id]
+    target.eating=true
+    target.unlockAll=true
+    local nextCount=row.count-1
+    local synced=true
+    if state.native then
+        if nextCount==0 then synced,message=state.native:restore(item)
+        else synced,message=state.native:sync(item,nextCount,false,false)end
+    end
+    local activated=false
+    if synced then
+        local called,success,why=pcall(activate,permanent)
+        activated=called and success==true
+        if not activated then message=called and why or success end
+    end
+    if not activated then
+        target.eating=nil
+        local restored,why=true,nil
+        if previous then
+            if state.native then restored,why=state.native:sync(permanent,count,target.tool and target.tool.Parent~=nil,target.equipped)end
+            if restored then target.count=count;target.unlockAll=unlock end
+        else
+            restored,why=Inventory.clear(state,permanent.id);state.lastClear=undo
+        end
+        if synced and state.native then
+            local back,errorText=state.native:sync(item,row.count,true,row.equipped)
+            if not back then restored=false;why=errorText end
+        end
+        row.eating=nil
+        return false,tostring(message or "Fruit activation failed")..(restored and ""or " / rollback: "..tostring(why))
+    end
+    if state.removeEquipment then state.removeEquipment(item.id)end
+    target.eating=nil
+    row.count=nextCount;row.eating=nil
+    if nextCount==0 then state.items[item.id]=nil end
+    return true
+end
 function Inventory.setAllShop(state,items,enabled)
     local group=state.allShop
+    for id in pairs(group.added)do
+        if state.items[id]and state.items[id].eating then return false,"Finish eating first"end
+    end
     local undo=state.lastClear
     local function release()
         local ids={};for id in pairs(group.added)do table.insert(ids,id)end
@@ -80,6 +138,7 @@ function Inventory.undoClear(state)
     if not state.lastClear then return false end
     for id, row in pairs(state.lastClear) do
         local current = state.items[id]
+        if current and current.eating then return false,"Finish eating first"end
         if current and current.count > 9007199254740991 - row.count then return false end
     end
     for id, row in pairs(state.lastClear) do

@@ -4,6 +4,10 @@
     "1041": {"name": "Empyrean", "baseId": "1423", "baseName": "Kitsune"},
     "1060": {"name": "Fiend (Yeti)", "baseId": "1424", "baseName": "Yeti"},
     "1601": {"name": "Hellfire (Gas)", "baseId": "1422", "baseName": "Gas"},
-    "814": {"name": "Werewolf (Tiger)", "baseId": "1430", "baseName": "Tiger"}
+    "814": {"name": "Werewolf (Tiger)", "baseId": "1430", "baseName": "Tiger"},
+    "1042": {"name": "Galaxy", "baseId": "1423", "baseName": "Kitsune"},
+    "1525": {"name": "Arcsteel Magnet", "baseId": "1516", "baseName": "Magnet"},
+    "1047": {"name": "Ember", "baseId": "884", "baseName": "Dragon (West)"},
+    "1523": {"name": "Starlight Gravity", "baseId": "1405", "baseName": "Gravity"}
   }
 }

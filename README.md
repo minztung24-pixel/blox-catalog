@@ -21,4 +21,4 @@ python tools/build_catalog.py
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Chi tiết bản hiện tại: [12.33](docs/RELEASE-v12.33.md).
+`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Permanent có nút Add và Equip riêng; Eat chuyển fruit cục bộ sang phần xem trước Permanent. Chi tiết bản hiện tại: [12.34](docs/RELEASE-v12.34.md).

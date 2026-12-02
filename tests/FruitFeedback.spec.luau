@@ -12,7 +12,8 @@ return function(Equipment)
     local row={item=item,count=1}
     local deny,missing=false,false
     local notices={}
-    local state={items={[item.id]=row},native={sync=function()return not deny,"fixture denied"end}}
+    local writes=0
+    local state={items={[item.id]=row},native={sync=function()writes+=1;return not deny,"fixture denied"end}}
     local controller=Equipment.new(state,player,function()if not missing then return source end end,function(message,native)
         if native then table.insert(notices,message)end
     end)
@@ -24,6 +25,12 @@ return function(Equipment)
         deny=false
         assert(controller:equip(item)and #notices==1 and notices[1]=="Fruit added to backpack.")
         assert(controller:equip(item)and #notices==1,"Holding the same Tool again is not another take-out")
+        task.wait();row.eating=true
+        local before=writes
+        row.tool.Parent=backpack;task.wait()
+        assert(writes==before,"Unequip during Eat must not write the old quantity back")
+        row.eating=nil;row.tool.Parent=character;task.wait()
+        assert(writes>before,"Normal equipment changes still sync stock")
         deny=true
         assert(not controller:store(item)and #notices==1 and row.tool,"Failed Store preserves the Tool and shows no success")
         deny=false

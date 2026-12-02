@@ -503,7 +503,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
                 if state.items[item.id] ~= row or row.tool ~= tool then return end
                 row.equipped = tool.Parent == player.Character
                 if motion then motion:setActive(tool:IsDescendantOf(workspace)) end
-                if state.native then
+                if state.native and not row.eating then
                     local ok, message = state.native:sync(item, row.count, tool.Parent ~= nil, row.equipped)
                     if not ok then notify(message) end
                 end

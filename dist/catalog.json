@@ -2341,7 +2341,9 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "1538",
-        "isDefaultSkin": false
+        "isDefaultSkin": false,
+        "baseFruitId": "1516",
+        "baseFruitName": "Magnet"
       },
       {
         "id": "529",
@@ -3138,7 +3140,9 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "298",
-        "isDefaultSkin": false
+        "isDefaultSkin": false,
+        "baseFruitId": "884",
+        "baseFruitName": "Dragon (West)"
       },
       {
         "id": "256",
@@ -3585,7 +3589,9 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "1046",
-        "isDefaultSkin": false
+        "isDefaultSkin": false,
+        "baseFruitId": "1423",
+        "baseFruitName": "Kitsune"
       },
       {
         "id": "1046",
@@ -5098,7 +5104,9 @@
         ],
         "isPhysicalFruit": true,
         "skinId": "1534",
-        "isDefaultSkin": false
+        "isDefaultSkin": false,
+        "baseFruitId": "1405",
+        "baseFruitName": "Gravity"
       },
       {
         "id": "538",

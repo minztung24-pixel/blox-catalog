@@ -18,6 +18,15 @@ for _, category in ipairs(Catalog.categories) do
         end
     end
 end
+function Catalog.permanentFor(item)
+    if not (item.category=="Fruits"or item.isPhysicalFruit)then return nil end
+    local base=item.baseFruitId and Catalog.byId[item.baseFruitId]or item
+    if not base then return nil end
+    for _,permanent in ipairs(Database.Permanent)do
+        if permanent.name=="Permanent "..base.name then return permanent end
+    end
+    return nil
+end
 function Catalog.matches(item, query)
     local text = table.concat({item.name, item.id, item.rarity, item.title, item.storageKey, item.skinId or ""}, " "):lower()
     query = query:match("^%s*(.-)%s*$"):lower()

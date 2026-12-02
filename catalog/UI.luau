@@ -84,8 +84,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.33", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.33")
+    text(panel, "Title", "CATALOG v12.34", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.34")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -254,11 +254,17 @@ function UI.start()
             nativeDialogue=value
         end
         if not alive then nativeDialogue:close();return end
-        tell("Local visual menu / Drop and Store affect this client only.")
+        tell("Local visual menu / Eat, Drop and Store affect this client only.")
         local wasEnabled=gui.Enabled
         gui.Enabled=false
         local called,ok,message=pcall(nativeDialogue.show,nativeDialogue,tool,{
-            Eat=function()tell("Eating requires a real server-owned fruit; this visual grants no abilities.")end,
+            Eat=function()
+                if tool.Parent~=player.Character then return false,"Hold the local fruit first"end
+                local success,err=Inventory.eat(state,item,tool,Catalog.permanentFor(item),function(permanent)return equipment:equip(permanent)end)
+                updateQuantity();render()
+                tell(success and "Local fruit eaten / permanent and full skill preview activated."or tostring(err))
+                return success,err
+            end,
             Drop=function()
                 local success,err=equipment:drop(item)
                 tell(success and "Dropped local visual. Walk into it to pick it up." or tostring(err))
@@ -501,18 +507,26 @@ function UI.start()
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
                 end, colors.red)
             else
-                button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
-                button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift"
-                    or item.category == "Permanent" and stock and (stock.equipped and "Equipped"or "Equip") or "+ Add",
+                local details=button(card, "Details", "View", UDim2.fromOffset(8, 84), UDim2.fromOffset(60, 42), function() preview(item) end)
+                if tab=="Inventory"and item.category=="Permanent"then
+                    details.Size=UDim2.new(1/3,-12,0,42)
+                    button(card,"Equip",stock and stock.equipped and "Equipped"or "Equip",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                        if not state.items[item.id]then
+                            local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
+                            updateQuantity()
+                        end
+                        equip(item)
+                    end,colors.green)
+                end
+                local action=button(card, "Action", tab == "Visual" and (hotbarOnly and "Hotbar"or available and "Equip" or "No model") or tab == "Gift Perm" and "Gift" or "+ Add",
                     UDim2.new(1, -94, 1, -48), UDim2.fromOffset(86, 42), function()
                         if tab == "Visual" then useVisual(item)
                         elseif tab == "Gift Perm" then showGift(item)
                         else
-                            if item.category=="Permanent"and state.items[item.id]then if not state.items[item.id].equipped then equip(item)end;return end
                             local ok, err = Inventory.add(state, item)
                             if ok then
                                 updateQuantity()
-                                if item.category=="Permanent"or hotbarOnly then equip(item)
+                                if hotbarOnly and item.category~="Permanent"then equip(item)
                                 else tell((state.native and "Added to Items locally: " or "Added to panel only / Items offline: ") .. item.name)end
                             else
                                 tell("Add failed: " .. tostring(err))
@@ -524,6 +538,9 @@ function UI.start()
                             end
                         end
                     end, tab == "Visual" and not available and colors.surface or colors.green)
+                if tab=="Inventory"and item.category=="Permanent"then
+                    action.Position=UDim2.new(2/3,4,1,-48);action.Size=UDim2.new(1/3,-12,0,42)
+                end
             end
         end
     end
