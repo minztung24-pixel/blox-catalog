@@ -10,6 +10,29 @@ return function(Actor)
     assert(Actor.phase(0,5.5)=="Walking"and Actor.phase(5.49,5.5)=="Walking")
     assert(Actor.phase(5.5,5.5)=="Sitting"and Actor.phase(6.49,5.5)=="Sitting")
     assert(Actor.phase(6.5,5.5)=="Seated","Open Trade only after the one-second sitting transition")
+    assert(Actor.departure(0)=="Jumping"and Actor.departure(.8)=="Leaving"and Actor.departure(3)=="Idle","Finish Trade by jumping, taking a few steps and staying in the world")
+    local native=Instance.new("HumanoidDescription")
+    local nativeRoot=Instance.new("Part");nativeRoot.Size=Vector3.new(3,3,1.5)
+    local humanoid={RigType=Enum.HumanoidRigType.R15,GetAppliedDescription=function()return native:Clone()end}
+    local character={FindFirstChildOfClass=function()return humanoid end,FindFirstChild=function()return nativeRoot end}
+    local players={GetHumanoidDescriptionFromUserIdAsync=function(_,id)
+        assert(id==42,"Load the entered account, never the local player's appearance")
+        local d=Instance.new("HumanoidDescription");d.Shirt=765;return d
+    end,CreateHumanoidModelFromDescriptionAsync=function(_,d,rig)
+        assert(d.Shirt==765 and rig==Enum.HumanoidRigType.R15)
+        local m=Instance.new("Model");local root=Instance.new("Part",m);root.Name="HumanoidRootPart";root.Size=Vector3.new(2,2,1)
+        m:SetAttribute("RequestedAppearance",d.Shirt);return m
+    end}
+    local avatar=Actor.loadAvatar(players,{userId=42},character)
+    assert(avatar:GetAttribute("RequestedAppearance")==765 and avatar.HumanoidRootPart.Size==nativeRoot.Size)
+    local template=Instance.new("BillboardGui")
+    local frame=Instance.new("Frame",template);frame.Visible=false
+    for _,name in ipairs({"Rank","Bounty","Title"})do local label=Instance.new("TextLabel",frame);label.Name=name;label.Visible=false end
+    local plate=Actor.attachInfo(avatar,template,{rank="Commander",honor=2500000,title="[Genesis]"})
+    assert(plate.Enabled and plate.PlayerToHideFrom==nil and plate.Adornee==avatar.HumanoidRootPart,"Do not inherit the source player's hidden nameplate")
+    assert(plate.Frame.Visible and plate.Frame.Rank.Visible and plate.Frame.Rank.Text=="Commander"and plate.Frame.Title.Visible)
+    assert(not frame.Visible,"Leave the real player's information untouched")
+    avatar:Destroy();template:Destroy();native:Destroy();nativeRoot:Destroy()
     for seed=1,20 do
         local stats=Actor.profile(Random.new(seed))
         assert(stats.honor>=0 and (stats.rank=="Seaman Recruit"and stats.honor==0 or stats.rank=="Commander"and stats.honor>=2450000 and stats.honor<=2549999))

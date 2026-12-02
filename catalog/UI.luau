@@ -39,7 +39,8 @@ function UI.start()
         Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126),
         Wardrobe = Color3.fromRGB(175, 58, 162)}
     local state = Inventory.new()
-    local tab, category, query, page = "Inventory", "Fruits", "", 1
+    local tab, category, query, page = "Trade", "Fruits", "", 1
+    local fullLayout,lastFullTab=false,"Inventory"
     local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
     local models, connections, modal, render, refreshModels, updateQuantity = {}, {}, nil, nil, nil, nil
     local fruitModels = FruitModels.new()
@@ -85,13 +86,13 @@ function UI.start()
     env.__catalogActiveUI=gui
     gui:SetAttribute("Simulation", true)
     local panel = make("Frame", gui, {Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
+        Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.41", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 16)
-    gui:SetAttribute("Version", "12.41")
+    text(panel, "Title", "CATALOG v12.42", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.42");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
-        Size = UDim2.new(1, -202, 0, 42), Selectable = false})
+        Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
     local function setVisible(visible)
         panel.Visible = visible
@@ -99,9 +100,9 @@ function UI.start()
         openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
-    button(panel, "Hide", "Hide · T", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function() setVisible(false) end)
-    button(panel, "Close", "X", UDim2.new(1, -54, 0, 4), UDim2.fromOffset(44, 38), function() gui:Destroy() end, colors.red)
-    openButton = button(gui, "Reopen", "Catalog · T", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
+    button(panel, "Hide", "Hide · P", UDim2.new(1, -104, 0, 4), UDim2.fromOffset(54, 34), function() setVisible(false) end)
+    button(panel, "Close", "X", UDim2.new(1, -40, 0, 4), UDim2.fromOffset(32, 34), function() gui:Destroy() end, colors.red)
+    openButton = button(gui, "Reopen", "Catalog · P", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
     openButton.Visible = false
     local nav = make("Frame", panel, {Name = "Navigation", BackgroundTransparency = 1})
     local info = text(panel, "SnapshotInfo", Catalog.count .. " records / local simulation", UDim2.new(), UDim2.new(), 11, true)
@@ -112,7 +113,7 @@ function UI.start()
         ScrollBarThickness = 5, ScrollBarImageColor3 = colors.edge, CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
-    local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local status = text(panel, "Status", "Local preview · P: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
     local avatarHost = make("ScrollingFrame", panel, {Name="AvatarHost",BackgroundTransparency=1,BorderSizePixel=0,
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
@@ -206,7 +207,6 @@ function UI.start()
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
-    local docked=false
     local trade=NativeTrade.new(playerGui,function(all)
         assert(state.native,"Open Items, then press Rescan first")
         return state.native:tradeInventory(Catalog.byId,all)
@@ -225,7 +225,6 @@ function UI.start()
         if not ok then tell(message);return false end
         gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
         setVisible(true)
-        if resize then resize()end
         return true
     end
     task.spawn(function()
@@ -233,8 +232,7 @@ function UI.start()
         while alive do
             local now=os.clock();trade:step(now-previous);previous=now
             trade:setOwnName(TradeIdentity.own(player,visualizer))
-            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then stopTradeClone()end
-            if docked~=(trade.gui~=nil)and resize then resize()end
+            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then tradeClone:Leave()end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
         end
@@ -378,7 +376,17 @@ function UI.start()
                 end)
         end
     end
-    button(panel, "Settings", "Tools", UDim2.new(1, -194, 0, 4), UDim2.fromOffset(64, 38), settings)
+    button(panel, "Settings", "Tools", UDim2.new(1, -158, 0, 4), UDim2.fromOffset(48, 34), settings)
+    local layoutToggle
+    layoutToggle=button(panel,"LayoutToggle","Full",UDim2.new(1,-200,0,4),UDim2.fromOffset(36,34),function()
+        fullLayout=not fullLayout
+        if fullLayout then tab=lastFullTab else lastFullTab=tab;tab="Trade"end
+        gui:SetAttribute("LayoutMode",fullLayout and "Full"or "Compact")
+        layoutToggle.Text=fullLayout and "Mini"or "Full"
+        page=1;query="";search.Text=""
+        resize()
+    end)
+    layoutToggle.TextSize=11
     local function showGift(item)
         local body = openModal("Gift Perm simulation")
         text(body, "GiftItem", item.name .. " / ID " .. item.id, UDim2.fromOffset(4, 4), UDim2.new(1, -8, 0, 50), 15)
@@ -463,14 +471,14 @@ function UI.start()
             end
             local function open()
                 if not partner()then return false end
-                if tradeClone and (tradeClone.phase~="Seated"or tradeClone.identity.username~=trade.partner)then stopTradeClone()end
+                if tradeClone and tradeClone.identity.username~=trade.partner then stopTradeClone()end
                 return showTrade()
             end
             button(content,"OpenTrade","Open Trade",UDim2.new(.5,0,0,54),UDim2.new(.24,-4,0,44),open,colors.edge)
             local spawn=button(content,"SpawnClone","Clone Spawn",UDim2.new(.74,4,0,54),UDim2.new(.26,-8,0,44),function()
                 if not visualizer or not visualizer.SpawnTradeClone then tell("Avatar controller is still loading.");return end
                 local identity=partner();if not identity then return end
-                if trade.gui then trade:cancel(2)end
+                if trade.gui then trade:endTrade()end
                 stopTradeClone()
                 local token=spawnToken
                 cloneMessage="Finding a clear route…"
@@ -479,7 +487,7 @@ function UI.start()
                     if alive and token==spawnToken then showTrade()end
                 end,function(reason)
                     if alive and token==spawnToken then
-                        stopTradeClone();if trade.gui then trade:cancel(2)end;tell(reason)
+                        if trade.gui then trade:endTrade()end;tell(reason)
                         if tradeRefresh then tradeRefresh(true)end
                     end
                 end,function()return alive and visualizer.alive and token==spawnToken end)
@@ -494,7 +502,7 @@ function UI.start()
             local clearClone=button(content,"ClearClone","Xóa clone",UDim2.new(1,-86,0,102),UDim2.fromOffset(78,24),function()
                 local hadClone=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 stopTradeClone()
-                if hadClone and trade.gui then trade:cancel(2)end
+                if hadClone and trade.gui then trade:endTrade()end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
             clearClone.TextSize=11
@@ -503,15 +511,19 @@ function UI.start()
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.green)
             button(content,"PeerCancel","Cancel",UDim2.new(controls*.5,4,0,132),UDim2.new(controls*.5,-8,0,44),function()
-                stopTradeClone()
                 if not trade:cancel(2)then tell("No trade preview is open.")end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
-            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,184),UDim2.new(controls,-8,0,54),11)
-            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,242),UDim2.new(controls,-8,0,36),11,true)
-            local offerTitle=text(content,"PeerOfferTitle","OPPONENT · 0/4",UDim2.fromOffset(4,284),UDim2.new(controls,-8,0,22),11)
-            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,312),
-                Size=UDim2.new(controls,-8,1,-316),
+            button(content,"EndTrade","Hủy Trade",UDim2.fromOffset(4,182),UDim2.new(controls,-8,0,28),function()
+                if trade:endTrade()then if tradeClone then tradeClone:Leave()end
+                else tell("No trade preview is open.")end
+                if tradeRefresh then tradeRefresh(true)end
+            end,colors.red).TextSize=11
+            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,214),UDim2.new(controls,-8,0,48),11)
+            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,266),UDim2.new(controls,-8,0,36),11,true)
+            local offerTitle=text(content,"PeerOfferTitle","OPPONENT · 0/4",UDim2.fromOffset(4,306),UDim2.new(controls,-8,0,22),11)
+            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,334),
+                Size=UDim2.new(controls,-8,1,-338),
                 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
             make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
             text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
@@ -539,7 +551,7 @@ function UI.start()
                 local currentRevision=tostring(trade.revision)..":"..(tradeClone and tradeClone.phase or cloneMessage)
                 if not list.Parent or not force and revision==currentRevision then return end
                 revision=currentRevision
-                cloneStatus.Text=tradeClone and (tradeClone.phase=="Walking"and "Clone: running to your table · 5–6s"or tradeClone.phase=="Sitting"and "Clone: sitting down · 1s"or "Clone: seated opposite you")or cloneMessage
+                cloneStatus.Text=tradeClone and (tradeClone.phase=="Walking"and "Clone: running to your table · 5–6s"or tradeClone.phase=="Sitting"and "Clone: sitting down · 1s"or tradeClone.phase=="Seated"and "Clone: seated opposite you"or "Clone: "..tradeClone.phase)or cloneMessage
                 clearClone.Interactable=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 local summary=trade:status()
                 balance.Text="Your: "..money(summary.totals[1]).." · Opponent: "..money(summary.totals[2])
@@ -855,12 +867,14 @@ function UI.start()
         refreshModels()
     end))
     table.insert(connections, Input.InputBegan:Connect(function(key, processed)
-        if processed or Input:GetFocusedTextBox() then return end
+        if Input:GetFocusedTextBox() then return end
+        if key.KeyCode==Enum.KeyCode.P then setVisible(gui:GetAttribute("Hidden")==true);return end
+        if processed then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
+        elseif key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
-    local dragging, origin, start, moved
+    local dragging, origin, start
     local function clamp(position)
         local bounds, size = gui.AbsoluteSize, panel.AbsoluteSize
         return UDim2.fromOffset(math.clamp(position.X.Scale * bounds.X + position.X.Offset, size.X / 2, math.max(size.X / 2, bounds.X - size.X / 2)),
@@ -873,7 +887,7 @@ function UI.start()
     end))
     table.insert(connections, Input.InputChanged:Connect(function(key)
         if dragging and (key == dragging or key.UserInputType == Enum.UserInputType.MouseMovement and dragging.UserInputType == Enum.UserInputType.MouseButton1) then
-            local delta = key.Position - origin; moved = true
+            local delta = key.Position - origin
             panel.Position = clamp(start + UDim2.fromOffset(delta.X, delta.Y))
         end
     end))
@@ -882,14 +896,8 @@ function UI.start()
     end))
     resize=function()
         local size = gui.AbsoluteSize
-        docked=trade.gui~=nil
-        local native
-        if docked then
-            local border=trade.root:FindFirstChild("Border")or trade.root
-            local position,extent=border.AbsolutePosition,border.AbsoluteSize
-            native={x=position.X-90,y=position.Y-90,w=extent.X+180,h=extent.Y+180}
-        end
-        local bounds=TradeLayout.measure(size,native)
+        local point=Vector2.new(panel.Position.X.Scale*size.X+panel.Position.X.Offset,panel.Position.Y.Scale*size.Y+panel.Position.Y.Offset)
+        local bounds=TradeLayout.measure(size,fullLayout,point)
         local rect=bounds.catalog
         panel.Size=UDim2.fromOffset(rect.w,rect.h)
         local compact = size.Y < 540
@@ -900,8 +908,7 @@ function UI.start()
         layoutContent()
         footer.Position = UDim2.new(0, 12, 1, -58); footer.Size = UDim2.new(1, -24, 0, 34)
         status.Position = UDim2.new(0, 14, 1, -22); status.Size = UDim2.new(1, -28, 0, 20)
-        panel.Position=docked and UDim2.fromOffset(rect.x+rect.w/2,rect.y+rect.h/2)
-            or moved and clamp(panel.Position)or UDim2.fromScale(.5,.5)
+        panel.Position=UDim2.fromOffset(rect.x+rect.w/2,rect.y+rect.h/2)
         render()
     end
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))

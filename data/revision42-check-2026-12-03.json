@@ -1,0 +1,41 @@
+{
+  "defaultCompact": true,
+  "layoutTogglePreservesPosition": true,
+  "openPreservesCatalog": true,
+  "nativeGeometryPreserved": true,
+  "hideControlsPassed": true,
+  "shortcutPassed": true,
+  "cancelKeepsOffersAndWindow": true,
+  "cancelKeepsClone": true,
+  "manualEndPassed": true,
+  "avatarAppearanceMatches": true,
+  "accessoriesMatch": true,
+  "nameplateVisible": true,
+  "sameTable": true,
+  "cloneRemainsAfterTrade": true,
+  "deletePassed": true,
+  "realStillSeated": true,
+  "normalLoaded": true,
+  "wornGroups": 4,
+  "walkTime": 5.9909941499648225,
+  "departureTrace": [
+    "Walking",
+    "Sitting",
+    "Seated",
+    "Jumping",
+    "Leaving",
+    "Idle"
+  ],
+  "departureDistance": 7.10524845123291,
+  "version": "12.42",
+  "date": "2026-12-03",
+  "scope": "Local simulation only",
+  "nameplateVisuallyVerified": true,
+  "luauSuitesPassed": 7,
+  "pythonTestsPassed": 8,
+  "notChecked": [
+    "Rejoin",
+    "Touch and gamepad controls",
+    "Other maps"
+  ]
+}

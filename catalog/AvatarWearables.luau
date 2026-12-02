@@ -38,7 +38,7 @@ local function signature(model)
     end
     return table.concat(values,"|"),parts
 end
-function Wearables.new(character,source,target)
+function Wearables.new(character,source,target,gameOnly)
     local self={entries={}}
     local folder=Instance.new("Folder",target);folder.Name="WornItems"
     function self:refresh()
@@ -66,7 +66,7 @@ function Wearables.new(character,source,target)
         local seen={}
         for _,item in ipairs(character:GetChildren())do
             if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
-                and not item:FindFirstChildOfClass("Humanoid")then
+                and not item:FindFirstChildOfClass("Humanoid")and not(gameOnly and item:IsA("Accoutrement"))then
                 local stamp,parts=signature(item)
                 local anchor
                 for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end

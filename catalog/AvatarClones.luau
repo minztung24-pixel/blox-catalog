@@ -1860,9 +1860,8 @@ end
 
 if type(integrationState)=="table"then
     integrationState.SpawnTradeClone=function(identity,onReady,onStop,isCurrent)
-        return TradeActor.new({player=player,Workspace=Workspace,RunService=game:GetService("RunService"),
-            PathfindingService=game:GetService("PathfindingService"),currentBody=currentBodySource,
-            makeCopy=makeAvatarCopy,prepareCopy=prepareCopy,buildLinks=buildCloneAnimationLinks,
+        return TradeActor.new({player=player,Players=game:GetService("Players"),Workspace=Workspace,RunService=game:GetService("RunService"),
+            PathfindingService=game:GetService("PathfindingService"),prepareCopy=prepareCopy,buildLinks=buildCloneAnimationLinks,
             createDriver=integrationState.CreateCloneClipDriver,isCurrent=isCurrent},identity,onReady,onStop)
     end
 end

@@ -39,6 +39,12 @@ return function(Wearables)
         local unchanged=Wearables.new(real,real,clone);unchanged:refresh()
         assert(next(unchanged.entries)==nil,"Do not duplicate items already copied with the original character")
         unchanged:close()
+        local hair=Instance.new("Accessory",real);hair.Name="AvatarHair"
+        local handle=Instance.new("Part",hair);handle.Name="Handle"
+        local weld=Instance.new("Weld",handle);weld.Part0=torso;weld.Part1=handle
+        local gameOnly=Wearables.new(real,source,clone,true);gameOnly:refresh()
+        assert(gameOnly.entries[first]and not gameOnly.entries[hair],"A different avatar receives game gear, not the local player's Roblox accessories")
+        gameOnly:close()
     end)
     controller:close();real:Destroy();second:Destroy();source:Destroy();clone:Destroy()
     assert(ok,why)

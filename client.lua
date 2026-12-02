@@ -1,4 +1,4 @@
--- Catalog v12.41 simulator. Snapshot place version 4632.
+-- Catalog v12.42 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -3553,19 +3553,13 @@ return Identity
 end)()
 local TradeLayout = (function()
 local Layout={}
-function Layout.measure(size,native)
+function Layout.measure(size,full,center)
     local width,height=size.X,size.Y
-    local catalog={w=math.min(native and 340 or 500,width-24),h=math.min(600,height-24)}
+    local catalog={w=math.min(full and 500 or 340,width-24),h=math.min(600,height-24)}
     local result={catalog=catalog}
-    if native then
-        local left,right=native.x-24,width-native.x-native.w-24
-        local available=math.max(left,right)
-        catalog.w=math.min(catalog.w,math.max(200,available))
-        catalog.x=right>=left and width-catalog.w-12 or 12
-        catalog.y=(height-catalog.h)/2
-    else
-        catalog.x,catalog.y=(width-catalog.w)/2,(height-catalog.h)/2
-    end
+    center=center or Vector2.new(width/2,height/2)
+    catalog.x=math.clamp(center.X-catalog.w/2,12,math.max(12,width-catalog.w-12))
+    catalog.y=math.clamp(center.Y-catalog.h/2,12,math.max(12,height-catalog.h-12))
     return result
 end
 return Layout
@@ -3656,9 +3650,10 @@ function NativeTrade.plans(offers,inventory,revision)
     return {}
 end
 
-function NativeTrade.new(playerGui,readInventory,notify,hud)
+function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
     local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0,completedCount=0,revision=0}
     local navigation=game:GetService("GuiService")
+    owner=owner or playerGui:IsA("PlayerGui")and game:GetService("Players").LocalPlayer
     local pickerSide,connections,elapsed=nil,{},0
     local restoreHUD,sourceTrade=false,nil
     if not hud and playerGui:IsA("PlayerGui")and type(getloadedmodules)=="function"then
@@ -3814,6 +3809,11 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
     end
     function binding:cancel(side)
         if not self.gui or (side~=1 and side~=2)then return false end
+        self.pendingPlan=nil;self.ready[side]=false;self.phase="Open";self.remaining=0;elapsed=0
+        pickerSide=nil;draw();return true
+    end
+    function binding:endTrade()
+        if not self.gui then return false end
         self.phase="Cancelled";self.ready={false,false};self.remaining=0
         self.offers={{},{}}
         release();tell("Trade cancelled locally.");return true
@@ -4004,7 +4004,20 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
                 gui:SetAttribute("HUDHidden",ok and (not visible or restoreHUD))
             end
             table.insert(connections,gui.Destroying:Connect(function()self.phase="Cancelled";release(true)end))
-            table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:cancel(1)end end))
+            table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:endTrade()end end))
+            local character=owner and owner.Character
+            local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                local seat=humanoid.SeatPart
+                table.insert(connections,humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+                    if seat and humanoid.SeatPart~=seat then self:endTrade()end
+                end))
+                table.insert(connections,humanoid.StateChanged:Connect(function(_,state)
+                    if state==Enum.HumanoidStateType.Jumping then self:endTrade()end
+                end))
+                table.insert(connections,humanoid.Died:Connect(function()self:endTrade()end))
+                table.insert(connections,owner.CharacterRemoving:Connect(function()self:endTrade()end))
+            end
             if playerGui:IsA("PlayerGui")then
                 local function guardSelection()
                     local selected=navigation.SelectedObject
@@ -4018,7 +4031,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
             draw()
         end)
         if not ok then release();return false,tostring(why)end
-        tell("Trade preview · your controls are in Trade; opponent controls are in Catalog. T: show/hide Catalog.")
+        tell("Trade preview · your controls are in Trade; opponent controls are in Catalog. P: show/hide Catalog.")
         return true
     end
     function binding:close()
@@ -6582,7 +6595,7 @@ local function signature(model)
     end
     return table.concat(values,"|"),parts
 end
-function Wearables.new(character,source,target)
+function Wearables.new(character,source,target,gameOnly)
     local self={entries={}}
     local folder=Instance.new("Folder",target);folder.Name="WornItems"
     function self:refresh()
@@ -6610,7 +6623,7 @@ function Wearables.new(character,source,target)
         local seen={}
         for _,item in ipairs(character:GetChildren())do
             if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
-                and not item:FindFirstChildOfClass("Humanoid")then
+                and not item:FindFirstChildOfClass("Humanoid")and not(gameOnly and item:IsA("Accoutrement"))then
                 local stamp,parts=signature(item)
                 local anchor
                 for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end
@@ -6670,6 +6683,7 @@ return Wearables
 end)()
 local TradeActor = (function()
 local AvatarWearables = AvatarWearables
+local AvatarBody = AvatarBody
 local Actor={}
 
 function Actor.opposite(own)
@@ -6680,6 +6694,54 @@ function Actor.opposite(own)
 end
 function Actor.phase(elapsed,walkTime)
     return elapsed<walkTime and "Walking"or elapsed<walkTime+1 and "Sitting"or "Seated"
+end
+function Actor.departure(elapsed)
+    return elapsed<.7 and "Jumping"or elapsed<2.7 and "Leaving"or "Idle"
+end
+function Actor.loadAvatar(players,identity,character)
+    local description=players:GetHumanoidDescriptionFromUserIdAsync(identity.userId)
+    local model
+    local ok,why=pcall(function()
+        pcall(function()description.UseAvatarSettings=false end)
+        local humanoid=character:FindFirstChildOfClass("Humanoid")
+        local rig=humanoid and AvatarBody.configure(description,humanoid)or Enum.HumanoidRigType.R15
+        model=players:CreateHumanoidModelFromDescriptionAsync(description,rig,Enum.AssetTypeVerification.ClientOnly)
+        if humanoid then AvatarBody.fit(model,character)end
+    end)
+    description:Destroy()
+    if not ok then if model then model:Destroy()end;error(why)end
+    return model
+end
+function Actor.attachInfo(model,template,profile)
+    local root=model.HumanoidRootPart
+    local plate=template and template:Clone()or Instance.new("BillboardGui")
+    plate.Name="InfoBBG";plate.Adornee=root;plate.PlayerToHideFrom=nil;plate.Enabled=true;plate.MaxDistance=100
+    if not template then
+        plate.Size=UDim2.fromScale(10,3.333);plate.StudsOffsetWorldSpace=Vector3.new(0,4,0)
+        local frame=Instance.new("Frame",plate);frame.Name="Frame";frame.Size=UDim2.fromScale(1,1);frame.BackgroundTransparency=1
+        for index,name in ipairs({"Rank","Bounty","Title"})do
+            local label=Instance.new("TextLabel",frame);label.Name=name;label.BackgroundTransparency=1
+            label.Position=UDim2.fromScale(0,(index-1)*.25);label.Size=UDim2.fromScale(1,.25)
+            label.Font=index==1 and Enum.Font.SourceSansBold or Enum.Font.SourceSans;label.TextScaled=true;label.TextStrokeTransparency=.5
+        end
+    end
+    for _,v in ipairs(plate:GetDescendants())do
+        if v:IsA("LuaSourceContainer")then v:Destroy()
+        elseif v:IsA("Frame")then v.Visible=true
+        elseif v:IsA("TextLabel")then
+            v.RichText=false
+            if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
+            elseif v.Name=="Bounty"then
+                v.Text="Honor: "..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+                v.Visible=true;v.TextColor3=Color3.new(0,1,1)
+            elseif v.Name=="Title"then
+                v.Text=profile.title;v.Visible=profile.title~=""
+                v.TextColor3=profile.title=="[Genesis]"and Color3.new(1,0,1)or Color3.fromRGB(255,245,186)
+            end
+        end
+    end
+    plate.Parent=root
+    return plate
 end
 function Actor.profile(random)
     if random:NextInteger(1,4)==1 then return {rank="Seaman Recruit",honor=0,title=""}end
@@ -6731,15 +6793,14 @@ function Actor.new(api,identity,onReady,onStop)
     if not api.isCurrent()then return nil,"Clone spawn cancelled."end
     if not points then return nil,"No clear walking route to the opposite chair. Try another table."end
     if humanoid.SeatPart~=own or seat.Occupant then return nil,"The table changed. Sit down and try again."end
-    local source=api.currentBody(character)
-    local model=api.makeCopy(source)
+    local model=Actor.loadAvatar(api.Players,identity,character)
+    if not api.isCurrent()or humanoid.SeatPart~=own or seat.Occupant then model:Destroy();return nil,"Clone spawn cancelled: the table changed."end
     api.prepareCopy(model)
     model.Name="CatalogTradeClone";model:SetAttribute("Simulation",true)
     local root=model:FindFirstChild("HumanoidRootPart")
-    local sourceRoot=source:FindFirstChild("HumanoidRootPart")
     local realRoot=character:FindFirstChild("HumanoidRootPart")
     local hum=model:FindFirstChildOfClass("Humanoid")
-    if not root or not sourceRoot or not realRoot or not hum then model:Destroy();return nil,"Avatar is not ready to clone."end
+    if not root or not realRoot or not hum then model:Destroy();return nil,"Avatar is not ready to clone."end
     for _,v in ipairs(model:GetDescendants())do if v:IsA("BillboardGui")then v:Destroy()end end
     hum.DisplayName=identity.displayName;hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
     hum.NameDisplayDistance=100;hum.HealthDisplayDistance=0
@@ -6753,32 +6814,16 @@ function Actor.new(api,identity,onReady,onStop)
     label.TextColor3=Color3.fromRGB(190,200,210);label.TextStrokeTransparency=.5
     local profile=Actor.profile(Random.new())
     local native=realRoot:FindFirstChild("InfoBBG")
-    if native then
-        local plate=native:Clone();plate.Adornee=root;plate.Parent=root;plate.Enabled=true
-        for _,v in ipairs(plate:GetDescendants())do
-            if v:IsA("LuaSourceContainer")then v:Destroy()end
-            if v:IsA("TextLabel")then
-                v.RichText=false
-                if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true
-                elseif v.Name=="Bounty"then
-                    v.Text="Honor: "..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","");v.Visible=true
-                    v.TextColor3=Color3.new(0,1,1)
-                elseif v.Name=="Title"then v.Text=profile.title;v.Visible=profile.title~=""end
-            end
-        end
-    end
+    Actor.attachInfo(model,native,profile)
     local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
     model:SetAttribute("DisplayName",identity.displayName)
     local links=api.buildLinks(model,root)
-    local groundOffset=source:GetAttribute("VisualFloorDistance")
-    if type(groundOffset)~="number"then
-        groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
-    end
-    local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(sourceRoot.CFrame)
+    local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+    local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local lengths,total={},0
     for i=2,#points do local length=(points[i]-points[i-1]).Magnitude;lengths[i]=length;total+=length end
     local connection,driver
-    local worn=AvatarWearables.new(character,source,model)
+    local worn=AvatarWearables.new(character,model,model,true)
     function self:Destroy(reason)
         if self.closed then return end
         self.closed=true;self.phase="Closed"
@@ -6789,7 +6834,7 @@ function Actor.new(api,identity,onReady,onStop)
     end
     local function current()
         return not self.closed and model.Parent and api.isCurrent()and character==api.player.Character and humanoid.Parent==character
-            and humanoid.Health>0 and humanoid.SeatPart==own and own.Parent and seat.Parent and not seat.Occupant
+            and humanoid.Health>0
     end
     model.Parent=api.Workspace.CurrentCamera or api.Workspace
     worn:refresh()
@@ -6806,16 +6851,39 @@ function Actor.new(api,identity,onReady,onStop)
         end
     end
     local lastWalk=walkFrame(total)
+    function self:Leave()
+        if self.closed or self.exitElapsed then return false end
+        self.exitElapsed=0;self.exitStart=root.CFrame
+        self.exitAt=self.phase=="Walking"and math.clamp(total*self.elapsed/self.walkTime,0,total)or total
+        self.exitDistance=math.min(6,self.exitAt)
+        self.phase="Jumping";model:SetAttribute("Phase",self.phase)
+        return true
+    end
     local refreshTime=0
     local function step(dt)
-        if not current()then self:Destroy("Clone stopped: you left the table or the opposite chair is occupied.");return end
+        if not current()then self:Destroy("Clone stopped: the character changed.");return end
+        if not self.exitElapsed and (humanoid.SeatPart~=own or not own.Parent or not seat.Parent or seat.Occupant)then
+            self:Leave()
+            if onStop then onStop("Trade ended: you left the table or the opposite chair is occupied.")end
+        end
         self.elapsed+=dt
         local phase=Actor.phase(self.elapsed,self.walkTime)
         local sitting=math.clamp(self.elapsed-self.walkTime,0,1)
         local alpha=sitting*sitting*(3-2*sitting)
         local frame=phase=="Walking"and walkFrame(total*self.elapsed/self.walkTime)or lastWalk:Lerp(seatedFrame,alpha)
         local walking=phase=="Walking"
-        local nativePose=driver and driver:Step({grounded=true,speed=walking and total/self.walkTime or 0,amount=walking and 1 or 0})
+        local speed=walking and total/self.walkTime or 0
+        if self.exitElapsed then
+            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed);alpha=0
+            local travel=math.clamp((self.exitElapsed-.7)/2,0,1)*self.exitDistance
+            local destination=walkFrame(self.exitAt-travel)*CFrame.Angles(0,math.pi,0)
+            if phase=="Jumping"then
+                local t=math.clamp(self.exitElapsed/.7,0,1)
+                frame=self.exitStart:Lerp(destination,t)+Vector3.new(0,4*t*(1-t)*2.2,0)
+            else frame=destination end
+            walking=phase=="Leaving";speed=walking and self.exitDistance/2 or 0
+        end
+        local nativePose=driver and driver:Step({grounded=phase~="Jumping",airState="jump",speed=speed,amount=walking and 1 or 0})
         root.CFrame=frame
         for _,link in ipairs(links)do
             local joint=link.joint
@@ -6835,7 +6903,7 @@ function Actor.new(api,identity,onReady,onStop)
         worn:sync();refreshTime+=dt
         if refreshTime>.3 then refreshTime=0;worn:refresh()end
         if phase~=self.phase then self.phase=phase;model:SetAttribute("Phase",phase)end
-        if phase=="Seated"and not self.opened then
+        if not self.exitElapsed and phase=="Seated"and not self.opened then
             self.opened=true
             task.spawn(function()if current()then onReady(self)end end)
         end
@@ -8711,9 +8779,8 @@ end
 
 if type(integrationState)=="table"then
     integrationState.SpawnTradeClone=function(identity,onReady,onStop,isCurrent)
-        return TradeActor.new({player=player,Workspace=Workspace,RunService=game:GetService("RunService"),
-            PathfindingService=game:GetService("PathfindingService"),currentBody=currentBodySource,
-            makeCopy=makeAvatarCopy,prepareCopy=prepareCopy,buildLinks=buildCloneAnimationLinks,
+        return TradeActor.new({player=player,Players=game:GetService("Players"),Workspace=Workspace,RunService=game:GetService("RunService"),
+            PathfindingService=game:GetService("PathfindingService"),prepareCopy=prepareCopy,buildLinks=buildCloneAnimationLinks,
             createDriver=integrationState.CreateCloneClipDriver,isCurrent=isCurrent},identity,onReady,onStop)
     end
 end
@@ -12266,7 +12333,8 @@ function UI.start()
         Swords = Color3.fromRGB(193, 133, 38), Guns = Color3.fromRGB(65, 125, 171), Skills = Color3.fromRGB(52, 142, 126),
         Wardrobe = Color3.fromRGB(175, 58, 162)}
     local state = Inventory.new()
-    local tab, category, query, page = "Inventory", "Fruits", "", 1
+    local tab, category, query, page = "Trade", "Fruits", "", 1
+    local fullLayout,lastFullTab=false,"Inventory"
     local flags = {Visual = true, Balance = true, ["Gift Perm"] = true, Icons = true, Preview3D = true}
     local models, connections, modal, render, refreshModels, updateQuantity = {}, {}, nil, nil, nil, nil
     local fruitModels = FruitModels.new()
@@ -12312,13 +12380,13 @@ function UI.start()
     env.__catalogActiveUI=gui
     gui:SetAttribute("Simulation", true)
     local panel = make("Frame", gui, {Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
+        Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.41", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 16)
-    gui:SetAttribute("Version", "12.41")
+    text(panel, "Title", "CATALOG v12.42", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.42");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
-        Size = UDim2.new(1, -202, 0, 42), Selectable = false})
+        Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
     local function setVisible(visible)
         panel.Visible = visible
@@ -12326,9 +12394,9 @@ function UI.start()
         openButton.Visible = not visible
         gui:SetAttribute("Hidden", not visible)
     end
-    button(panel, "Hide", "Hide · T", UDim2.new(1, -122, 0, 4), UDim2.fromOffset(60, 38), function() setVisible(false) end)
-    button(panel, "Close", "X", UDim2.new(1, -54, 0, 4), UDim2.fromOffset(44, 38), function() gui:Destroy() end, colors.red)
-    openButton = button(gui, "Reopen", "Catalog · T", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
+    button(panel, "Hide", "Hide · P", UDim2.new(1, -104, 0, 4), UDim2.fromOffset(54, 34), function() setVisible(false) end)
+    button(panel, "Close", "X", UDim2.new(1, -40, 0, 4), UDim2.fromOffset(32, 34), function() gui:Destroy() end, colors.red)
+    openButton = button(gui, "Reopen", "Catalog · P", UDim2.fromOffset(12, 60), UDim2.fromOffset(112, 44), function() setVisible(true) end)
     openButton.Visible = false
     local nav = make("Frame", panel, {Name = "Navigation", BackgroundTransparency = 1})
     local info = text(panel, "SnapshotInfo", Catalog.count .. " records / local simulation", UDim2.new(), UDim2.new(), 11, true)
@@ -12339,7 +12407,7 @@ function UI.start()
         ScrollBarThickness = 5, ScrollBarImageColor3 = colors.edge, CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y})
     local footer = make("Frame", panel, {Name = "Footer", BackgroundTransparency = 1})
-    local status = text(panel, "Status", "Local preview · T: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
+    local status = text(panel, "Status", "Local preview · P: show/hide · F6: rescan", UDim2.new(), UDim2.new(), 11, true)
     local avatarHost = make("ScrollingFrame", panel, {Name="AvatarHost",BackgroundTransparency=1,BorderSizePixel=0,
         Position=UDim2.fromOffset(12,96),Size=UDim2.new(1,-24,1,-124),Visible=false,
         CanvasSize=UDim2.fromOffset(0,504),ScrollBarThickness=4,ScrollingDirection=Enum.ScrollingDirection.Y})
@@ -12433,7 +12501,6 @@ function UI.start()
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
     local identities=TradeIdentity.new(Players,game:GetService("UserService"))
     local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
-    local docked=false
     local trade=NativeTrade.new(playerGui,function(all)
         assert(state.native,"Open Items, then press Rescan first")
         return state.native:tradeInventory(Catalog.byId,all)
@@ -12452,7 +12519,6 @@ function UI.start()
         if not ok then tell(message);return false end
         gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
         setVisible(true)
-        if resize then resize()end
         return true
     end
     task.spawn(function()
@@ -12460,8 +12526,7 @@ function UI.start()
         while alive do
             local now=os.clock();trade:step(now-previous);previous=now
             trade:setOwnName(TradeIdentity.own(player,visualizer))
-            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then stopTradeClone()end
-            if docked~=(trade.gui~=nil)and resize then resize()end
+            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then tradeClone:Leave()end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
         end
@@ -12605,7 +12670,17 @@ function UI.start()
                 end)
         end
     end
-    button(panel, "Settings", "Tools", UDim2.new(1, -194, 0, 4), UDim2.fromOffset(64, 38), settings)
+    button(panel, "Settings", "Tools", UDim2.new(1, -158, 0, 4), UDim2.fromOffset(48, 34), settings)
+    local layoutToggle
+    layoutToggle=button(panel,"LayoutToggle","Full",UDim2.new(1,-200,0,4),UDim2.fromOffset(36,34),function()
+        fullLayout=not fullLayout
+        if fullLayout then tab=lastFullTab else lastFullTab=tab;tab="Trade"end
+        gui:SetAttribute("LayoutMode",fullLayout and "Full"or "Compact")
+        layoutToggle.Text=fullLayout and "Mini"or "Full"
+        page=1;query="";search.Text=""
+        resize()
+    end)
+    layoutToggle.TextSize=11
     local function showGift(item)
         local body = openModal("Gift Perm simulation")
         text(body, "GiftItem", item.name .. " / ID " .. item.id, UDim2.fromOffset(4, 4), UDim2.new(1, -8, 0, 50), 15)
@@ -12690,14 +12765,14 @@ function UI.start()
             end
             local function open()
                 if not partner()then return false end
-                if tradeClone and (tradeClone.phase~="Seated"or tradeClone.identity.username~=trade.partner)then stopTradeClone()end
+                if tradeClone and tradeClone.identity.username~=trade.partner then stopTradeClone()end
                 return showTrade()
             end
             button(content,"OpenTrade","Open Trade",UDim2.new(.5,0,0,54),UDim2.new(.24,-4,0,44),open,colors.edge)
             local spawn=button(content,"SpawnClone","Clone Spawn",UDim2.new(.74,4,0,54),UDim2.new(.26,-8,0,44),function()
                 if not visualizer or not visualizer.SpawnTradeClone then tell("Avatar controller is still loading.");return end
                 local identity=partner();if not identity then return end
-                if trade.gui then trade:cancel(2)end
+                if trade.gui then trade:endTrade()end
                 stopTradeClone()
                 local token=spawnToken
                 cloneMessage="Finding a clear route…"
@@ -12706,7 +12781,7 @@ function UI.start()
                     if alive and token==spawnToken then showTrade()end
                 end,function(reason)
                     if alive and token==spawnToken then
-                        stopTradeClone();if trade.gui then trade:cancel(2)end;tell(reason)
+                        if trade.gui then trade:endTrade()end;tell(reason)
                         if tradeRefresh then tradeRefresh(true)end
                     end
                 end,function()return alive and visualizer.alive and token==spawnToken end)
@@ -12721,7 +12796,7 @@ function UI.start()
             local clearClone=button(content,"ClearClone","Xóa clone",UDim2.new(1,-86,0,102),UDim2.fromOffset(78,24),function()
                 local hadClone=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 stopTradeClone()
-                if hadClone and trade.gui then trade:cancel(2)end
+                if hadClone and trade.gui then trade:endTrade()end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
             clearClone.TextSize=11
@@ -12730,15 +12805,19 @@ function UI.start()
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.green)
             button(content,"PeerCancel","Cancel",UDim2.new(controls*.5,4,0,132),UDim2.new(controls*.5,-8,0,44),function()
-                stopTradeClone()
                 if not trade:cancel(2)then tell("No trade preview is open.")end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
-            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,184),UDim2.new(controls,-8,0,54),11)
-            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,242),UDim2.new(controls,-8,0,36),11,true)
-            local offerTitle=text(content,"PeerOfferTitle","OPPONENT · 0/4",UDim2.fromOffset(4,284),UDim2.new(controls,-8,0,22),11)
-            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,312),
-                Size=UDim2.new(controls,-8,1,-316),
+            button(content,"EndTrade","Hủy Trade",UDim2.fromOffset(4,182),UDim2.new(controls,-8,0,28),function()
+                if trade:endTrade()then if tradeClone then tradeClone:Leave()end
+                else tell("No trade preview is open.")end
+                if tradeRefresh then tradeRefresh(true)end
+            end,colors.red).TextSize=11
+            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,214),UDim2.new(controls,-8,0,48),11)
+            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,266),UDim2.new(controls,-8,0,36),11,true)
+            local offerTitle=text(content,"PeerOfferTitle","OPPONENT · 0/4",UDim2.fromOffset(4,306),UDim2.new(controls,-8,0,22),11)
+            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,334),
+                Size=UDim2.new(controls,-8,1,-338),
                 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
             make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
             text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
@@ -12766,7 +12845,7 @@ function UI.start()
                 local currentRevision=tostring(trade.revision)..":"..(tradeClone and tradeClone.phase or cloneMessage)
                 if not list.Parent or not force and revision==currentRevision then return end
                 revision=currentRevision
-                cloneStatus.Text=tradeClone and (tradeClone.phase=="Walking"and "Clone: running to your table · 5–6s"or tradeClone.phase=="Sitting"and "Clone: sitting down · 1s"or "Clone: seated opposite you")or cloneMessage
+                cloneStatus.Text=tradeClone and (tradeClone.phase=="Walking"and "Clone: running to your table · 5–6s"or tradeClone.phase=="Sitting"and "Clone: sitting down · 1s"or tradeClone.phase=="Seated"and "Clone: seated opposite you"or "Clone: "..tradeClone.phase)or cloneMessage
                 clearClone.Interactable=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 local summary=trade:status()
                 balance.Text="Your: "..money(summary.totals[1]).." · Opponent: "..money(summary.totals[2])
@@ -13082,12 +13161,14 @@ function UI.start()
         refreshModels()
     end))
     table.insert(connections, Input.InputBegan:Connect(function(key, processed)
-        if processed or Input:GetFocusedTextBox() then return end
+        if Input:GetFocusedTextBox() then return end
+        if key.KeyCode==Enum.KeyCode.P then setVisible(gui:GetAttribute("Hidden")==true);return end
+        if processed then return end
         if key.KeyCode == Enum.KeyCode.Escape then closeModal()
-        elseif key.KeyCode == Enum.KeyCode.T or key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
+        elseif key.KeyCode == Enum.KeyCode.RightShift then setVisible(gui:GetAttribute("Hidden") == true)
         elseif key.KeyCode == Enum.KeyCode.F6 then refreshModels() end
     end))
-    local dragging, origin, start, moved
+    local dragging, origin, start
     local function clamp(position)
         local bounds, size = gui.AbsoluteSize, panel.AbsoluteSize
         return UDim2.fromOffset(math.clamp(position.X.Scale * bounds.X + position.X.Offset, size.X / 2, math.max(size.X / 2, bounds.X - size.X / 2)),
@@ -13100,7 +13181,7 @@ function UI.start()
     end))
     table.insert(connections, Input.InputChanged:Connect(function(key)
         if dragging and (key == dragging or key.UserInputType == Enum.UserInputType.MouseMovement and dragging.UserInputType == Enum.UserInputType.MouseButton1) then
-            local delta = key.Position - origin; moved = true
+            local delta = key.Position - origin
             panel.Position = clamp(start + UDim2.fromOffset(delta.X, delta.Y))
         end
     end))
@@ -13109,14 +13190,8 @@ function UI.start()
     end))
     resize=function()
         local size = gui.AbsoluteSize
-        docked=trade.gui~=nil
-        local native
-        if docked then
-            local border=trade.root:FindFirstChild("Border")or trade.root
-            local position,extent=border.AbsolutePosition,border.AbsoluteSize
-            native={x=position.X-90,y=position.Y-90,w=extent.X+180,h=extent.Y+180}
-        end
-        local bounds=TradeLayout.measure(size,native)
+        local point=Vector2.new(panel.Position.X.Scale*size.X+panel.Position.X.Offset,panel.Position.Y.Scale*size.Y+panel.Position.Y.Offset)
+        local bounds=TradeLayout.measure(size,fullLayout,point)
         local rect=bounds.catalog
         panel.Size=UDim2.fromOffset(rect.w,rect.h)
         local compact = size.Y < 540
@@ -13127,8 +13202,7 @@ function UI.start()
         layoutContent()
         footer.Position = UDim2.new(0, 12, 1, -58); footer.Size = UDim2.new(1, -24, 0, 34)
         status.Position = UDim2.new(0, 14, 1, -22); status.Size = UDim2.new(1, -28, 0, 20)
-        panel.Position=docked and UDim2.fromOffset(rect.x+rect.w/2,rect.y+rect.h/2)
-            or moved and clamp(panel.Position)or UDim2.fromScale(.5,.5)
+        panel.Position=UDim2.fromOffset(rect.x+rect.w/2,rect.y+rect.h/2)
         render()
     end
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))

@@ -8,7 +8,7 @@ Giao diện quản lý danh mục và xem trước hiển thị trên client.
 loadstring(game:HttpGet("https://raw.githubusercontent.com/minztung24-pixel/catalog/main/load.lua"))()
 ```
 
-T hoặc Right Shift để ẩn/hiện cửa sổ. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
+P hoặc Right Shift để ẩn/hiện cửa sổ. Tools quản lý các tiện ích. Trong Gift, bật ẩn người để ẩn danh sách Server; Global vẫn giữ kết quả tìm kiếm của hệ thống.
 
 Các thay đổi về vật phẩm, ngoại hình, số dư và quà tặng là mô phỏng cục bộ. Chúng không cấp quyền sở hữu hay thực hiện giao dịch thật. Model riêng được đọc trên máy và không đi kèm repository.
 
@@ -21,4 +21,4 @@ python tools/build_catalog.py
 python -m unittest discover -s tests -p 'test_*.py'
 ```
 
-`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Thêm Treasure Trade ở 12.37: dấu + hiện fruit đang có trong kho; đối phương điều khiển từ tab Trade. Bản 12.38 sửa nền ngoài, nhạc và viền theo nhạc; hiện danh sách fruit để Add vào offer trước khi Accept. Bản 12.39 tách Fruits/Skins, thêm Remove, đề xuất chỉ fruit thường, thông báo và bộ đếm lượt mô phỏng. Bản 12.40 đề xuất tổ hợp fruit thấp, thêm từng trái cách 0,75 giây, đồng bộ đồ mặc của bản sao và sửa body bạn 1/2. Bản 12.41 giữ Catalog hiện cạnh Trade, dùng đúng Display Name và thêm Clone Spawn chạy đến ghế đối diện rồi ngồi xuống trước khi mở Trade. Chi tiết và giới hạn: [12.41](../docs/RELEASE-v12.41.md).
+`client.lua` là bản chạy độc lập. `load.lua` luôn lấy bản mới nhất. Fruits, Fruit Skins physical và Permanent có nút Add/Equip riêng. Eat có animation và thông báo kích hoạt; Permanent xem trước dùng Mastery MAX. Bản 12.36 sửa lỗi model đang có bị báo No model khi Equip từ UI. Thêm Treasure Trade ở 12.37: dấu + hiện fruit đang có trong kho; đối phương điều khiển từ tab Trade. Bản 12.38 sửa nền ngoài, nhạc và viền theo nhạc; hiện danh sách fruit để Add vào offer trước khi Accept. Bản 12.39 tách Fruits/Skins, thêm Remove, đề xuất chỉ fruit thường, thông báo và bộ đếm lượt mô phỏng. Bản 12.40 đề xuất tổ hợp fruit thấp, thêm từng trái cách 0,75 giây, đồng bộ đồ mặc của bản sao và sửa body bạn 1/2. Bản 12.41 giữ Catalog hiện cạnh Trade, dùng đúng Display Name và thêm Clone Spawn chạy đến ghế đối diện rồi ngồi xuống trước khi mở Trade. Bản 12.42 mặc định giao diện gọn với nút Full/Mini và phím P; Cancel chỉ bỏ Ready, Hủy Trade riêng; clone đúng avatar, hiện thông tin và rời ghế sau khi trade xong. Chi tiết và giới hạn: [12.42](../docs/RELEASE-v12.42.md).

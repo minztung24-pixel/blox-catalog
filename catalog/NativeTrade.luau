@@ -82,9 +82,10 @@ function NativeTrade.plans(offers,inventory,revision)
     return {}
 end
 
-function NativeTrade.new(playerGui,readInventory,notify,hud)
+function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
     local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0,completedCount=0,revision=0}
     local navigation=game:GetService("GuiService")
+    owner=owner or playerGui:IsA("PlayerGui")and game:GetService("Players").LocalPlayer
     local pickerSide,connections,elapsed=nil,{},0
     local restoreHUD,sourceTrade=false,nil
     if not hud and playerGui:IsA("PlayerGui")and type(getloadedmodules)=="function"then
@@ -240,6 +241,11 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
     end
     function binding:cancel(side)
         if not self.gui or (side~=1 and side~=2)then return false end
+        self.pendingPlan=nil;self.ready[side]=false;self.phase="Open";self.remaining=0;elapsed=0
+        pickerSide=nil;draw();return true
+    end
+    function binding:endTrade()
+        if not self.gui then return false end
         self.phase="Cancelled";self.ready={false,false};self.remaining=0
         self.offers={{},{}}
         release();tell("Trade cancelled locally.");return true
@@ -430,7 +436,20 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
                 gui:SetAttribute("HUDHidden",ok and (not visible or restoreHUD))
             end
             table.insert(connections,gui.Destroying:Connect(function()self.phase="Cancelled";release(true)end))
-            table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:cancel(1)end end))
+            table.insert(connections,clone:GetPropertyChangedSignal("Visible"):Connect(function()if not clone.Visible then self:endTrade()end end))
+            local character=owner and owner.Character
+            local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                local seat=humanoid.SeatPart
+                table.insert(connections,humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+                    if seat and humanoid.SeatPart~=seat then self:endTrade()end
+                end))
+                table.insert(connections,humanoid.StateChanged:Connect(function(_,state)
+                    if state==Enum.HumanoidStateType.Jumping then self:endTrade()end
+                end))
+                table.insert(connections,humanoid.Died:Connect(function()self:endTrade()end))
+                table.insert(connections,owner.CharacterRemoving:Connect(function()self:endTrade()end))
+            end
             if playerGui:IsA("PlayerGui")then
                 local function guardSelection()
                     local selected=navigation.SelectedObject
@@ -444,7 +463,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
             draw()
         end)
         if not ok then release();return false,tostring(why)end
-        tell("Trade preview · your controls are in Trade; opponent controls are in Catalog. T: show/hide Catalog.")
+        tell("Trade preview · your controls are in Trade; opponent controls are in Catalog. P: show/hide Catalog.")
         return true
     end
     function binding:close()

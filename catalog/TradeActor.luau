@@ -1,4 +1,5 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
+local AvatarBody = require(script.Parent.AvatarBody)
 local Actor={}
 
 function Actor.opposite(own)
@@ -9,6 +10,54 @@ function Actor.opposite(own)
 end
 function Actor.phase(elapsed,walkTime)
     return elapsed<walkTime and "Walking"or elapsed<walkTime+1 and "Sitting"or "Seated"
+end
+function Actor.departure(elapsed)
+    return elapsed<.7 and "Jumping"or elapsed<2.7 and "Leaving"or "Idle"
+end
+function Actor.loadAvatar(players,identity,character)
+    local description=players:GetHumanoidDescriptionFromUserIdAsync(identity.userId)
+    local model
+    local ok,why=pcall(function()
+        pcall(function()description.UseAvatarSettings=false end)
+        local humanoid=character:FindFirstChildOfClass("Humanoid")
+        local rig=humanoid and AvatarBody.configure(description,humanoid)or Enum.HumanoidRigType.R15
+        model=players:CreateHumanoidModelFromDescriptionAsync(description,rig,Enum.AssetTypeVerification.ClientOnly)
+        if humanoid then AvatarBody.fit(model,character)end
+    end)
+    description:Destroy()
+    if not ok then if model then model:Destroy()end;error(why)end
+    return model
+end
+function Actor.attachInfo(model,template,profile)
+    local root=model.HumanoidRootPart
+    local plate=template and template:Clone()or Instance.new("BillboardGui")
+    plate.Name="InfoBBG";plate.Adornee=root;plate.PlayerToHideFrom=nil;plate.Enabled=true;plate.MaxDistance=100
+    if not template then
+        plate.Size=UDim2.fromScale(10,3.333);plate.StudsOffsetWorldSpace=Vector3.new(0,4,0)
+        local frame=Instance.new("Frame",plate);frame.Name="Frame";frame.Size=UDim2.fromScale(1,1);frame.BackgroundTransparency=1
+        for index,name in ipairs({"Rank","Bounty","Title"})do
+            local label=Instance.new("TextLabel",frame);label.Name=name;label.BackgroundTransparency=1
+            label.Position=UDim2.fromScale(0,(index-1)*.25);label.Size=UDim2.fromScale(1,.25)
+            label.Font=index==1 and Enum.Font.SourceSansBold or Enum.Font.SourceSans;label.TextScaled=true;label.TextStrokeTransparency=.5
+        end
+    end
+    for _,v in ipairs(plate:GetDescendants())do
+        if v:IsA("LuaSourceContainer")then v:Destroy()
+        elseif v:IsA("Frame")then v.Visible=true
+        elseif v:IsA("TextLabel")then
+            v.RichText=false
+            if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true;v.TextColor3=Color3.new(1,1,1)
+            elseif v.Name=="Bounty"then
+                v.Text="Honor: "..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
+                v.Visible=true;v.TextColor3=Color3.new(0,1,1)
+            elseif v.Name=="Title"then
+                v.Text=profile.title;v.Visible=profile.title~=""
+                v.TextColor3=profile.title=="[Genesis]"and Color3.new(1,0,1)or Color3.fromRGB(255,245,186)
+            end
+        end
+    end
+    plate.Parent=root
+    return plate
 end
 function Actor.profile(random)
     if random:NextInteger(1,4)==1 then return {rank="Seaman Recruit",honor=0,title=""}end
@@ -60,15 +109,14 @@ function Actor.new(api,identity,onReady,onStop)
     if not api.isCurrent()then return nil,"Clone spawn cancelled."end
     if not points then return nil,"No clear walking route to the opposite chair. Try another table."end
     if humanoid.SeatPart~=own or seat.Occupant then return nil,"The table changed. Sit down and try again."end
-    local source=api.currentBody(character)
-    local model=api.makeCopy(source)
+    local model=Actor.loadAvatar(api.Players,identity,character)
+    if not api.isCurrent()or humanoid.SeatPart~=own or seat.Occupant then model:Destroy();return nil,"Clone spawn cancelled: the table changed."end
     api.prepareCopy(model)
     model.Name="CatalogTradeClone";model:SetAttribute("Simulation",true)
     local root=model:FindFirstChild("HumanoidRootPart")
-    local sourceRoot=source:FindFirstChild("HumanoidRootPart")
     local realRoot=character:FindFirstChild("HumanoidRootPart")
     local hum=model:FindFirstChildOfClass("Humanoid")
-    if not root or not sourceRoot or not realRoot or not hum then model:Destroy();return nil,"Avatar is not ready to clone."end
+    if not root or not realRoot or not hum then model:Destroy();return nil,"Avatar is not ready to clone."end
     for _,v in ipairs(model:GetDescendants())do if v:IsA("BillboardGui")then v:Destroy()end end
     hum.DisplayName=identity.displayName;hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
     hum.NameDisplayDistance=100;hum.HealthDisplayDistance=0
@@ -82,32 +130,16 @@ function Actor.new(api,identity,onReady,onStop)
     label.TextColor3=Color3.fromRGB(190,200,210);label.TextStrokeTransparency=.5
     local profile=Actor.profile(Random.new())
     local native=realRoot:FindFirstChild("InfoBBG")
-    if native then
-        local plate=native:Clone();plate.Adornee=root;plate.Parent=root;plate.Enabled=true
-        for _,v in ipairs(plate:GetDescendants())do
-            if v:IsA("LuaSourceContainer")then v:Destroy()end
-            if v:IsA("TextLabel")then
-                v.RichText=false
-                if v.Name=="Rank"then v.Text=profile.rank;v.Visible=true
-                elseif v.Name=="Bounty"then
-                    v.Text="Honor: "..tostring(profile.honor):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","");v.Visible=true
-                    v.TextColor3=Color3.new(0,1,1)
-                elseif v.Name=="Title"then v.Text=profile.title;v.Visible=profile.title~=""end
-            end
-        end
-    end
+    Actor.attachInfo(model,native,profile)
     local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
     model:SetAttribute("DisplayName",identity.displayName)
     local links=api.buildLinks(model,root)
-    local groundOffset=source:GetAttribute("VisualFloorDistance")
-    if type(groundOffset)~="number"then
-        groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
-    end
-    local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(sourceRoot.CFrame)
+    local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
+    local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local lengths,total={},0
     for i=2,#points do local length=(points[i]-points[i-1]).Magnitude;lengths[i]=length;total+=length end
     local connection,driver
-    local worn=AvatarWearables.new(character,source,model)
+    local worn=AvatarWearables.new(character,model,model,true)
     function self:Destroy(reason)
         if self.closed then return end
         self.closed=true;self.phase="Closed"
@@ -118,7 +150,7 @@ function Actor.new(api,identity,onReady,onStop)
     end
     local function current()
         return not self.closed and model.Parent and api.isCurrent()and character==api.player.Character and humanoid.Parent==character
-            and humanoid.Health>0 and humanoid.SeatPart==own and own.Parent and seat.Parent and not seat.Occupant
+            and humanoid.Health>0
     end
     model.Parent=api.Workspace.CurrentCamera or api.Workspace
     worn:refresh()
@@ -135,16 +167,39 @@ function Actor.new(api,identity,onReady,onStop)
         end
     end
     local lastWalk=walkFrame(total)
+    function self:Leave()
+        if self.closed or self.exitElapsed then return false end
+        self.exitElapsed=0;self.exitStart=root.CFrame
+        self.exitAt=self.phase=="Walking"and math.clamp(total*self.elapsed/self.walkTime,0,total)or total
+        self.exitDistance=math.min(6,self.exitAt)
+        self.phase="Jumping";model:SetAttribute("Phase",self.phase)
+        return true
+    end
     local refreshTime=0
     local function step(dt)
-        if not current()then self:Destroy("Clone stopped: you left the table or the opposite chair is occupied.");return end
+        if not current()then self:Destroy("Clone stopped: the character changed.");return end
+        if not self.exitElapsed and (humanoid.SeatPart~=own or not own.Parent or not seat.Parent or seat.Occupant)then
+            self:Leave()
+            if onStop then onStop("Trade ended: you left the table or the opposite chair is occupied.")end
+        end
         self.elapsed+=dt
         local phase=Actor.phase(self.elapsed,self.walkTime)
         local sitting=math.clamp(self.elapsed-self.walkTime,0,1)
         local alpha=sitting*sitting*(3-2*sitting)
         local frame=phase=="Walking"and walkFrame(total*self.elapsed/self.walkTime)or lastWalk:Lerp(seatedFrame,alpha)
         local walking=phase=="Walking"
-        local nativePose=driver and driver:Step({grounded=true,speed=walking and total/self.walkTime or 0,amount=walking and 1 or 0})
+        local speed=walking and total/self.walkTime or 0
+        if self.exitElapsed then
+            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed);alpha=0
+            local travel=math.clamp((self.exitElapsed-.7)/2,0,1)*self.exitDistance
+            local destination=walkFrame(self.exitAt-travel)*CFrame.Angles(0,math.pi,0)
+            if phase=="Jumping"then
+                local t=math.clamp(self.exitElapsed/.7,0,1)
+                frame=self.exitStart:Lerp(destination,t)+Vector3.new(0,4*t*(1-t)*2.2,0)
+            else frame=destination end
+            walking=phase=="Leaving";speed=walking and self.exitDistance/2 or 0
+        end
+        local nativePose=driver and driver:Step({grounded=phase~="Jumping",airState="jump",speed=speed,amount=walking and 1 or 0})
         root.CFrame=frame
         for _,link in ipairs(links)do
             local joint=link.joint
@@ -164,7 +219,7 @@ function Actor.new(api,identity,onReady,onStop)
         worn:sync();refreshTime+=dt
         if refreshTime>.3 then refreshTime=0;worn:refresh()end
         if phase~=self.phase then self.phase=phase;model:SetAttribute("Phase",phase)end
-        if phase=="Seated"and not self.opened then
+        if not self.exitElapsed and phase=="Seated"and not self.opened then
             self.opened=true
             task.spawn(function()if current()then onReady(self)end end)
         end
