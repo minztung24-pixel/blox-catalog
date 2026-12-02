@@ -85,8 +85,8 @@ function UI.start()
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.39", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.39")
+    text(panel, "Title", "CATALOG v12.40", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
+    gui:SetAttribute("Version", "12.40")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
     local openButton, visualizer
@@ -487,8 +487,9 @@ function UI.start()
                 balance.Text="Your: "..money(summary.totals[1]).." · Opponent: "..money(summary.totals[2])
                     .."\nDifference: "..summary.differencePercent.."% / Max "..summary.limitPercent.."%"
                 balance.TextColor3=summary.valid and Color3.fromRGB(101,224,164)or Color3.fromRGB(255,130,142)
-                tradeStatus.Text=trade.phase..(trade.phase=="Countdown"and (" "..trade.remaining.."s")or "").." · Preview trades "..trade.completedCount.."/5"
-                tradeAccept.Interactable=trade.gui~=nil and trade.phase=="Open"and not trade.ready[2]
+                local batch=trade.pendingPlan
+                tradeStatus.Text=(batch and ("Adding "..batch.index.."/"..#batch.items)or trade.phase..(trade.phase=="Countdown"and (" "..trade.remaining.."s")or "")).." · Preview trades "..trade.completedCount.."/5"
+                tradeAccept.Interactable=trade.gui~=nil and trade.phase=="Open"and not trade.ready[2]and not batch
                 offerTitle.Text="OPPONENT OFFER · "..#trade.offers[2].."/4"
                 for _,child in ipairs(offers:GetChildren())do if not child:IsA("UISizeConstraint")then child:Destroy()end end
                 make("UIListLayout",offers,{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
@@ -510,35 +511,47 @@ function UI.start()
                 if #trade.offers[2]==0 then text(offers,"Empty","No opponent items.",UDim2.new(),UDim2.new(1,-8,0,44),12,true)end
                 for key,button in pairs(categoryButtons)do button.BackgroundColor3=key==tradeView and colors.edge or colors.surface end
                 local suggestions=trade:suggestions()
-                suggested.Interactable=tradeView=="Fruits"
-                suggested.Text=tradeView~="Fruits"and "Suggestions: fruit only"or tradeSuggested and ("Suggested: ON · "..#suggestions)or "Suggested: OFF"
+                suggested.Interactable=tradeView=="Fruits"and not batch
+                suggested.Text=batch and ("Adding "..batch.index.."/"..#batch.items)or tradeView~="Fruits"and "Suggestions: fruit only"or tradeSuggested and ("Suggested plans: "..#suggestions)or "Suggested: OFF"
                 suggested.BackgroundColor3=tradeView=="Fruits"and tradeSuggested and colors.edge or colors.surface
                 local recommend=tradeView=="Fruits"and tradeSuggested and trade.gui~=nil and #trade.offers[1]>0
                 local rows=recommend and suggestions or trade:inventory(2,tradeView)
                 local scroll=list.CanvasPosition
                 list:ClearAllChildren()
-                make("UIGridLayout",list,{CellSize=UDim2.new(split and 1 or .5,-6,0,94),CellPadding=UDim2.fromOffset(8,8),SortOrder=Enum.SortOrder.LayoutOrder})
+                make("UIGridLayout",list,{CellSize=UDim2.new(split and 1 or .5,-6,0,recommend and 110 or 94),CellPadding=UDim2.fromOffset(8,8),SortOrder=Enum.SortOrder.LayoutOrder})
                 local query=filter.Text:lower():match("^%s*(.-)%s*$")
                 local shown=0
                 for index,row in ipairs(rows)do
-                    if row.item.name:lower():find(query,1,true)then
+                    local names={}
+                    if recommend then
+                        local amounts,order={},{}
+                        for _,item in ipairs(row.items)do
+                            if not amounts[item.id]then order[#order+1]=item;amounts[item.id]=0 end
+                            amounts[item.id]+=1
+                        end
+                        for _,item in ipairs(order)do names[#names+1]=amounts[item.id].."× "..item.item.name end
+                    end
+                    local label=recommend and table.concat(names," + ")or row.item.name
+                    if label:lower():find(query,1,true)then
                         shown+=1
-                        local card=make("Frame",list,{Name="Fruit_"..row.id,LayoutOrder=index,BackgroundColor3=colors.available,BorderSizePixel=0})
+                        local card=make("Frame",list,{Name=recommend and ("Plan_"..index)or "Fruit_"..row.id,LayoutOrder=index,BackgroundColor3=colors.available,BorderSizePixel=0})
                         round(card)
                         image(card,row.item,UDim2.fromOffset(6,6),UDim2.fromOffset(38,38))
-                        text(card,"Name",row.item.name.."\n"..(row.special and "Special"or money(row.price)),UDim2.fromOffset(50,4),UDim2.new(1,-54,0,38),11)
-                        local add=button(card,"Add",recommend and ("+ Add · "..math.ceil(row.difference*100).."%")or "+ Add",
-                            UDim2.fromOffset(6,44),UDim2.new(1,-12,0,44),function()
+                        text(card,"Name",label.."\n"..(row.special and "Special"or money(row.price)),UDim2.fromOffset(50,4),UDim2.new(1,-54,0,recommend and 50 or 38),11)
+                        local add=button(card,"Add",recommend and ("Add "..#row.items.." · "..math.ceil(row.difference*100).."%")or "+ Add",
+                            UDim2.fromOffset(6,recommend and 60 or 44),UDim2.new(1,-12,0,44),function()
                                 if not trade.gui and not open()then return end
-                                if trade:add(2,row.id)then tell("Opponent offer: "..row.item.name)
-                                else tell("Opponent offer is locked or has four items.")end
+                                local ok=recommend and trade:applyPlan(row)or not recommend and trade:add(2,row.id)
+                                if ok then tell(recommend and "Adding fruit one by one · 0.75s apart"or "Opponent offer: "..row.item.name)
+                                else tell("Offer changed or is locked. Choose a current suggestion.")end
                                 tradeRefresh(true)
                             end,colors.green)
-                        add.Interactable=not trade.gui or trade.phase=="Open"and not trade.ready[2]and #trade.offers[2]<4
+                        add.Interactable=not batch and (not trade.gui or trade.phase=="Open"and not trade.ready[2]and #trade.offers[2]<4)
                     end
                 end
                 if shown==0 then
-                    text(list,"Empty",trade.phase=="Countdown"and "Trade countdown in progress."or recommend and "No fruit fits this offer. Remove an opponent item, or turn Suggested off."or "No matching items.",
+                    text(list,"Empty",batch and "Adding fruit one by one. Cancel or edit the offer to stop."or trade.phase=="Countdown"and "Trade countdown in progress."
+                        or recommend and (summary.valid and "Offer already meets the trade requirement."or "No combination fits. Remove an opponent item, or turn Suggested off.")or "No matching items.",
                         UDim2.new(),UDim2.new(1,-8,0,90),12,true)
                 end
                 list.CanvasPosition=scroll

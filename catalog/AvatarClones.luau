@@ -1,3 +1,5 @@
+local AvatarBody = require(script.Parent.AvatarBody)
+local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -478,9 +480,13 @@ local function createCloneSocialFeature(api)
             if rig~="R6" and rig~="R15" then error("missing R6/R15 rig type") end
             description=Players:GetHumanoidDescriptionFromUserIdAsync(userId)
             pcall(function() description.UseAvatarSettings=false end)
+            local native=player.Character
+            local humanoid=native and native:FindFirstChildOfClass("Humanoid")
+            local modelRig=rig=="R6"and Enum.HumanoidRigType.R6 or Enum.HumanoidRigType.R15
+            if game.GameId==994732206 and humanoid then modelRig=AvatarBody.configure(description,humanoid)end
             model=Players:CreateHumanoidModelFromDescriptionAsync(description,
-                rig=="R6" and Enum.HumanoidRigType.R6 or Enum.HumanoidRigType.R15,
-                Enum.AssetTypeVerification.ClientOnly)
+                modelRig,Enum.AssetTypeVerification.ClientOnly)
+            if game.GameId==994732206 and humanoid then AvatarBody.fit(model,native)end
         end)
         local fallbackClips=descriptionClips(description)
         if description then description:Destroy() end
@@ -1480,6 +1486,7 @@ local function clearWorld()
 	stopControl()
 	restoreCamera()
 	if cameraFollow then cameraFollow:Destroy(); cameraFollow = nil end
+	if poseMirror and poseMirror.worn then poseMirror.worn:close()end
 	poseMirror = nil
 	if weaponMirror and weaponMirror.copy then weaponMirror.copy:Destroy() end
 	weaponMirror = nil
@@ -1921,7 +1928,8 @@ local function syncClonePose()
 			end
 		end
 	end
-	local desiredLegs = currentLegSource()
+    if pose.worn then pose.worn:sync()end
+    local desiredLegs = currentLegSource()
 	local mirroredLegs = legMirror and legMirror.source or nil
 	if (mirroredLegs ~= desiredLegs or legMirror and not legMirror.copy.Parent)
 		and (not pose.legRetryAt or os.clock() >= pose.legRetryAt) then
@@ -2039,7 +2047,9 @@ local function createOrUpdateClone(autoView)
 			cloneLinks = buildCloneAnimationLinks(newCopy, copyRoot),
 			appearance = appearanceItems(character),
 			sourceAppearance = appearanceSignature(source),
+            worn = AvatarWearables.new(character,source,newCopy),
 		}
+        newPose.worn:refresh()
 		if controlledAnchor then
 			local rise = math.max(0, controlledAnchor.Position.Y
 				- (selectedPosition.Y + controlledGroundOffset))
@@ -2061,6 +2071,7 @@ local function createOrUpdateClone(autoView)
 	clearWeaponMirror()
 	clearLegMirror()
 	if poseMirror and poseMirror.cloneDriver then poseMirror.cloneDriver:Destroy() end
+    if poseMirror and poseMirror.worn then poseMirror.worn:close()end
 	if type(integrationState) == "table" and type(integrationState.SetDeveloperCloneModel) == "function" then
 		integrationState.SetDeveloperCloneModel(nil)
 	end
@@ -2155,6 +2166,7 @@ connect(RunService.RenderStepped, function(dt)
 	if now - lastSourceCheck >= 0.3 then
 		lastSourceCheck = now
 		local pose = poseMirror
+        if pose.worn then pose.worn:refresh()end
 		if player.Character == pose.character and pose.humanoid.Health > 0 then
 			local source = currentBodySource(pose.character)
 			if source ~= pose.source or not pose.source.Parent

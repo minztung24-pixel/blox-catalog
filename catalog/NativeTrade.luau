@@ -22,6 +22,66 @@ function NativeTrade.evaluate(offers)
         message=empty and "Trade must have at least 1 item."or difference>limit and "The value difference between the two offers is too high."or "Ready to trade."}
 end
 
+local rarityOrder={Common=1,Uncommon=2,Rare=3,Legendary=4,Mythical=5}
+function NativeTrade.plans(offers,inventory,revision)
+    local current=NativeTrade.evaluate(offers)
+    local slots=4-#offers[2]
+    if #offers[1]==0 or slots<=0 or current.valid then return {}end
+    local candidates={}
+    for _,row in ipairs(inventory)do
+        if row.item.category~="Fruit Skins"and row.count>0 then table.insert(candidates,row)end
+    end
+    table.sort(candidates,function(a,b)return a.price==b.price and a.id<b.id or a.price<b.price end)
+    local baseReducer=0
+    for side=1,2 do for _,row in ipairs(offers[side])do baseReducer+=row.reducer end end
+    local own,peer=current.totals[1],current.totals[2]
+    local function less(a,b)
+        if a.price~=b.price then return a.price<b.price end
+        if #a.items~=#b.items then return #a.items<#b.items end
+        return a.id<b.id
+    end
+    for ceiling=1,6 do
+        local pool,maxPrice,maxReducer={},0,0
+        for _,row in ipairs(candidates)do
+            if (rarityOrder[row.item.rarity]or 6)<=ceiling then
+                table.insert(pool,row);maxPrice=math.max(maxPrice,row.price);maxReducer=math.max(maxReducer,row.reducer)
+            end
+        end
+        local results,selected,used={},{},{}
+        local function search(start,price,reducer)
+            local value=peer+price
+            local limit=math.min(1,.4+baseReducer+reducer)
+            local difference=1-math.min(own,value)/math.max(own,value,.01)
+            if #selected>0 and difference<=limit then
+                local ids={};for _,row in ipairs(selected)do table.insert(ids,row.id)end
+                table.insert(results,{id=table.concat(ids,"+"),item=selected[1].item,items=table.clone(selected),
+                    price=price,difference=difference,revision=revision})
+                table.sort(results,less)
+                if #results>6 then table.remove(results)end
+                return
+            end
+            local free=slots-#selected
+            if free==0 or #results==6 and price>results[6].price then return end
+            local possibleLimit=math.min(1,limit+free*maxReducer)
+            if value+free*maxPrice<own*(1-possibleLimit)then return end
+            if maxReducer==0 and limit<1 and value>own/(1-limit)then return end
+            for index=start,#pool do
+                local row=pool[index]
+                local count=used[row.id]or 0
+                if count<row.count then
+                    if #results==6 and price+row.price>results[6].price then break end
+                    used[row.id]=count+1;table.insert(selected,row)
+                    search(index,price+row.price,reducer+row.reducer)
+                    table.remove(selected);used[row.id]=count
+                end
+            end
+        end
+        search(1,0,0)
+        if #results>0 then return results end
+    end
+    return {}
+end
+
 function NativeTrade.new(playerGui,readInventory,notify,hud)
     local binding={offers={{},{}},ready={false,false},phase="Idle",partner="",remaining=0,completedCount=0,revision=0}
     local navigation=game:GetService("GuiService")
@@ -39,6 +99,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
     local draw,drawPicker
     local function tell(message,color)if notify then notify(message,color)end end
     local function release(destroying)
+        binding.pendingPlan=nil
         for _,connection in ipairs(connections)do connection:Disconnect()end
         table.clear(connections)
         local selected=navigation.SelectedObject
@@ -100,25 +161,32 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
         return NativeTrade.evaluate(self.offers)
     end
     function binding:suggestions()
-        if not self.gui or self.phase~="Open"or #self.offers[1]==0 or #self.offers[2]>=4 then return {}end
-        local result={}
-        for _,row in ipairs(self:inventory(2,"Fruits"))do
-            local offer=table.clone(self.offers[2]);table.insert(offer,row)
-            local status=NativeTrade.evaluate({self.offers[1],offer})
-            if status.valid then
-                local suggestion=table.clone(row);suggestion.difference=status.difference
-                table.insert(result,suggestion)
-            end
+        if not self.gui or self.phase~="Open"or self.ready[2]or self.pendingPlan then return {}end
+        return NativeTrade.plans(self.offers,self:inventory(2,"Fruits"),self.revision)
+    end
+    function binding:applyPlan(plan)
+        if not self.gui or self.phase~="Open"or self.ready[2]or self.pendingPlan or type(plan)~="table"
+            or plan.revision~=self.revision or type(plan.items)~="table"or #plan.items<1
+            or #plan.items>4-#self.offers[2]then return false end
+        if not reconcile()then return false end
+        local available,items={},{}
+        for _,row in ipairs(self:inventory(2,"Fruits"))do available[row.id]=row end
+        for _,requested in ipairs(plan.items)do
+            local row=available[requested.id]
+            if not row or row.count<1 then return false end
+            row.count-=1;table.insert(items,row)
         end
-        table.sort(result,function(a,b)
-            if a.difference~=b.difference then return a.difference<b.difference end
-            if a.price~=b.price then return a.price<b.price end
-            return a.id<b.id
-        end)
-        return result
+        local offer=table.clone(self.offers[2]);for _,row in ipairs(items)do table.insert(offer,row)end
+        if not NativeTrade.evaluate({self.offers[1],offer}).valid then return false end
+        if not self:add(2,items[1].id)then return false end
+        if #items>1 then
+            self.pendingPlan={items=items,index=1,elapsed=0}
+            draw();self.pendingPlan.revision=self.revision
+        end
+        return true
     end
     function binding:canAccept(side)
-        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]then return false end
+        if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]or self.pendingPlan then return false end
         return self:status().valid
     end
     function binding:setPartner(name)
@@ -153,6 +221,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
     end
     function binding:accept(side)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"then return false end
+        if self.pendingPlan then tell("Wait for the fruit to finish adding, or Cancel.","Red");return false end
         local valid,message=reconcile()
         if not valid then resetReady();draw();tell(message);return false end
         if self.ready[side]then return false end
@@ -170,6 +239,30 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
         release();tell("Trade cancelled locally.");return true
     end
     function binding:step(dt)
+        local batch=self.pendingPlan
+        if batch then
+            if not self.gui or self.phase~="Open"or self.revision~=batch.revision or self.ready[1]or self.ready[2]then
+                self.pendingPlan=nil;self.revision+=1
+                tell("Stopped adding: the offer changed.")
+                if self.gui then draw()end
+                return
+            end
+            if not reconcile()then
+                self.pendingPlan=nil;draw();tell("Stopped adding: inventory changed.");return
+            end
+            batch.elapsed+=dt
+            if batch.elapsed>=.75 then
+                batch.elapsed=0
+                local row=batch.items[batch.index+1]
+                if not self:add(2,row.id)then
+                    self.pendingPlan=nil;draw();tell("Stopped adding: inventory changed.");return
+                end
+                batch.index+=1
+                if batch.index==#batch.items then self.pendingPlan=nil;draw()
+                else batch.revision=self.revision end
+            end
+            return
+        end
         if not self.gui or self.phase~="Countdown"then return end
         elapsed+=dt
         if elapsed<1 then return end
@@ -255,7 +348,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
         root.Container.FrameAdd.Position=UDim2.new(pickerSide==2 and .5 or 0,0,root.Container.FrameAdd.Position.Y.Scale,root.Container.FrameAdd.Position.Y.Offset)
         root.Container.FrameAdd.Visible=pickerSide~=nil
         root.Countdown.Visible=binding.phase=="Countdown";root.Countdown.Text=tostring(binding.remaining)
-        root.Info.Accept.Interactable=binding.phase=="Open"and not binding.ready[1]
+        root.Info.Accept.Interactable=binding.phase=="Open"and not binding.ready[1]and not binding.pendingPlan
         root.BottomTitle.Text="Value difference: "..status.differencePercent.."% (Max. "..status.limitPercent.."%)"
             ..(difference>limit and " - Value must be around the same."or special and " - Special items are auto-redeemed."or "")
         root.BottomTitle.TextColor3=difference>limit and Color3.new(1,.1,.1)or Color3.new(1,1,1)

@@ -1,0 +1,63 @@
+{
+  "wornModels": 4,
+  "maxAttachmentError": 0,
+  "complete": true,
+  "plan": {
+    "price": 1920000,
+    "items": [
+      {
+        "price": 350000,
+        "name": "Ice",
+        "rarity": "Uncommon"
+      },
+      {
+        "price": 420000,
+        "name": "Sand",
+        "rarity": "Uncommon"
+      },
+      {
+        "price": 550000,
+        "name": "Eagle",
+        "rarity": "Uncommon"
+      },
+      {
+        "price": 600000,
+        "name": "Diamond",
+        "rarity": "Uncommon"
+      }
+    ],
+    "count": 4,
+    "difference": 0.4
+  },
+  "friends": [
+    {
+      "rootSizeError": 0,
+      "scaleError": 0,
+      "rig": "R15"
+    },
+    {
+      "rootSizeError": 0,
+      "scaleError": 0,
+      "rig": "R15"
+    }
+  ],
+  "version": "12.40",
+  "ownBodyUnchanged": true,
+  "wornParts": 16,
+  "planSearchSeconds": 0.0019660000107251108,
+  "addGaps": [
+    0.8319575999921653,
+    0.852649400010705,
+    0.8844381999806501
+  ],
+  "date": "2026-12-03",
+  "luauSuitesPassed": 4,
+  "pythonTestsPassed": 8,
+  "controlledLocalCallbacks": true,
+  "realTradeActionsInvoked": false,
+  "limits": [
+    "Trade and opponent inventory remain local simulations.",
+    "Rejoin and touch/gamepad hardware not tested.",
+    "Existing missing fruit assets and FX unchanged."
+  ]
+}
