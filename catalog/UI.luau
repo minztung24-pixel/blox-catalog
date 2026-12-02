@@ -5,6 +5,8 @@ local NativeEquip = require(script.Parent.NativeEquip)
 local NativeAbilities = require(script.Parent.NativeAbilities)
 local NativeShop = require(script.Parent.NativeShop)
 local NativeTrade = require(script.Parent.NativeTrade)
+local TradeIdentity = require(script.Parent.TradeIdentity)
+local TradeLayout = require(script.Parent.TradeLayout)
 local NativeDialogue = require(script.Parent.NativeDialogue)
 local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
@@ -24,7 +26,7 @@ function UI.start()
         local stopped, why = pcall(oldVisualizer.stop, false)
         if not stopped then warn("[Blox Catalog] Previous visualizer cleanup: " .. tostring(why)) end
     end
-    local previous = playerGui:FindFirstChild("BloxCatalogSim")
+    local previous = env.__catalogActiveUI or playerGui:FindFirstChild("BloxCatalogSim")
     if previous then previous:Destroy() end
     local colors = {
         background = Color3.fromRGB(20, 22, 31), surface = Color3.fromRGB(35, 38, 52),
@@ -80,16 +82,17 @@ function UI.start()
     end
     local gui = make("ScreenGui", playerGui, {Name = "BloxCatalogSim", ResetOnSpawn = false,
         DisplayOrder = 85, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets})
+    env.__catalogActiveUI=gui
     gui:SetAttribute("Simulation", true)
     local panel = make("Frame", gui, {Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.40", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 18)
-    gui:SetAttribute("Version", "12.40")
+    text(panel, "Title", "CATALOG v12.41", UDim2.fromOffset(14, 6), UDim2.new(1, -220, 0, 32), 16)
+    gui:SetAttribute("Version", "12.41")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -202, 0, 42), Selectable = false})
-    local openButton, visualizer
+    local openButton, visualizer, resize
     local function setVisible(visible)
         panel.Visible = visible
         if modal then modal.Visible = visible end
@@ -120,7 +123,7 @@ function UI.start()
         quickActions.Size = UDim2.new(1, -24, 0, 44)
         if quickActions.Visible then top += 52 end
         content.Position = UDim2.fromOffset(12, top)
-        content.Size = UDim2.new(1, -24, 1, -top - 64)
+        content.Size = UDim2.new(1, -24, 1, -top -(tab=="Trade"and 32 or 64))
     end
     local function displayNotification(notificationText,attribute,isCurrent)
         task.spawn(function()
@@ -201,6 +204,9 @@ function UI.start()
     end
     shopGifts=NativeShop.new(playerGui,state,balanceChanged,function()return flags.Balance end)
     local tradeName,tradeStatus,tradeAccept,tradeRefresh,tradeView,tradeSuggested="",nil,nil,nil,"Fruits",true
+    local identities=TradeIdentity.new(Players,game:GetService("UserService"))
+    local tradeClone,spawnToken,partnerBusy,cloneMessage=nil,0,false,"Clone: not spawned"
+    local docked=false
     local trade=NativeTrade.new(playerGui,function(all)
         assert(state.native,"Open Items, then press Rescan first")
         return state.native:tradeInventory(Catalog.byId,all)
@@ -208,10 +214,27 @@ function UI.start()
         tell(message)
         if color then displayNotification("<Color="..color..">"..message.."<Color=/>","TradeNotificationStatus")end
     end)
+    local function stopTradeClone()
+        spawnToken+=1
+        if tradeClone then tradeClone:Destroy();tradeClone=nil end
+        cloneMessage="Clone: not spawned"
+    end
+    local function showTrade()
+        trade:setOwnName(TradeIdentity.own(player,visualizer))
+        local ok,message=trade:open()
+        if not ok then tell(message);return false end
+        gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
+        setVisible(true)
+        if resize then resize()end
+        return true
+    end
     task.spawn(function()
         local previous=os.clock()
         while alive do
             local now=os.clock();trade:step(now-previous);previous=now
+            trade:setOwnName(TradeIdentity.own(player,visualizer))
+            if tradeClone and tradeClone.opened and (trade.phase=="Cancelled"or trade.phase=="Completed")then stopTradeClone()end
+            if docked~=(trade.gui~=nil)and resize then resize()end
             if tab=="Trade"and tradeRefresh then tradeRefresh()end
             nativeEquip:refresh();shopGifts:refresh();task.wait(0.2)
         end
@@ -411,6 +434,7 @@ function UI.start()
                 tab = key; category = key == "Visual" and "Swords" or key == "Gift Perm" and "Permanent" or "Fruits"
                 page = 1; query = ""; search.Text = ""; render()
             end, key == tab and colors.edge or nil)
+            nav[key].TextSize=panel.Size.X.Offset<380 and 10 or panel.Size.X.Offset<500 and 11 or 12
         end
         avatarHost.Visible = tab == "Avatar"
         info.Visible = tab ~= "Avatar" and tab ~= "Trade" and gui.AbsoluteSize.Y >= 540
@@ -418,45 +442,76 @@ function UI.start()
         search.Visible = tab ~= "Balance" and tab ~= "Avatar" and tab ~= "Trade"
         if tab == "Avatar" then return end
         if tab == "Trade"then
-            local split=panel.AbsoluteSize.X>=520
-            local controls=split and .52 or 1
-            local fruitX=split and .54 or 0
-            local fruitY=split and 60 or 500
-            text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,24),15)
-            text(content,"TradeInstructions","Your offer: + in Trade. Opponent: Add / Remove here. T shows Catalog.",
-                UDim2.fromOffset(4,28),UDim2.new(1,-8,0,28),12,true)
-            local name=box(content,"TradePartner","Opponent username",UDim2.fromOffset(4,64),UDim2.new(controls*.65,-6,0,44))
+            local split,controls,fruitX,fruitY=true,.40,.43,132
+            text(content,"TradeScope","TREASURE TRADE · LOCAL PREVIEW",UDim2.fromOffset(4,0),UDim2.new(1,-8,0,20),13)
+            text(content,"TradeInstructions","Your offer: + in Trade. Opponent: Add / Remove here.",
+                UDim2.fromOffset(4,22),UDim2.new(1,-8,0,24),11,true)
+            local name=box(content,"TradePartner","Opponent username",UDim2.fromOffset(4,54),UDim2.new(.5,-8,0,44))
             name.Text=tradeName
             name.FocusLost:Connect(function()tradeName=name.Text end)
             local function partner()
+                if partnerBusy then return nil end
                 tradeName=name.Text
-                local ok,message=trade:setPartner(tradeName)
-                if not ok then tell(message)end
-                return ok
+                partnerBusy=true
+                local identity,message=identities:resolve(tradeName)
+                partnerBusy=false
+                if not alive or not name.Parent then return nil end
+                if not identity then tell(message);return nil end
+                local ok,why=trade:setPartner(identity.username,identity.displayName)
+                if not ok then tell(why);return nil end
+                return identity
             end
             local function open()
                 if not partner()then return false end
-                local ok,message=trade:open()
-                if not ok then tell(message);return false end
-                gui.DisplayOrder=math.max(gui.DisplayOrder,trade.gui.DisplayOrder+1)
-                return true
+                if tradeClone and (tradeClone.phase~="Seated"or tradeClone.identity.username~=trade.partner)then stopTradeClone()end
+                return showTrade()
             end
-            button(content,"OpenTrade","Open Trade",UDim2.new(controls*.65,4,0,64),UDim2.new(controls*.35,-8,0,44),function()
-                if open()then setVisible(false)end
-            end,colors.edge)
-            tradeAccept=button(content,"PeerAccept","Accept",UDim2.fromOffset(4,118),UDim2.new(controls*.5,-6,0,44),function()
+            button(content,"OpenTrade","Open Trade",UDim2.new(.5,0,0,54),UDim2.new(.24,-4,0,44),open,colors.edge)
+            local spawn=button(content,"SpawnClone","Clone Spawn",UDim2.new(.74,4,0,54),UDim2.new(.26,-8,0,44),function()
+                if not visualizer or not visualizer.SpawnTradeClone then tell("Avatar controller is still loading.");return end
+                local identity=partner();if not identity then return end
+                if trade.gui then trade:cancel(2)end
+                stopTradeClone()
+                local token=spawnToken
+                cloneMessage="Finding a clear route…"
+                if tradeRefresh then tradeRefresh(true)end
+                local ok,actor,message=pcall(visualizer.SpawnTradeClone,identity,function()
+                    if alive and token==spawnToken then showTrade()end
+                end,function(reason)
+                    if alive and token==spawnToken then
+                        stopTradeClone();if trade.gui then trade:cancel(2)end;tell(reason)
+                        if tradeRefresh then tradeRefresh(true)end
+                    end
+                end,function()return alive and visualizer.alive and token==spawnToken end)
+                if token~=spawnToken then if ok and actor then actor:Destroy()end;return end
+                if not ok or not actor then cloneMessage="Clone: not spawned";tell(ok and message or tostring(actor))
+                elseif token==spawnToken then tradeClone=actor;cloneMessage=""
+                else actor:Destroy()end
+                if tradeRefresh then tradeRefresh(true)end
+            end)
+            spawn.TextSize=11
+            local cloneStatus=text(content,"CloneStatus",cloneMessage,UDim2.fromOffset(4,102),UDim2.new(1,-96,0,22),11,true)
+            local clearClone=button(content,"ClearClone","Xóa clone",UDim2.new(1,-86,0,102),UDim2.fromOffset(78,24),function()
+                local hadClone=tradeClone~=nil or cloneMessage=="Finding a clear route…"
+                stopTradeClone()
+                if hadClone and trade.gui then trade:cancel(2)end
+                if tradeRefresh then tradeRefresh(true)end
+            end,colors.red)
+            clearClone.TextSize=11
+            tradeAccept=button(content,"PeerAccept","Accept",UDim2.fromOffset(4,132),UDim2.new(controls*.5,-6,0,44),function()
                 if not trade:accept(2)and not trade.gui then tell("Open the trade preview first.")end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.green)
-            button(content,"PeerCancel","Cancel",UDim2.new(controls*.5,4,0,118),UDim2.new(controls*.5,-8,0,44),function()
+            button(content,"PeerCancel","Cancel",UDim2.new(controls*.5,4,0,132),UDim2.new(controls*.5,-8,0,44),function()
+                stopTradeClone()
                 if not trade:cancel(2)then tell("No trade preview is open.")end
                 if tradeRefresh then tradeRefresh(true)end
             end,colors.red)
-            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,172),UDim2.new(controls,-8,0,44),12)
-            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,220),UDim2.new(controls,-8,0,22),12,true)
-            local offerTitle=text(content,"PeerOfferTitle","OPPONENT OFFER · 0/4",UDim2.fromOffset(4,248),UDim2.new(controls,-8,0,22),12)
-            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,276),
-                Size=split and UDim2.new(controls,-8,1,-280)or UDim2.new(1,-8,0,196),
+            local balance=text(content,"TradeBalance","",UDim2.fromOffset(4,184),UDim2.new(controls,-8,0,54),11)
+            tradeStatus=text(content,"TradeStatus","",UDim2.fromOffset(4,242),UDim2.new(controls,-8,0,36),11,true)
+            local offerTitle=text(content,"PeerOfferTitle","OPPONENT · 0/4",UDim2.fromOffset(4,284),UDim2.new(controls,-8,0,22),11)
+            local offers=make("ScrollingFrame",content,{Name="PeerOfferList",Position=UDim2.fromOffset(4,312),
+                Size=UDim2.new(controls,-8,1,-316),
                 BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.new(),AutomaticCanvasSize=Enum.AutomaticSize.Y})
             make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
             text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
@@ -481,8 +536,11 @@ function UI.start()
                 return "$"..tostring(math.floor(value)):reverse():gsub("(%d%d%d)","%1,"):reverse():gsub("^,","")
             end
             tradeRefresh=function(force)
-                if not list.Parent or not force and revision==trade.revision then return end
-                revision=trade.revision
+                local currentRevision=tostring(trade.revision)..":"..(tradeClone and tradeClone.phase or cloneMessage)
+                if not list.Parent or not force and revision==currentRevision then return end
+                revision=currentRevision
+                cloneStatus.Text=tradeClone and (tradeClone.phase=="Walking"and "Clone: running to your table · 5–6s"or tradeClone.phase=="Sitting"and "Clone: sitting down · 1s"or "Clone: seated opposite you")or cloneMessage
+                clearClone.Interactable=tradeClone~=nil or cloneMessage=="Finding a clear route…"
                 local summary=trade:status()
                 balance.Text="Your: "..money(summary.totals[1]).." · Opponent: "..money(summary.totals[2])
                     .."\nDifference: "..summary.differencePercent.."% / Max "..summary.limitPercent.."%"
@@ -490,7 +548,7 @@ function UI.start()
                 local batch=trade.pendingPlan
                 tradeStatus.Text=(batch and ("Adding "..batch.index.."/"..#batch.items)or trade.phase..(trade.phase=="Countdown"and (" "..trade.remaining.."s")or "")).." · Preview trades "..trade.completedCount.."/5"
                 tradeAccept.Interactable=trade.gui~=nil and trade.phase=="Open"and not trade.ready[2]and not batch
-                offerTitle.Text="OPPONENT OFFER · "..#trade.offers[2].."/4"
+                offerTitle.Text="OPPONENT · "..#trade.offers[2].."/4"
                 for _,child in ipairs(offers:GetChildren())do if not child:IsA("UISizeConstraint")then child:Destroy()end end
                 make("UIListLayout",offers,{Padding=UDim.new(0,6),SortOrder=Enum.SortOrder.LayoutOrder})
                 for index,row in ipairs(trade.offers[2])do
@@ -499,8 +557,8 @@ function UI.start()
                         BackgroundColor3=colors.available,BorderSizePixel=0})
                     round(card)
                     image(card,row.item,UDim2.fromOffset(4,6),UDim2.fromOffset(32,32))
-                    text(card,"Name",row.item.name,UDim2.fromOffset(42,0),UDim2.new(1,-106,1,0),11)
-                    local remove=button(card,"Remove","Remove",UDim2.new(1,-60,0,0),UDim2.fromOffset(58,44),function()
+                    text(card,"Name",row.item.name,UDim2.fromOffset(38,0),UDim2.new(1,-72,1,0),11)
+                    local remove=button(card,"Remove","×",UDim2.new(1,-30,0,0),UDim2.fromOffset(28,44),function()
                         local current=table.find(trade.offers[2],entry)
                         if current and trade:remove(2,current)then tell("Opponent item removed.")
                         else tell("Offer is locked during countdown. Cancel first.")end
@@ -822,10 +880,18 @@ function UI.start()
     table.insert(connections, Input.InputEnded:Connect(function(key)
         if key == dragging then dragging = nil end
     end))
-    local function resize()
+    resize=function()
         local size = gui.AbsoluteSize
-        local width = math.min(620, math.max(200, size.X - 20))
-        panel.Size = UDim2.fromOffset(width, math.min(760, math.max(260, size.Y - 20)))
+        docked=trade.gui~=nil
+        local native
+        if docked then
+            local border=trade.root:FindFirstChild("Border")or trade.root
+            local position,extent=border.AbsolutePosition,border.AbsoluteSize
+            native={x=position.X-90,y=position.Y-90,w=extent.X+180,h=extent.Y+180}
+        end
+        local bounds=TradeLayout.measure(size,native)
+        local rect=bounds.catalog
+        panel.Size=UDim2.fromOffset(rect.w,rect.h)
         local compact = size.Y < 540
         nav.Position = UDim2.fromOffset(12, 48); nav.Size = UDim2.new(1, -24, 0, compact and 30 or 38)
         info.Visible = not compact; info.Position = UDim2.fromOffset(14, 92); info.Size = UDim2.new(1, -28, 0, 18)
@@ -834,12 +900,15 @@ function UI.start()
         layoutContent()
         footer.Position = UDim2.new(0, 12, 1, -58); footer.Size = UDim2.new(1, -24, 0, 34)
         status.Position = UDim2.new(0, 14, 1, -22); status.Size = UDim2.new(1, -28, 0, 20)
-        panel.Position = moved and clamp(panel.Position) or UDim2.fromScale(0.5,0.5)
+        panel.Position=docked and UDim2.fromOffset(rect.x+rect.w/2,rect.y+rect.h/2)
+            or moved and clamp(panel.Position)or UDim2.fromScale(.5,.5)
         render()
     end
     table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
     gui.Destroying:Connect(function()
         alive = false
+        if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
+        stopTradeClone()
         if visualizer then visualizer.stop(false) end
         equipment:close(true)
         fruitModels:close()

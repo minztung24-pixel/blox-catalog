@@ -52,11 +52,15 @@ return function(NativeTrade, NativeItems)
         assert(#special==1 and special[1].special and special[1].price==0 and special[1].reducer==1,"Special fruit use their native reducer instead of a money price")
         quantity[2]=0/0;assert(#inventory(false)==1,"Reject invalid quantities");quantity[2]=1
         assert(not binding:setPartner("<bad>"));assert(binding:setPartner("Fixture_User"))
+        assert(binding:setPartner("Fixture_User","Opponent Display"))
+        binding:setOwnName("Applied Display")
         assert(binding:open());assert(binding.gui:GetAttribute("Simulation"))
+        assert(binding.root.Container["1"].TextLabel.Text=="Applied Display"and binding.root.Container["2"].TextLabel.Text=="Opponent Display","Overwrite both copied native labels with current Display Names")
         assert(binding.gui.InputShield.BackgroundTransparency==1 and not binding.gui.InputShield.Active
             and not binding.gui.InputShield:IsA("GuiButton"),"Outside world input must reach the camera")
         assert(binding.music and binding.music.SoundId=="rbxassetid://9165268097"and binding.music.Looped,"Use the native Trade track")
         assert(NativeTrade.borderSize(0)==2 and NativeTrade.borderSize(250)==24 and NativeTrade.borderSize(1000)==90,"Border follows the native loudness curve")
+        assert(binding.root.Size==source.Size and binding.root.Position==source.Position and binding.root.AnchorPoint==source.AnchorPoint,"Keep the native Trade geometry unchanged")
         assert(NativeTrade.evaluate({{{price=100,reducer=.3,special=true}},{{price=70,reducer=0}}}).limitPercent==70,
             "Use the native percentage calculation without rounding 70 percent up to 71")
         assert(binding.root.Info.Accept.Interactable and not binding:accept(1),"Empty Accept remains clickable to report the game error")

@@ -189,12 +189,18 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
         if not self.gui or (side~=1 and side~=2)or self.phase~="Open"or self.ready[side]or self.pendingPlan then return false end
         return self:status().valid
     end
-    function binding:setPartner(name)
+    function binding:setOwnName(name)
+        if type(name)~="string"or name==""or self.ownName==name then return end
+        self.ownName=name
+        if self.gui then draw()end
+    end
+    function binding:setPartner(name,displayName)
         name=tostring(name):match("^%s*(.-)%s*$")
         if #name<3 or #name>20 or not name:match("^[%w_]+$")then return false,"Use a username of 3–20 letters, digits or underscores."end
         if self.closed then return false,"Catalog closed"end
-        if self.partner~=name then
-            self.partner=name
+        displayName=displayName or name
+        if self.partner~=name or self.partnerDisplayName~=displayName then
+            self.partner=name;self.partnerDisplayName=displayName
             if self.gui then resetReady();draw()end
         end
         return true
@@ -329,7 +335,9 @@ function NativeTrade.new(playerGui,readInventory,notify,hud)
         binding.revision+=1
         local status=binding:status()
         local totals,difference,limit,special=status.totals,status.difference,status.limit,status.special
-        root.Container["2"].TextLabel.Text=binding.partner
+        root.Container["1"].TextLabel.Text=binding.ownName or game:GetService("Players").LocalPlayer and game:GetService("Players").LocalPlayer.DisplayName or "You"
+        root.Container["1"].TextLabel.RichText=false
+        root.Container["2"].TextLabel.Text=binding.partnerDisplayName or binding.partner
         root.Container["2"].TextLabel.RichText=false
         for side=1,2 do
             local pane=root.Container[tostring(side)]

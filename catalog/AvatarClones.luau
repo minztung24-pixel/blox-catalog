@@ -1,5 +1,6 @@
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarWearables = require(script.Parent.AvatarWearables)
+local TradeActor = require(script.Parent.TradeActor)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -1855,6 +1856,15 @@ local function buildCloneAnimationLinks(model, root)
 		if not progressed then break end
 	end
 	return links
+end
+
+if type(integrationState)=="table"then
+    integrationState.SpawnTradeClone=function(identity,onReady,onStop,isCurrent)
+        return TradeActor.new({player=player,Workspace=Workspace,RunService=game:GetService("RunService"),
+            PathfindingService=game:GetService("PathfindingService"),currentBody=currentBodySource,
+            makeCopy=makeAvatarCopy,prepareCopy=prepareCopy,buildLinks=buildCloneAnimationLinks,
+            createDriver=integrationState.CreateCloneClipDriver,isCurrent=isCurrent},identity,onReady,onStop)
+    end
 end
 
 local function syncClonePose()

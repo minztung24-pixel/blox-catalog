@@ -566,6 +566,7 @@ for index=1,2 do
 end
 developerNameplate:SetEnabled(settings.developer)
 local appliedDisplayName=localPlayer.DisplayName
+state.GetDisplayName=function()return state.originalAppearance and appliedDisplayName or localPlayer.DisplayName end
 developerNameplate:SetDisplayText(appliedDisplayName)
 local hiddenNameHumanoids={}
 local function restoreDefaultNames()

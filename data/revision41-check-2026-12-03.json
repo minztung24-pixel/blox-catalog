@@ -1,0 +1,30 @@
+{
+  "version": "12.41",
+  "date": "2026-12-03",
+  "scope": "Local simulation only",
+  "luauSuitesPassed": 7,
+  "pythonTestsPassed": 8,
+  "nativeTradeGeometryPreserved": true,
+  "displayNamesMatched": true,
+  "catalogVisible": true,
+  "overlap": false,
+  "catalogSize": {
+    "w": 340,
+    "h": 600
+  },
+  "sameTable": true,
+  "spawnDistanceStuds": 23.059377670288086,
+  "walkSeconds": 5.613245935969963,
+  "sittingSeconds": 0.9510816000110935,
+  "wornItemGroups": 4,
+  "deleteSeatedClonePassed": true,
+  "deleteWalkingClonePassed": true,
+  "realPlayerStillSeated": true,
+  "oppositeSeatUnchanged": true,
+  "normalClientLoaded": true,
+  "notChecked": [
+    "Rejoin",
+    "Touch and gamepad controls",
+    "Other maps and obstructed table layouts"
+  ]
+}
