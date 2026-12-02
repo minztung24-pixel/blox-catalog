@@ -9,6 +9,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
     local root = Instance.new("Folder")
     root.Name = "BloxCatalogLocalFruitModels"
     local cache = {models = {}, native = {}, foreign = {}, archived = {}, loading = {}, errors = {}, closed = false}
+    local requests,pending={},{}
     local stopWatching
     function cache:capture(item, tool, refresh, foreign)
         if self.closed then return nil end
@@ -223,6 +224,7 @@ function FruitModels.new(fileExists, assetUri, getObjects)
     end
     function cache:close()
         self.closed = true
+        table.clear(requests);table.clear(pending)
         if stopWatching then stopWatching();stopWatching=nil end
         if self.archive then self.archive:close()end
         root:Destroy()
@@ -232,6 +234,28 @@ function FruitModels.new(fileExists, assetUri, getObjects)
         table.clear(self.archived)
         table.clear(self.errors)
     end
+    local loadNow=cache.load
+    function cache:load(item)
+        if self.closed then return nil,"Fruit model cache is closed"end
+        if self.models[item.id]then return self.models[item.id]end
+        if pending[item.id]then return nil,"Fruit model is loading; try again"end
+        local request={item=item};pending[item.id]=true;table.insert(requests,request)
+        while not request.result and not self.closed do task.wait()end
+        if self.closed then return nil,"Fruit model cache is closed"end
+        if not request.result[1]then return nil,tostring(request.result[2])end
+        return table.unpack(request.result,2,request.result.n)
+    end
+    -- GUI callbacks inherit game permissions; both archive and file imports use this script-created worker.
+    task.spawn(function()
+        while not cache.closed do
+            local request=table.remove(requests,1)
+            if request then
+                request.result=table.pack(pcall(loadNow,cache,request.item))
+                cache.loading[request.item.id]=nil;pending[request.item.id]=nil
+            end
+            task.wait(.03)
+        end
+    end)
     return cache
 end
 

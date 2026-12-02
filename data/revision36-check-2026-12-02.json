@@ -1,0 +1,786 @@
+{
+  "version": "12.36",
+  "date": "2026-12-02",
+  "problem": "UI callbacks called the local model importer with insufficient caller capabilities, incorrectly marking existing archive/file models unavailable.",
+  "fix": "Both archive and file loads run on the worker created by the model cache at startup. Validation and source priority are preserved.",
+  "checks": {
+    "clientPlaySuitesPassed": 7,
+    "pythonTestsPassed": 8,
+    "modelsPreloaded": false,
+    "callerIdentityBeforeDrop": 8,
+    "restrictedCallerIdentity": 2,
+    "oldVersionLoadableSources": 0,
+    "fixedVersionLoadableSources": 48,
+    "previouslyLoadableSourcesLost": [],
+    "falseUnavailableAfterLoad": [],
+    "allNineColdEquipsHeld": true,
+    "temporaryInventoryCleaned": true,
+    "existingPrivateModelFilesUnchanged": 313,
+    "rejoinTested": false,
+    "nativeMouseClickAutomationUsedAsEvidence": false
+  },
+  "coldEquips": [
+    {
+      "nativeVisuals": "ControlRework.PhysicalFruit",
+      "source": "archive",
+      "moved": 94,
+      "id": "1409",
+      "wasCached": false,
+      "held": true,
+      "name": "Control",
+      "available": true,
+      "animationStatus": "Ready",
+      "signature": "f4d65a85:118",
+      "parts": 10
+    },
+    {
+      "source": "archive",
+      "moved": 109,
+      "id": "1422",
+      "wasCached": false,
+      "held": true,
+      "name": "Gas",
+      "available": true,
+      "animationStatus": "Ready",
+      "signature": "1e654c15:154",
+      "parts": 9
+    },
+    {
+      "source": "file",
+      "id": "1431",
+      "wasCached": false,
+      "held": true,
+      "name": "Meme",
+      "available": true,
+      "signature": "181e67ad:47",
+      "parts": 4
+    },
+    {
+      "source": "file",
+      "id": "1406",
+      "wasCached": false,
+      "held": true,
+      "name": "Pain",
+      "available": true,
+      "signature": "e9f8eb69:61",
+      "parts": 8
+    },
+    {
+      "source": "archive",
+      "id": "1401",
+      "wasCached": false,
+      "held": true,
+      "name": "Phoenix",
+      "available": true,
+      "signature": "9239097c:150",
+      "parts": 15
+    },
+    {
+      "source": "file",
+      "id": "1423",
+      "wasCached": false,
+      "held": true,
+      "name": "Kitsune",
+      "available": true,
+      "signature": "1620d10f:157",
+      "parts": 8
+    },
+    {
+      "source": "file",
+      "id": "1417",
+      "wasCached": false,
+      "held": true,
+      "name": "Dough",
+      "available": true,
+      "signature": "af10ce91:93",
+      "parts": 9
+    },
+    {
+      "source": "file",
+      "id": "1042",
+      "wasCached": false,
+      "held": true,
+      "name": "Galaxy",
+      "available": true,
+      "signature": "71765630:125",
+      "parts": 9
+    },
+    {
+      "source": "archive",
+      "id": "1525",
+      "wasCached": false,
+      "held": true,
+      "name": "Arcsteel Magnet",
+      "available": true,
+      "signature": "c0ef47ff:72",
+      "parts": 15
+    }
+  ],
+  "modelSources": [
+    {
+      "signature": "3523854b:22",
+      "name": "Blade",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1399"
+    },
+    {
+      "signature": "774b737e:52",
+      "name": "Blizzard",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1416"
+    },
+    {
+      "signature": "75552d17:55",
+      "name": "Bomb",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1397"
+    },
+    {
+      "signature": "7cb798e8:78",
+      "name": "Buddha",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1393"
+    },
+    {
+      "id": "1428",
+      "expected": false,
+      "name": "Celestial",
+      "excluded": true
+    },
+    {
+      "signature": "f4d65a85:118",
+      "name": "Control",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1409"
+    },
+    {
+      "signature": "9c8266fb:282",
+      "name": "Creation",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1426"
+    },
+    {
+      "signature": "531b1bdd:79",
+      "name": "Dark",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1395"
+    },
+    {
+      "signature": "d9841ae4:7",
+      "name": "Diamond",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1421"
+    },
+    {
+      "signature": "af10ce91:93",
+      "name": "Dough",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1417"
+    },
+    {
+      "signature": "7c344c29:154",
+      "name": "Dragon",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1447"
+    },
+    {
+      "name": "Dragon (East)",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "885"
+    },
+    {
+      "signature": "dda76549:162",
+      "name": "Dragon (West)",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "884"
+    },
+    {
+      "signature": "afe45137:77",
+      "name": "Eagle",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1425"
+    },
+    {
+      "signature": "ebfd8b09:127",
+      "name": "Flame",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1394"
+    },
+    {
+      "signature": "1e654c15:154",
+      "name": "Gas",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1422"
+    },
+    {
+      "signature": "8b49a3f4:93",
+      "name": "Ghost",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1412"
+    },
+    {
+      "signature": "392f1066:45",
+      "name": "Gravity",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1405"
+    },
+    {
+      "signature": "f4d2de89:8",
+      "name": "Ice",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1392"
+    },
+    {
+      "signature": "1620d10f:157",
+      "name": "Kitsune",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1423"
+    },
+    {
+      "signature": "147e79d1:51",
+      "name": "Light",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1407"
+    },
+    {
+      "signature": "e84eca65:26",
+      "name": "Lightning",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1427"
+    },
+    {
+      "signature": "14a29ba8:63",
+      "name": "Love",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1408"
+    },
+    {
+      "signature": "6cbcc5bf:48",
+      "name": "Magma",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1391"
+    },
+    {
+      "name": "Magnet",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1516"
+    },
+    {
+      "signature": "63f30c83:68",
+      "name": "Mammoth",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1418"
+    },
+    {
+      "signature": "181e67ad:47",
+      "name": "Meme",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1431"
+    },
+    {
+      "id": "1429",
+      "expected": false,
+      "name": "Oni",
+      "excluded": true
+    },
+    {
+      "signature": "e9f8eb69:61",
+      "name": "Pain",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1406"
+    },
+    {
+      "signature": "9239097c:150",
+      "name": "Phoenix",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1401"
+    },
+    {
+      "signature": "3eb96cfb:55",
+      "name": "Portal",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1414"
+    },
+    {
+      "signature": "ded49ef6:36",
+      "name": "Quake",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1389"
+    },
+    {
+      "signature": "c8c16832:72",
+      "name": "Rocket",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1390"
+    },
+    {
+      "signature": "3514e101:99",
+      "name": "Rubber",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1396"
+    },
+    {
+      "signature": "d484bf3b:149",
+      "name": "Sand",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1404"
+    },
+    {
+      "signature": "8a65d8e9:109",
+      "name": "Shadow",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1413"
+    },
+    {
+      "signature": "25095ae4:174",
+      "name": "Smoke",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1400"
+    },
+    {
+      "signature": "f3992a44:22",
+      "name": "Sound",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1419"
+    },
+    {
+      "signature": "8403f497:117",
+      "name": "Spider",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1403"
+    },
+    {
+      "signature": "cfca5a5a:154",
+      "name": "Spike",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1398"
+    },
+    {
+      "signature": "b084a610:29",
+      "name": "Spin",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1411"
+    },
+    {
+      "signature": "af733ecf:51",
+      "name": "Spirit",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1415"
+    },
+    {
+      "signature": "7de4dbe4:55",
+      "name": "Spring",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1402"
+    },
+    {
+      "signature": "a192ef7a:37",
+      "name": "T-Rex",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1420"
+    },
+    {
+      "signature": "0d35c0de:53",
+      "name": "Tiger",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1430"
+    },
+    {
+      "id": "1410",
+      "expected": false,
+      "name": "Venom",
+      "excluded": true
+    },
+    {
+      "signature": "12796b03:128",
+      "name": "Yeti",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1424"
+    },
+    {
+      "signature": "c0ef47ff:72",
+      "name": "Arcsteel Magnet",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1525"
+    },
+    {
+      "name": "Azura Bomb",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "512"
+    },
+    {
+      "name": "Celebration Bomb",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "539"
+    },
+    {
+      "name": "Celestial Pain",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "498"
+    },
+    {
+      "name": "Divine",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1048"
+    },
+    {
+      "signature": "7c344c29:154",
+      "name": "Ember",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1047"
+    },
+    {
+      "name": "Emerald Diamond",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "471"
+    },
+    {
+      "name": "Empyrean",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1041"
+    },
+    {
+      "signature": "515562ee:87",
+      "name": "Fiend (Yeti)",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "archive",
+      "id": "1060"
+    },
+    {
+      "name": "Frustration Pain",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "492"
+    },
+    {
+      "signature": "71765630:125",
+      "name": "Galaxy",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1042"
+    },
+    {
+      "name": "Glacier Eagle",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "496"
+    },
+    {
+      "name": "Green Lightning",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "462"
+    },
+    {
+      "name": "Hellfire (Gas)",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1601"
+    },
+    {
+      "name": "Lime Blade",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1526"
+    },
+    {
+      "name": "Matrix Eagle",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "502"
+    },
+    {
+      "name": "Nuclear Bomb",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "508"
+    },
+    {
+      "name": "Orange Portal",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "463"
+    },
+    {
+      "name": "Pink Portal",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "458"
+    },
+    {
+      "name": "Purple Lightning",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "460"
+    },
+    {
+      "name": "Red Lightning",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "540"
+    },
+    {
+      "name": "Requiem Eagle",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "495"
+    },
+    {
+      "name": "Rose Quartz Diamond",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "470"
+    },
+    {
+      "name": "Ruby Diamond",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "468"
+    },
+    {
+      "name": "Runic Fiend",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1522"
+    },
+    {
+      "name": "Sadness Pain",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "479"
+    },
+    {
+      "name": "Scarlet Ghost",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "1524"
+    },
+    {
+      "signature": "25c39ad4:51",
+      "name": "Starlight Gravity",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "1523"
+    },
+    {
+      "name": "Super Spirit Pain",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "541"
+    },
+    {
+      "name": "Thermite Bomb",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "511"
+    },
+    {
+      "name": "Topaz Diamond",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "469"
+    },
+    {
+      "name": "Torment Pain",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "491"
+    },
+    {
+      "signature": "95d1b520:54",
+      "name": "Werewolf (Tiger)",
+      "available": true,
+      "loaded": true,
+      "expected": true,
+      "source": "file",
+      "id": "814"
+    },
+    {
+      "name": "Yellow Lightning",
+      "available": false,
+      "loaded": false,
+      "expected": false,
+      "id": "450"
+    }
+  ],
+  "limits": [
+    "48 is the count of previously available structural sources restored, not 81 fully rendered models.",
+    "No new models, animation clips or FX added. Existing missing-source and skill-execution limitations remain.",
+    "UI callbacks were invoked on a deliberately restricted test caller without raising its identity; no models were preloaded."
+  ]
+}

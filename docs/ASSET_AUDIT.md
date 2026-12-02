@@ -1,5 +1,9 @@
 # ASSET_AUDIT — Fruit gốc và skin
 
+## Sửa lỗi nạp model — Catalog 12.36
+
+Lỗi callback UI không có quyền GetObjects/LoadLocalAsset ở 12.35 đã được tái hiện: 48 nguồn đang có bị nạp thất bại và hiển thị No model. 12.36 chuyển cả nạp archive/file sang luồng tạo lúc khởi động; cùng điều kiện luồng gọi bị giới hạn đã nạp được lại 48/48. Đây là khôi phục đường nạp, không phải tìm thêm model. Control vẫn dùng mẫu archive đúng. Xem [ghi chú](RELEASE-v12.36.md) và [báo cáo](../data/revision36-check-2026-12-02.json).
+
 ## Cập nhật hiện tại — 02/12/2026, Catalog 12.34
 
 Catalog 12.35 sửa UI Equip, Eat và Mastery; không bổ sung nguồn asset hoặc nâng coverage. Xem [giới hạn kỹ năng trong 12.35](RELEASE-v12.35.md).
