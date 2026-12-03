@@ -1,0 +1,27 @@
+{
+  "version": "12.45",
+  "complete": true,
+  "normalLoaded": true,
+  "fourTradeCategories": true,
+  "addDoesNotReplaceRealTools": true,
+  "activeFruitUnchanged": true,
+  "realMasteryUnchanged": true,
+  "genuineToolReused": true,
+  "storedProductsInOwnPicker": true,
+  "specialReducers": true,
+  "localProductTradePassed": true,
+  "originalQuantitiesRestored": true,
+  "genuineOwnershipLiveConfirmed": false,
+  "clearPreservesOwnershipBaseline": true,
+  "date": "2026-12-03",
+  "scope": "Local simulation only",
+  "luauSuitesPassed": 4,
+  "pythonTestsPassed": 8,
+  "notChecked": [
+    "Actual skill activation",
+    "Unlocked genuine Permanent on the current account",
+    "Rejoin",
+    "Touch and gamepad controls",
+    "Other maps"
+  ]
+}

@@ -29,7 +29,7 @@ function NativeTrade.plans(offers,inventory,revision)
     if #offers[1]==0 or slots<=0 or current.valid then return {}end
     local candidates={}
     for _,row in ipairs(inventory)do
-        if row.item.category~="Fruit Skins"and row.count>0 then table.insert(candidates,row)end
+        if row.item.category=="Fruits"and row.count>0 then table.insert(candidates,row)end
     end
     table.sort(candidates,function(a,b)return a.price==b.price and a.id<b.id or a.price<b.price end)
     local baseReducer=0
@@ -136,7 +136,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
         local remaining={}
         for _,row in ipairs(rows)do
             local count=row.count-(counts[row.id]or 0)
-            if count>0 and (not category or (row.item.category=="Fruit Skins"and "Fruit Skins"or "Fruits")==category)then
+            if count>0 and (not category or row.item.category==category)then
                 local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)
             end
         end

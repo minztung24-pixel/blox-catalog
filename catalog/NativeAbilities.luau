@@ -11,6 +11,14 @@ function NativeAbilities.supports(item)
     return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
 local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
+local function realTool(player,metadata)
+    for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+        for _,tool in ipairs(root:GetChildren())do
+            if tool:IsA("Tool")and not tool:GetAttribute("BloxCatalogOwned")and not tool:GetAttribute("ClientCatalogOwned")and tool.ToolTip==metadata.tooltip
+                and (tool:GetAttribute("ItemId")==metadata.id or tool:GetAttribute("ItemId")==nil and tool.Name==metadata.name)then return tool end
+        end
+    end
+end
 
 function NativeAbilities.unlockedMastery(metadata)
     local levels=metadata.combat and metadata.combat.Lvl
@@ -209,6 +217,27 @@ function NativeAbilities.new(state,player,connector)
     function binding:equip(item,variant)
         local hotbarOnly,mode
         local ok,message=pcall(function()
+            if item.category=="Permanent"and state.native and state.native.ownsPermanent then
+                local owned,native=state.native:ownsPermanent(item)
+                if owned then
+                    self:removeCategory(item)
+                    local tool=realTool(player,{id=native.Index.ItemId,name=native.Index.StorageKey,tooltip="Blox Fruit"})
+                    if variant~=nil then
+                        assert(native.Index.StorageKey=="Dragon-Dragon"and (variant=="East"or variant=="West"),"Unsupported dragon variant")
+                        if tool and tool:GetAttribute("DragonType")~=variant then tool=nil end
+                    end
+                    local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+                    if tool and humanoid and humanoid.Health>0 then
+                        humanoid:EquipTool(tool)
+                        assert(tool.Parent==player.Character,"Existing ability Tool did not equip")
+                    else
+                        local equipped,why=state.native:equipRealPermanent(item,variant)
+                        assert(equipped,why)
+                    end
+                    mode="existing"
+                    return
+                end
+            end
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
             assert(row and row.count>0,"Add the item first")
@@ -226,15 +255,13 @@ function NativeAbilities.new(state,player,connector)
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
             if item.category=="Permanent"then
-                for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
-                    if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and not real:GetAttribute("ClientCatalogOwned")and real.ToolTip==metadata.tooltip
-                        and (real:GetAttribute("ItemId")==metadata.id or real:GetAttribute("ItemId")==nil and real.Name==metadata.name)then
-                        humanoid:EquipTool(real)
-                        assert(real.Parent==character,"Existing ability Tool did not equip")
-                        mode="existing"
-                        return
-                    end
-                end end
+                local real=realTool(player,metadata)
+                if real then
+                    humanoid:EquipTool(real)
+                    assert(real.Parent==character,"Existing ability Tool did not equip")
+                    mode="existing"
+                    return
+                end
             end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")

@@ -37,6 +37,8 @@ return function(Trade)
     assert(#Trade.plans({{gas},{gas}},rows,1)==0,"Do not suggest more payment for an already valid offer")
     assert(#Trade.plans({{},{}},rows,1)==0)
     assert(#Trade.plans({{row("Own",100000,"Mythical")},{}},{skin},1)==0,"Never suggest skins even when they alone meet the threshold")
+    local product=row("Permanent",0,"Premium",4,"Permanent");product.special=true;product.reducer=1
+    assert(#Trade.plans({{gas},{}},{product},1)==0,"Suggestions remain fruit-only when stored products are supported")
     assert(#Trade.plans({{gas},{dark,dark,dark,dark}},rows,1)==0)
     return "Low-rarity combinations, threshold cost, one to four slots, stock limits and no skins passed"
 end

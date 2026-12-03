@@ -30,12 +30,16 @@ return function(NativeTrade, NativeItems)
     local fruit={id="1",idType="PhysicalMoveset",category="Fruits",name="Fixture fruit",icon="rbxassetid://1"}
     local other={id="2",idType="PhysicalMoveset",category="Fruits",name="Other fruit",icon="rbxassetid://2"}
     local permanent={id="3",idType="Redeemable",category="Permanent",name="Permanent"}
-    local items={fruit,other,permanent}
-    local quantity={[1]=2,[2]=1,[3]=10}
+    local premium={id="5",idType="Redeemable",category="Premium",name="Premium"}
+    local items={fruit,other,permanent,premium}
+    local quantity={[1]=2,[2]=1,[3]=2,[5]=1}
     local service={KEYS={QUANTITY="quantity"},ReadItem=function(_,key,id,uid)
         assert(key=="quantity"and uid==nil);return quantity[id]
     end}
-    local config={tryGet=function(id)return {Quality={MoneyPrice=(id==1 or id==4)and 100 or 200}}end}
+    local config={tryGet=function(id)
+        if id==3 or id==5 then return {Economy={TradeReducer=id==3 and .6 or .4}}end
+        return {Quality={MoneyPrice=(id==1 or id==4)and 100 or 200}}
+    end}
     local notices={}
     local colors={}
     local hudVisible=false
@@ -44,13 +48,21 @@ return function(NativeTrade, NativeItems)
     local binding=NativeTrade.new(pg,inventory,function(message,color)table.insert(notices,message);table.insert(colors,color or "")end,hud)
     local ok,why=pcall(function()
         local owned=inventory(false)
-        assert(#owned==2 and owned[1].count==2,"Only owned physical fruit belong in the picker")
-        assert(#inventory(true)==2,"Opponent preview may use tradeable fruit, never Permanent ownership")
+        assert(#owned==4,"Stored fruit, Permanent and Premium copies belong in the picker")
+        assert(#inventory(true)==4,"Opponent preview includes the four supported inventory categories")
+        local perm=binding:inventory(1,"Permanent")
+        local extras=binding:inventory(1,"Premium")
+        assert(#perm==1 and perm[1].id=="3"and perm[1].special and perm[1].reducer==.6)
+        assert(#extras==1 and extras[1].id=="5"and extras[1].reducer==.4)
+        assert(#binding:inventory(1,"Fruits")==2,"Category filters must not fold stored products into Fruits")
+        quantity[3]=nil
+        assert(#binding:inventory(1,"Permanent")==0,"Permanent ownership alone is not a stored trade copy")
+        quantity[3]=2
         local special=NativeItems.tradeInventory(service,{tryGet=function()
             return {Quality={MoneyPrice=100},Economy={TradeReducer=1}}
         end},{fruit},false)
         assert(#special==1 and special[1].special and special[1].price==0 and special[1].reducer==1,"Special fruit use their native reducer instead of a money price")
-        quantity[2]=0/0;assert(#inventory(false)==1,"Reject invalid quantities");quantity[2]=1
+        quantity[2]=0/0;assert(#inventory(false)==3,"Reject invalid quantities");quantity[2]=1
         assert(not binding:setPartner("<bad>"));assert(binding:setPartner("Fixture_User"))
         assert(binding:setPartner("Fixture_User","Opponent Display"))
         binding:setOwnName("Applied Display")
@@ -68,12 +80,12 @@ return function(NativeTrade, NativeItems)
         assert(colors[#colors]=="Red")
         assert(source.Visible and source:FindFirstChild("MustNotRun"),"Never alter the real Trade UI")
         assert(not binding.root:FindFirstChildWhichIsA("LuaSourceContainer",true),"Clones must not run native scripts")
-        assert(binding:picker(1));assert(#binding:inventory(1)==2)
+        assert(binding:picker(1));assert(#binding:inventory(1)==4)
         assert(binding.root.Container.FrameAdd.Visible and not binding.root.Container["1"].Frame.Visible)
         assert(binding:add(1,"1")and binding:add(1,"1"))
         assert(binding.root.Container["1"].Frame["1"].IconLabel.Icon.Visible,"Use the native icon child, preserving its background")
         assert(not binding:add(1,"1"),"Offer cannot exceed owned quantity")
-        assert(#binding:inventory(1)==1,"Picker subtracts offered copies")
+        assert(#binding:inventory(1)==3,"Picker subtracts offered copies")
         assert(binding:add(2,"2"));assert(binding:accept(1)and binding.ready[1])
         assert(not binding:remove(1,1),"A ready side is locked")
         assert(binding:add(2,"1")and not binding.ready[1],"Changing the other offer clears readiness")
@@ -174,3 +186,4 @@ return function(NativeTrade, NativeItems)
     assert(ok,why)
     return "Owned stock, duplicates, four slots, readiness, 40%, countdown, cancellation and native UI isolation passed"
 end
+

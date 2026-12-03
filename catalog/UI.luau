@@ -90,8 +90,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.44", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.44");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.45", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.45");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -441,7 +441,7 @@ function UI.start()
                 updateQuantity(); render()
                 tell(ok and (state.allShop.enabled and ("All Shop ON · " .. #items .. " Permanent Fruit owned locally") or "All Shop OFF · manual items kept") or ("All Shop failed: " .. tostring(err)))
             end, state.allShop.enabled and colors.green or colors.surface)
-            text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
+            text(quickActions, "Scope", "Stored copies · separate quantity\nReal Permanent keeps native skills", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
         end
         local navigation = {"Inventory", "Added", "Avatar", "Trade"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
@@ -568,12 +568,13 @@ function UI.start()
             make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
             text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
             local categoryButtons={}
-            for index,entry in ipairs({{"Fruits","Fruits"},{"Fruit Skins","Skins"}})do
-                categoryButtons[entry[1]]=button(content,"Trade"..entry[2],entry[2],UDim2.new(fruitX+(index-1)*(1-fruitX)/2,4,0,fruitY+26),
-                    UDim2.new((1-fruitX)/2,-8,0,44),function()
+            for index,entry in ipairs({{"Fruits","Fruits"},{"Fruit Skins","Skins"},{"Permanent","Perm"},{"Premium","Premium"}})do
+                categoryButtons[entry[1]]=button(content,entry[1]=="Permanent"and "TradePermanent"or "Trade"..entry[2],entry[2],UDim2.new(fruitX+(index-1)*(1-fruitX)/4,4,0,fruitY+26),
+                    UDim2.new((1-fruitX)/4,-8,0,44),function()
                         tradeView=entry[1]
                         if tradeRefresh then tradeRefresh(true)end
                     end)
+                categoryButtons[entry[1]].TextSize=panel.Size.X.Offset<380 and 9 or 10
             end
             local filter=box(content,"TradeFruitSearch","Search name",UDim2.new(fruitX,4,0,fruitY+78),UDim2.new(1-fruitX,-8,0,44))
             local suggested=button(content,"TradeSuggestions","Suggested: ON",UDim2.new(fruitX,4,0,fruitY+130),UDim2.new(1-fruitX,-8,0,44),function()
@@ -759,6 +760,11 @@ function UI.start()
             local item = rows[index]
             local source = sourceFor(item)
             local stock = state.items[item.id]
+            local genuinePermanent=false
+            if item.category=="Permanent"and state.native then
+                local checked,owned=pcall(state.native.ownsPermanent,state.native,item)
+                genuinePermanent=checked and owned==true
+            end
             local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
@@ -770,10 +776,10 @@ function UI.start()
             if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
             text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
-            text(card, "Metadata", item.rarity .. " • " .. item.id, UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
+            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Stored copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
                 text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", genuinePermanent and "Equip real"or stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -783,9 +789,9 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",stock and stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
-                        if not state.items[item.id]then
+                        if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
                             updateQuantity()
                         end
@@ -825,7 +831,7 @@ function UI.start()
         scanning = true
         task.spawn(function()
             if not state.native then
-                local linked, bridge = pcall(NativeItems.connect, equip)
+                local linked, bridge = pcall(NativeItems.connect, equip,function()abilities:removeCategory({category="Permanent"})end)
                 if linked then
                     -- The GUI may close while cached imports are yielding.
                     if not alive then bridge:close(); return end

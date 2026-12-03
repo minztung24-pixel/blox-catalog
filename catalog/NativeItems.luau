@@ -4,7 +4,8 @@ function NativeItems.tradeInventory(service, config, items, all)
     assert(config and type(config.tryGet)=="function", "Open Items, then Rescan first")
     local rows={}
     for _,item in pairs(items)do
-        if item.idType=="PhysicalMoveset"and not item.hiddenInCatalog then
+        local storedProduct=item.idType=="Redeemable"and (item.category=="Permanent"or item.category=="Premium")
+        if (item.idType=="PhysicalMoveset"or storedProduct)and not item.hiddenInCatalog then
             local id=tonumber(item.id)
             local native=id and config.tryGet(id)
             local price=native and native.Quality and native.Quality.MoneyPrice
@@ -35,7 +36,7 @@ function NativeItems.shopPermanents(items, products)
     return result
 end
 
-function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
+function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop, onRealEquip)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
     assert(typeof(Future.from) == "function" and typeof(Result.ok) == "function" and typeof(Result.err) == "function", "Native action result API unavailable")
@@ -128,6 +129,24 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                 entry.fields[token]=nil
             end
         end
+    end
+    local function permanentMoveset(item)
+        if item.category~="Permanent"or not config then return nil end
+        local id=tonumber(item.id)
+        local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
+        if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
+        return native and native.Index.IdType=="Moveset"and native or nil
+    end
+    function bridge:ownsPermanent(item)
+        local native=permanentMoveset(item)
+        if not native then return false end
+        local id=native.Index.ItemId
+        local value=read(id,keys.IS_OWNED)
+        for _,entry in pairs(self.entries)do
+            local field=entry.fields and entry.fields[tostring(id)..":IS_OWNED"]
+            if field and value==field.written then return field.original==true,native end
+        end
+        return value==true,native
     end
     function bridge:clearEquipped(item)
         local entry=self.entries[tonumber(item.id)]
@@ -231,9 +250,8 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             end
         elseif item.category=="Permanent"and config then
             local owned,message=pcall(function()
-                local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
-                if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
-                if native and native.Index.IdType=="Moveset"then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
+                local native=permanentMoveset(item)
+                if native then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
             end)
             if not owned then
                 local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
@@ -288,6 +306,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     local handler = function(action, id, uid, equipped)
         local entry = bridge.entries[id]
         if not entry or uid ~= nil then return original(action, id, uid, equipped) end
+        if equipActions[action]and bridge:ownsPermanent(entry.item)then
+            if onRealEquip then onRealEquip()end
+            return original(action,id,uid,equipped)
+        end
         if equipActions[action] and typeof(entry.original) == "number" and entry.original > 0 then
             return original(action, id, uid, equipped)
         end
@@ -322,7 +344,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                     end
                 end
             end
-            if not match then return switchOriginal(name,...)end
+            if not match or bridge:ownsPermanent(match)then
+                if onRealEquip then onRealEquip()end
+                return switchOriginal(name,...)
+            end
             return Future.from(function()
                 local called,ok,message=equipQueued(match)
                 assert(called and ok,tostring(message or ok))
@@ -352,7 +377,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                     end
                 end
             end
-            if not match then return shopOriginal(name,variant)end
+            if not match or bridge:ownsPermanent(match)then
+                if onRealEquip then onRealEquip()end
+                return shopOriginal(name,variant)
+            end
             if variant~=nil and (name~="Dragon-Dragon"or variant~="East"and variant~="West")then
                 return false,"Unsupported local dragon variant"
             end
@@ -371,6 +399,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             else remote.invokeAction=original;if switchTarget then remote.invokeFruitSwitch=switchOriginal end end
             error(message,0)
         end
+    end
+    function bridge:equipRealPermanent(item,variant)
+        if self.closed then return false,"Catalog closed"end
+        if not self:ownsPermanent(item)then return false,"Permanent is not genuinely owned"end
+        if not shopOriginal then return false,"Open Fruit Shop once, then Rescan before equipping this Permanent."end
+        if onRealEquip then onRealEquip()end
+        local native=permanentMoveset(item)
+        return shopOriginal(native.Index.StorageKey,variant)
     end
     function bridge:close()
         self.closed=true
@@ -406,7 +442,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     return bridge
 end
 
-function NativeItems.connect(onEquip)
+function NativeItems.connect(onEquip,onRealEquip)
     assert(typeof(getloadedmodules) == "function", "Open Items in Blox Fruits, then press Rescan")
     local loaded = {}
     for _, module in pairs(getloadedmodules()) do loaded[module] = true end
@@ -433,7 +469,7 @@ function NativeItems.connect(onEquip)
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
     -- This inspected module only defines UI state helpers; loading it does not invoke an action.
     local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
-    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil,onRealEquip)
     function bridge:shopPermanents(items)
         local library=cached("Shop")
         return NativeItems.shopPermanents(items,library.mapToLegacy(library.LIBRARY.PRODUCT.ALL))

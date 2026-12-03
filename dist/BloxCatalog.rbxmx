@@ -521,7 +521,8 @@ function NativeItems.tradeInventory(service, config, items, all)
     assert(config and type(config.tryGet)=="function", "Open Items, then Rescan first")
     local rows={}
     for _,item in pairs(items)do
-        if item.idType=="PhysicalMoveset"and not item.hiddenInCatalog then
+        local storedProduct=item.idType=="Redeemable"and (item.category=="Permanent"or item.category=="Premium")
+        if (item.idType=="PhysicalMoveset"or storedProduct)and not item.hiddenInCatalog then
             local id=tonumber(item.id)
             local native=id and config.tryGet(id)
             local price=native and native.Quality and native.Quality.MoneyPrice
@@ -552,7 +553,7 @@ function NativeItems.shopPermanents(items, products)
     return result
 end
 
-function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop)
+function NativeItems.new(service, remote, Future, Result, equipActions, onEquip, hook, favoriteAction, config, player, shop, onRealEquip)
     assert(service.IS_CLIENT == true and service.IsInitialized == true, "Item cache is not initialized")
     assert(typeof(service.ReadItem) == "function" and typeof(service.WriteTempItem) == "function", "Item cache API unavailable")
     assert(typeof(Future.from) == "function" and typeof(Result.ok) == "function" and typeof(Result.err) == "function", "Native action result API unavailable")
@@ -645,6 +646,24 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                 entry.fields[token]=nil
             end
         end
+    end
+    local function permanentMoveset(item)
+        if item.category~="Permanent"or not config then return nil end
+        local id=tonumber(item.id)
+        local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
+        if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
+        return native and native.Index.IdType=="Moveset"and native or nil
+    end
+    function bridge:ownsPermanent(item)
+        local native=permanentMoveset(item)
+        if not native then return false end
+        local id=native.Index.ItemId
+        local value=read(id,keys.IS_OWNED)
+        for _,entry in pairs(self.entries)do
+            local field=entry.fields and entry.fields[tostring(id)..":IS_OWNED"]
+            if field and value==field.written then return field.original==true,native end
+        end
+        return value==true,native
     end
     function bridge:clearEquipped(item)
         local entry=self.entries[tonumber(item.id)]
@@ -748,9 +767,8 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             end
         elseif item.category=="Permanent"and config then
             local owned,message=pcall(function()
-                local native=config.Query.selectOne({Index={IdType="Moveset"},Moveset={SkillRedirect={Operation="EQ",Value=nil}},Economy={PurchaseWith=id}}):asNullable()
-                if not native and (id==605 or id==606)then native=config.tryGet(id-2)end
-                if native and native.Index.IdType=="Moveset"then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
+                local native=permanentMoveset(item)
+                if native then flag(entry,native.Index.ItemId,"IS_OWNED",true)end
             end)
             if not owned then
                 local restored=pcall(function()if read(id)==desired then write(id,attempt.before)end end)
@@ -805,6 +823,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     local handler = function(action, id, uid, equipped)
         local entry = bridge.entries[id]
         if not entry or uid ~= nil then return original(action, id, uid, equipped) end
+        if equipActions[action]and bridge:ownsPermanent(entry.item)then
+            if onRealEquip then onRealEquip()end
+            return original(action,id,uid,equipped)
+        end
         if equipActions[action] and typeof(entry.original) == "number" and entry.original &gt; 0 then
             return original(action, id, uid, equipped)
         end
@@ -839,7 +861,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                     end
                 end
             end
-            if not match then return switchOriginal(name,...)end
+            if not match or bridge:ownsPermanent(match)then
+                if onRealEquip then onRealEquip()end
+                return switchOriginal(name,...)
+            end
             return Future.from(function()
                 local called,ok,message=equipQueued(match)
                 assert(called and ok,tostring(message or ok))
@@ -869,7 +894,10 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
                     end
                 end
             end
-            if not match then return shopOriginal(name,variant)end
+            if not match or bridge:ownsPermanent(match)then
+                if onRealEquip then onRealEquip()end
+                return shopOriginal(name,variant)
+            end
             if variant~=nil and (name~="Dragon-Dragon"or variant~="East"and variant~="West")then
                 return false,"Unsupported local dragon variant"
             end
@@ -888,6 +916,14 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
             else remote.invokeAction=original;if switchTarget then remote.invokeFruitSwitch=switchOriginal end end
             error(message,0)
         end
+    end
+    function bridge:equipRealPermanent(item,variant)
+        if self.closed then return false,"Catalog closed"end
+        if not self:ownsPermanent(item)then return false,"Permanent is not genuinely owned"end
+        if not shopOriginal then return false,"Open Fruit Shop once, then Rescan before equipping this Permanent."end
+        if onRealEquip then onRealEquip()end
+        local native=permanentMoveset(item)
+        return shopOriginal(native.Index.StorageKey,variant)
     end
     function bridge:close()
         self.closed=true
@@ -923,7 +959,7 @@ function NativeItems.new(service, remote, Future, Result, equipActions, onEquip,
     return bridge
 end
 
-function NativeItems.connect(onEquip)
+function NativeItems.connect(onEquip,onRealEquip)
     assert(typeof(getloadedmodules) == "function", "Open Items in Blox Fruits, then press Rescan")
     local loaded = {}
     for _, module in pairs(getloadedmodules()) do loaded[module] = true end
@@ -950,7 +986,7 @@ function NativeItems.connect(onEquip)
     local hook = typeof(hookfunction) == "function" and hookfunction or nil
     -- This inspected module only defines UI state helpers; loading it does not invoke an action.
     local got,shop=pcall(cached,"Controllers.UI.FruitShop.StateUtil",true)
-    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil)
+    local bridge=NativeItems.new(service, remote, Future, Result, actions, onEquip, hook,assert(enums.InventoryAction.Favorite),config,game:GetService("Players").LocalPlayer,got and shop or nil,onRealEquip)
     function bridge:shopPermanents(items)
         local library=cached("Shop")
         return NativeItems.shopPermanents(items,library.mapToLegacy(library.LIBRARY.PRODUCT.ALL))
@@ -1040,6 +1076,14 @@ function NativeAbilities.supports(item)
     return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
 end
 local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
+local function realTool(player,metadata)
+    for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+        for _,tool in ipairs(root:GetChildren())do
+            if tool:IsA("Tool")and not tool:GetAttribute("BloxCatalogOwned")and not tool:GetAttribute("ClientCatalogOwned")and tool.ToolTip==metadata.tooltip
+                and (tool:GetAttribute("ItemId")==metadata.id or tool:GetAttribute("ItemId")==nil and tool.Name==metadata.name)then return tool end
+        end
+    end
+end
 
 function NativeAbilities.unlockedMastery(metadata)
     local levels=metadata.combat and metadata.combat.Lvl
@@ -1238,6 +1282,27 @@ function NativeAbilities.new(state,player,connector)
     function binding:equip(item,variant)
         local hotbarOnly,mode
         local ok,message=pcall(function()
+            if item.category=="Permanent"and state.native and state.native.ownsPermanent then
+                local owned,native=state.native:ownsPermanent(item)
+                if owned then
+                    self:removeCategory(item)
+                    local tool=realTool(player,{id=native.Index.ItemId,name=native.Index.StorageKey,tooltip="Blox Fruit"})
+                    if variant~=nil then
+                        assert(native.Index.StorageKey=="Dragon-Dragon"and (variant=="East"or variant=="West"),"Unsupported dragon variant")
+                        if tool and tool:GetAttribute("DragonType")~=variant then tool=nil end
+                    end
+                    local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+                    if tool and humanoid and humanoid.Health&gt;0 then
+                        humanoid:EquipTool(tool)
+                        assert(tool.Parent==player.Character,"Existing ability Tool did not equip")
+                    else
+                        local equipped,why=state.native:equipRealPermanent(item,variant)
+                        assert(equipped,why)
+                    end
+                    mode="existing"
+                    return
+                end
+            end
             assert(NativeAbilities.supports(item),"Item is not an ability preview")
             local row=state.items[item.id]
             assert(row and row.count&gt;0,"Add the item first")
@@ -1255,15 +1320,13 @@ function NativeAbilities.new(state,player,connector)
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
             if item.category=="Permanent"then
-                for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
-                    if real:IsA("Tool")and not real:GetAttribute("BloxCatalogOwned")and not real:GetAttribute("ClientCatalogOwned")and real.ToolTip==metadata.tooltip
-                        and (real:GetAttribute("ItemId")==metadata.id or real:GetAttribute("ItemId")==nil and real.Name==metadata.name)then
-                        humanoid:EquipTool(real)
-                        assert(real.Parent==character,"Existing ability Tool did not equip")
-                        mode="existing"
-                        return
-                    end
-                end end
+                local real=realTool(player,metadata)
+                if real then
+                    humanoid:EquipTool(real)
+                    assert(real.Parent==character,"Existing ability Tool did not equip")
+                    mode="existing"
+                    return
+                end
             end
             if not stash then stash=Instance.new("Folder");stash.Name="BloxCatalogAbilityStash";stash.Parent=player:FindFirstChildOfClass("PlayerGui")or backpack.Parent end
             local tool=Instance.new("Tool")
@@ -3524,7 +3587,7 @@ function NativeTrade.plans(offers,inventory,revision)
     if #offers[1]==0 or slots&lt;=0 or current.valid then return {}end
     local candidates={}
     for _,row in ipairs(inventory)do
-        if row.item.category~="Fruit Skins"and row.count&gt;0 then table.insert(candidates,row)end
+        if row.item.category=="Fruits"and row.count&gt;0 then table.insert(candidates,row)end
     end
     table.sort(candidates,function(a,b)return a.price==b.price and a.id&lt;b.id or a.price&lt;b.price end)
     local baseReducer=0
@@ -3631,7 +3694,7 @@ function NativeTrade.new(playerGui,readInventory,notify,hud,owner)
         local remaining={}
         for _,row in ipairs(rows)do
             local count=row.count-(counts[row.id]or 0)
-            if count&gt;0 and (not category or (row.item.category=="Fruit Skins"and "Fruit Skins"or "Fruits")==category)then
+            if count&gt;0 and (not category or row.item.category==category)then
                 local copy=table.clone(row);copy.count=count;table.insert(remaining,copy)
             end
         end
@@ -12500,8 +12563,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.44", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.44");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.45", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.45");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -12851,7 +12914,7 @@ function UI.start()
                 updateQuantity(); render()
                 tell(ok and (state.allShop.enabled and ("All Shop ON · " .. #items .. " Permanent Fruit owned locally") or "All Shop OFF · manual items kept") or ("All Shop failed: " .. tostring(err)))
             end, state.allShop.enabled and colors.green or colors.surface)
-            text(quickActions, "Scope", "Permanent Fruit · local ownership\nOFF keeps items you added separately", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
+            text(quickActions, "Scope", "Stored copies · separate quantity\nReal Permanent keeps native skills", UDim2.fromScale(0.42, 0), UDim2.new(0.58, 0, 1, 0), 12, true)
         end
         local navigation = {"Inventory", "Added", "Avatar", "Trade"}
         for _, key in ipairs({"Visual", "Balance", "Gift Perm"}) do
@@ -12978,12 +13041,13 @@ function UI.start()
             make("UISizeConstraint",offers,{MinSize=Vector2.new(0,44),MaxSize=Vector2.new(10000,196)})
             text(content,"TradeInventoryTitle","CHOOSE OPPONENT ITEMS",UDim2.new(fruitX,4,0,fruitY),UDim2.new(1-fruitX,-8,0,20),12)
             local categoryButtons={}
-            for index,entry in ipairs({{"Fruits","Fruits"},{"Fruit Skins","Skins"}})do
-                categoryButtons[entry[1]]=button(content,"Trade"..entry[2],entry[2],UDim2.new(fruitX+(index-1)*(1-fruitX)/2,4,0,fruitY+26),
-                    UDim2.new((1-fruitX)/2,-8,0,44),function()
+            for index,entry in ipairs({{"Fruits","Fruits"},{"Fruit Skins","Skins"},{"Permanent","Perm"},{"Premium","Premium"}})do
+                categoryButtons[entry[1]]=button(content,entry[1]=="Permanent"and "TradePermanent"or "Trade"..entry[2],entry[2],UDim2.new(fruitX+(index-1)*(1-fruitX)/4,4,0,fruitY+26),
+                    UDim2.new((1-fruitX)/4,-8,0,44),function()
                         tradeView=entry[1]
                         if tradeRefresh then tradeRefresh(true)end
                     end)
+                categoryButtons[entry[1]].TextSize=panel.Size.X.Offset&lt;380 and 9 or 10
             end
             local filter=box(content,"TradeFruitSearch","Search name",UDim2.new(fruitX,4,0,fruitY+78),UDim2.new(1-fruitX,-8,0,44))
             local suggested=button(content,"TradeSuggestions","Suggested: ON",UDim2.new(fruitX,4,0,fruitY+130),UDim2.new(1-fruitX,-8,0,44),function()
@@ -13169,6 +13233,11 @@ function UI.start()
             local item = rows[index]
             local source = sourceFor(item)
             local stock = state.items[item.id]
+            local genuinePermanent=false
+            if item.category=="Permanent"and state.native then
+                local checked,owned=pcall(state.native.ownsPermanent,state.native,item)
+                genuinePermanent=checked and owned==true
+            end
             local available = NativeAbilities.supports(item)or (source and source.Parent and source:FindFirstChildWhichIsA("BasePart", true))
                 or Equipment.findExistingTool(player, item) or (stock and stock.tool and stock.tool.Parent and not stock.tool:GetAttribute("BloxCatalogHotbarOnly")) or fruitModels:available(item)
             local hotbarOnly=Equipment.allowsHotbarOnly(item)and not available
@@ -13180,10 +13249,10 @@ function UI.start()
             if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
             text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
-            text(card, "Metadata", item.rarity .. " • " .. item.id, UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
+            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Stored copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
                 text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", genuinePermanent and "Equip real"or stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -13193,9 +13262,9 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",stock and stock.equipped and "Equipped"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
-                        if not state.items[item.id]then
+                        if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
                             updateQuantity()
                         end
@@ -13235,7 +13304,7 @@ function UI.start()
         scanning = true
         task.spawn(function()
             if not state.native then
-                local linked, bridge = pcall(NativeItems.connect, equip)
+                local linked, bridge = pcall(NativeItems.connect, equip,function()abilities:removeCategory({category="Permanent"})end)
                 if linked then
                     -- The GUI may close while cached imports are yielding.
                     if not alive then bridge:close(); return end

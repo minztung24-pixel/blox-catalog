@@ -1,6 +1,6 @@
 return function(NativeItems)
     local values = {[1113] = {Quantity = 1, IsOwned = true}, [1393] = {Quantity = 3, IsOwned = true}}
-    local writes, forwarded, equipped = 0, 0, 0
+    local writes, forwarded, equipped, released = 0, 0, 0, 0
     local nativeCaller, failEquip, holdEquip, equipStarted, lastUnequip, lastVariant
     local failKey, ignoreKey, coerceOnce, coerceFieldOnce, failAfterWrite
     local service = {IS_CLIENT = true, IsInitialized = true, KEYS = {
@@ -40,9 +40,9 @@ return function(NativeItems)
     local remote = {invokeAction = original,invokeFruitSwitch=switchOriginal}
     local config={}
     function config.tryGet(id)
-        if id==402 or id==128 then return {Index={ItemId=id,IdType="Moveset"},Moveset={Type="Fruit"}}end
+        if id==402 or id==128 or id==254 then return {Index={ItemId=id,IdType="Moveset",StorageKey=id==254 and "Dragon-Dragon"or "Control-Control"},Moveset={Type="Fruit"}}end
     end
-    config.Query={selectOne=function()return {asNullable=function()return config.tryGet(402)end}end}
+    config.Query={selectOne=function(query)return {asNullable=function()return config.tryGet(query.Economy.PurchaseWith==399 and 254 or 402)end}end}
     local shopOriginal=function()return false,"genuine shop"end
     local shop={tryEquipFruit=shopOriginal}
     local dataFolder=Instance.new("Folder")
@@ -56,7 +56,7 @@ return function(NativeItems)
         if failEquip then error("fixture Equip failed") end
         if holdEquip then equipStarted=true;while holdEquip do task.wait() end end
         equipped += 1; return true
-    end,nil,favoriteAction,config,player,shop)
+    end,nil,favoriteAction,config,player,shop,function()released+=1 end)
     local item = {id = "1393", name = "Buddha", category = "Fruits"}
     assert(bridge:sync(item, 2, false, false) and values[1393].Quantity == 5, "Add must reach the observed native quantity field")
     local response = remote.invokeAction(equipAction, 1393)
@@ -114,6 +114,7 @@ return function(NativeItems)
     local ability={id="358",name="Permanent Control",storageKey="Permanent Control-Control",category="Permanent"}
     assert(bridge:sync(ability,1,true,true)and values[358].Quantity==1,"A permanent ability preview does not consume a physical copy")
     assert(values[402].IsOwned==true,"Permanent ownership reaches the native moveset used by Fruit Shop")
+    assert(not bridge:ownsPermanent(ability),"Local ownership is not genuine ownership")
     coerceFieldOnce="IsOwned"
     assert(not bridge:sync(ability,2,false,false)and values[402].IsOwned==true and values[358].Quantity==1,
         "A corrupted ownership write restores ownership and the previous quantity")
@@ -141,6 +142,17 @@ return function(NativeItems)
     assert(values[402].IsOwned==true,"Unequip preserves local permanent ownership until Clear")
     assert(bridge:restore(ability))
     assert(values[402].IsOwned==nil,"Clear restores native permanent ownership")
+    values[402].IsOwned=true
+    local callsBefore=equipped
+    local releasesBefore=released
+    assert(bridge:sync(ability,3,false,false)and values[358].Quantity==3)
+    assert(bridge:ownsPermanent(ability),"Unlocked Permanent is recognized without a stored-copy baseline")
+    assert(remote.invokeFruitSwitch("Permanent Control-Control")=="genuine switch","Stored local copies must not replace a genuine Permanent switch")
+    local realOk,realMessage=shop.tryEquipFruit("Control-Control")
+    assert(not realOk and realMessage=="genuine shop","Use the original Fruit Shop for genuine ownership")
+    assert(remote.invokeAction(equipAction,358).original and equipped==callsBefore,"Genuine ownership has a separate Equip path from stored copies")
+    assert(released==releasesBefore+3,"Release a local fruit preview before every genuine Equip entry point")
+    assert(bridge:restore(ability)and values[358].Quantity==nil and values[402].IsOwned==true,"Clear removes local stock and preserves genuine ownership")
     failKey = "Quantity"
     assert(not bridge:sync(item, 1, false, false) and values[1393].Quantity == 20, "A failed native write must roll back")
     failKey = nil
