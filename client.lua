@@ -1,4 +1,4 @@
--- Catalog v12.43 simulator. Snapshot place version 4632.
+-- Catalog v12.44 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -6893,6 +6893,14 @@ end
 function Actor.phase(elapsed,walkTime)
     return elapsed<walkTime and "Walking"or elapsed<walkTime+1 and "Sitting"or "Seated"
 end
+function Actor.sitFrame(approach,seated,elapsed)
+    local move=math.clamp(elapsed/.72,0,1)
+    move=move*move*(3-2*move)
+    local frame=approach:Lerp(seated,move)+Vector3.new(0,CloneMovement.hop((elapsed-.2)/.5,.8),0)
+    local blend=math.clamp((elapsed-.7)/.3,0,1)
+    blend=blend*blend*(3-2*blend)
+    return frame,blend,elapsed<.7,elapsed>.2 and elapsed<.7
+end
 function Actor.departure(elapsed)
     return elapsed<.7 and "Jumping"or elapsed<2.7 and "Leaving"or "Idle"
 end
@@ -6910,13 +6918,18 @@ function Actor.loadAvatar(players,identity,character)
     if not ok then if model then model:Destroy()end;error(why)end
     return model
 end
-function Actor.attachInfo(model,template,profile)
+function Actor.attachInfo(model,template,profile,displayName)
     local root=model.HumanoidRootPart
     local plate=template and template:Clone()or Instance.new("BillboardGui")
-    plate.Name="InfoBBG";plate.Adornee=root;plate.PlayerToHideFrom=nil;plate.Enabled=true;plate.MaxDistance=100
     local head=model:FindFirstChild("Head")or root
-    plate.Size=UDim2.fromScale(10,3.333);plate.StudsOffset=Vector3.zero;plate.ExtentsOffset=Vector3.zero;plate.ExtentsOffsetWorldSpace=Vector3.zero
-    plate.StudsOffsetWorldSpace=Vector3.new(0,head.Position.Y-root.Position.Y+head.Size.Y/2+.85+3.333/2,0)
+    local statsHeight=profile.title~=""and 3.333 or 2.733
+    local height=statsHeight+1
+    plate.Name="InfoBBG";plate.Adornee=head;plate.PlayerToHideFrom=nil;plate.Enabled=true;plate.MaxDistance=100
+    plate.AlwaysOnTop=true;plate.LightInfluence=0
+    -- The native template already has SizeOffset.Y=.75; adding another head offset doubled the gap.
+    plate.SizeOffset=Vector2.zero;plate.Size=UDim2.fromScale(10,height)
+    plate.StudsOffset=Vector3.zero;plate.ExtentsOffset=Vector3.zero;plate.ExtentsOffsetWorldSpace=Vector3.zero
+    plate.StudsOffsetWorldSpace=Vector3.new(0,head.Size.Y/2+.55+height/2,0)
     if not template then
         local frame=Instance.new("Frame",plate);frame.Name="Frame";frame.Size=UDim2.fromScale(1,1);frame.BackgroundTransparency=1
         for index,name in ipairs({"Rank","Bounty","Title"})do
@@ -6942,12 +6955,18 @@ function Actor.attachInfo(model,template,profile)
     end
     local frame=plate:FindFirstChild("Frame")
     if frame then
+        frame.Position=UDim2.fromScale(0,0);frame.Size=UDim2.fromScale(1,3.333/height)
         local old=frame:FindFirstChild("Logo");if old then old:Destroy()end
         local logo=Instance.new("ImageLabel",frame)
         logo.Name="Logo";logo.BackgroundTransparency=1;logo.AnchorPoint=Vector2.new(.5,0)
         logo.Position=UDim2.fromScale(.5,0);logo.Size=UDim2.fromScale(.125,.4)
         logo.Image=profile.team=="Pirates"and "https://www.roblox.com/Thumbs/Asset.ashx?width=420&height=420&assetId=3025004395"or "rbxassetid://11906397741"
     end
+    local name=Instance.new("TextLabel",plate);name.Name="DisplayName";name.BackgroundTransparency=1
+    name.Position=UDim2.fromScale(0,(statsHeight+.4)/height);name.Size=UDim2.fromScale(1,.6/height)
+    name.Font=Enum.Font.SourceSans;name.RichText=false;name.TextScaled=true;name.TextStrokeTransparency=.5
+    name.Text=displayName or model:GetAttribute("DisplayName")or ""
+    name.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
     plate.Parent=root
     return plate
 end
@@ -7004,22 +7023,19 @@ function Actor.new(api,identity,onReady,onStop)
     for _,v in ipairs(model:GetDescendants())do if v:IsA("BillboardGui")then v:Destroy()end end
     hum.DisplayName=identity.displayName;hum.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
     hum.NameDisplayDistance=100;hum.HealthDisplayDistance=0
-    local nameplate=Instance.new("BillboardGui")
-    nameplate.Name="CatalogDisplayName";nameplate.Adornee=model:FindFirstChild("Head")or root
-    nameplate.Size=UDim2.fromScale(5,.5);nameplate.StudsOffsetWorldSpace=Vector3.new(0,nameplate.Adornee.Size.Y/2+.15,0)
-    nameplate.MaxDistance=100;nameplate.Parent=root
-    local label=Instance.new("TextLabel",nameplate)
-    label.Name="DisplayName";label.BackgroundTransparency=1;label.Size=UDim2.fromScale(1,1)
-    label.Font=Enum.Font.SourceSans;label.Text=identity.displayName;label.RichText=false;label.TextScaled=true
-    label.TextColor3=Color3.fromRGB(190,200,210);label.TextStrokeTransparency=.5
     local profile=Actor.profile(Random.new())
-    label.TextColor3=profile.team=="Pirates"and Color3.fromRGB(255,89,89)or Color3.fromRGB(175,221,255)
     model:SetAttribute("Team",profile.team)
     local native=realRoot:FindFirstChild("InfoBBG")
-    Actor.attachInfo(model,native,profile)
+    Actor.attachInfo(model,native,profile,identity.displayName)
     local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
     model:SetAttribute("DisplayName",identity.displayName)
     local links=api.buildLinks(model,root)
+    local seatedPoses={}
+    for _,joint in ipairs(character:GetDescendants())do
+        if joint:IsA("Motor6D")and joint.Part0 and joint.Part1 then
+            seatedPoses[joint.Part0.Name.."/"..joint.Name.."/"..joint.Part1.Name]=joint.C0:Inverse()*joint.Part0.CFrame:ToObjectSpace(joint.Part1.CFrame)*joint.C1
+        end
+    end
     local groundOffset=hum.RigType==Enum.HumanoidRigType.R15 and hum.HipHeight+root.Size.Y/2 or 3
     local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local plan=CloneMovement.plan(points,groundOffset)
@@ -7061,13 +7077,16 @@ function Actor.new(api,identity,onReady,onStop)
         end
         self.elapsed+=dt
         local phase=Actor.phase(self.elapsed,self.walkTime)
-        local sitting=math.clamp(self.elapsed-self.walkTime,0,1)
-        local alpha=sitting*sitting*(3-2*sitting)
-        local frame=phase=="Walking"and walkFrame(total*self.elapsed/self.walkTime)or lastWalk:Lerp(seatedFrame,alpha)
+        local alpha=phase=="Seated"and 1 or 0
+        local frame=phase=="Walking"and walkFrame(total*self.elapsed/self.walkTime)or seatedFrame
         local walking=phase=="Walking"
         local speed=walking and total/self.walkTime or 0
         local airborne=false
-        if walking then
+        if phase=="Sitting"then
+            frame,alpha,walking,airborne=Actor.sitFrame(lastWalk,seatedFrame,self.elapsed-self.walkTime)
+            speed=walking and (lastWalk.Position-seatedFrame.Position).Magnitude/.72 or 0
+        end
+        if phase=="Walking"then
             local jump=CloneMovement.hop((self.elapsed-.9)/.65,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/.65,2.2)
             frame+=Vector3.new(0,jump,0);airborne=jump>.01
         end
@@ -7095,13 +7114,18 @@ function Actor.new(api,identity,onReady,onStop)
             local joint=link.joint
             local transform=joint:IsA("Motor6D")and nativePose and joint.Transform or CFrame.identity
             if joint:IsA("Motor6D")and not nativePose then
-                local name=joint.Name:lower()
-                local angle=0
-                if name:find("hip")then
-                    angle=walking and math.sin(self.elapsed*9+(name:find("left")and 0 or math.pi))*.55 or math.pi/2*alpha
-                elseif name:find("knee")then angle=-math.pi/2*alpha
-                elseif name:find("shoulder")then angle=walking and math.sin(self.elapsed*9+(name:find("left")and math.pi or 0))*.4 or -.12*alpha end
-                transform=CFrame.fromAxisAngle(joint.C0.Rotation:VectorToObjectSpace(Vector3.xAxis),angle)
+                local seatedPose=seatedPoses[joint.Part0.Name.."/"..joint.Name.."/"..joint.Part1.Name]
+                if alpha>0 and seatedPose then
+                    transform=CFrame.identity:Lerp(seatedPose,alpha)
+                else
+                    local name=joint.Name:lower()
+                    local angle=0
+                    if name:find("hip")then
+                        angle=walking and math.sin(self.elapsed*9+(name:find("left")and 0 or math.pi))*.55 or math.pi/2*alpha
+                    elseif name:find("knee")then angle=-math.pi/2*alpha
+                    elseif name:find("shoulder")then angle=walking and math.sin(self.elapsed*9+(name:find("left")and math.pi or 0))*.4 or -.12*alpha end
+                    transform=CFrame.fromAxisAngle(joint.C0.Rotation:VectorToObjectSpace(Vector3.xAxis),angle)
+                end
             end
             link.child.CFrame=link.forward and link.parent.CFrame*joint.C0*transform*joint.C1:Inverse()
                 or link.parent.CFrame*joint.C1*transform:Inverse()*joint.C0:Inverse()
@@ -12591,8 +12615,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.43", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.43");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.44", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.44");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize

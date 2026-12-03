@@ -1,0 +1,56 @@
+{
+  "version": "12.44",
+  "complete": true,
+  "normalLoaded": true,
+  "seatPositionMatches": true,
+  "transitionSamples": [
+    {
+      "distance": 3.4995837211608887,
+      "t": 0.013778762786099463
+    },
+    {
+      "distance": 3.133495330810547,
+      "t": 0.1452522854194136
+    },
+    {
+      "distance": 2.3867576122283936,
+      "t": 0.2795725221619101
+    },
+    {
+      "distance": 1.5985729694366455,
+      "t": 0.41425231554211095
+    },
+    {
+      "distance": 0.883687436580658,
+      "t": 0.5439376811370344
+    },
+    {
+      "distance": 0.21698741614818573,
+      "t": 0.6653059608176441
+    },
+    {
+      "distance": 0,
+      "t": 0.7946861264169307
+    },
+    {
+      "distance": 0,
+      "t": 0.9292987397745343
+    }
+  ],
+  "wornGroups": 3,
+  "deletePassed": true,
+  "exactFactionColor": true,
+  "stillWanders": true,
+  "oneSharedHeadAnchor": true,
+  "date": "2026-12-03",
+  "scope": "Local simulation only",
+  "marineAndPirateNamesVisuallyChecked": true,
+  "actorSuitePassed": true,
+  "oldOffsetMutationCaught": true,
+  "pythonTestsPassed": 8,
+  "notChecked": [
+    "Other maps",
+    "Touch and gamepad controls",
+    "Rejoin after loading 12.44"
+  ]
+}
