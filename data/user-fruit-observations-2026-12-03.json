@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-03",
+  "source": "User reports and attached screenshots in the continuation chat",
+  "verification": "User-observed; runtime checks are recorded separately",
+  "supersedes": "data/user-fruit-observations-2026-12-01.json",
+  "missingBaseModels": ["Magnet"],
+  "missingMotion": ["Dragon", "Dragon (West)", "Tiger"],
+  "motionPresentMissingEffects": ["Dough", "Creation", "Rocket"],
+  "motionPresentPartialEffects": ["Eagle"],
+  "otherBaseFruits": "User reports all other base fruits have complete models",
+  "classification": {"Dragon (East)": "Fruit Skins"},
+  "skinMissingMotion": ["Werewolf (Tiger)", "Ember Dragon West"],
+  "skinsReportedComplete": ["Galaxy Empyrean", "Startling Gravity", "Arcsteel Magnet"],
+  "additionalCompleteSkinModel": {"userLabel": "Friend (Yeti)", "catalogLabel": "Fiend (Yeti)", "itemId": "1060"},
+  "otherSkins": "User reports remaining skins lack models, including Dragon (East)",
+  "candidateSourceToInspect": "Barista item and recipe selections",
+  "permanent": "User confirms genuine Permanent Equip and skills work",
+  "physicalHeldTooHigh": ["Buddha", "Kitsune"],
+  "kitsuneCombatScope": "Local animation/VFX simulation, explicitly selected by the user",
+  "followupAfter1248": [
+    "Kitsune M1 works; skill VFX positions and movement still incorrect, especially after Apply avatar",
+    "Add visible cooldowns and game-style tail meter progression",
+    "Buddha/Kitsune still look too high when held by the original character; other fruit grips are normal"
+  ],
+  "avatarIssues": [
+    "Apply avatar removes Draco race horns and hides parts of its wings",
+    "Clones must not copy the local player's Kitsune tails"
+  ]
+}

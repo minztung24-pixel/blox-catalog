@@ -1,4 +1,9 @@
 local Movement={}
+function Movement.speed(running)return running and 36 or 18 end
+function Movement.travelTime(distance,speed)
+    if distance==0 then return 0 end
+    return speed>0 and distance/speed or math.huge
+end
 function Movement.hop(alpha,height)
     if alpha<=0 or alpha>=1 then return 0 end
     return 4*alpha*(1-alpha)*(height or 2.2)
@@ -84,7 +89,7 @@ function Movement.wander(api,character,model,root,offset)
                         if points and not self.closed and model.Parent then
                             local plan=Movement.plan(points,offset)
                             if plan.total<=35 then
-                                self.plan=plan;self.elapsed=0;self.speed=random:NextNumber(5.5,10)
+                                self.plan=plan;self.elapsed=0;self.speed=Movement.speed(false)
                                 self.jumpAt=plan.total>8 and random:NextInteger(1,4)==1 and .5 or nil
                                 break
                             end

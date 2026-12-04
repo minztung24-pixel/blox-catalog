@@ -1,5 +1,16 @@
 local Equipment = {}
 
+function Equipment.correctHeldGrip(tool,item)
+    if not tool:GetAttribute("BloxCatalogOwned")or not (item.category=="Fruits"or item.isPhysicalFruit)
+        or (item.id~="1393"and item.id~="1423")then return end
+    local applied=tool:GetAttribute("BloxCatalogHeldLowering")or 0
+    if type(applied)~="number"or applied~=applied or math.abs(applied)>10 then applied=0 end
+    -- Bare ability names trigger the game's transformation camera on physical fruits.
+    tool.Name=item.name.." Fruit"
+    tool.Grip=tool.Grip-Vector3.new(0,applied,0)
+    tool:SetAttribute("BloxCatalogHeldLowering",nil)
+end
+
 function Equipment.allowsHotbarOnly(item)
     return (item.category=="Fruits"or item.isPhysicalFruit)and (item.id=="1428"or item.id=="1429")
 end
@@ -92,6 +103,7 @@ function Equipment.clone(source, item)
     tool.RequiresHandle = true; tool.CanBeDropped = false
     tool.Enabled = physicalFruit; tool.ManualActivationOnly = not physicalFruit
     tool:SetAttribute("BloxCatalogOwned", true); tool:SetAttribute("ItemId", tonumber(item.id))
+    Equipment.correctHeldGrip(tool,item)
     return tool
 end
 
@@ -231,13 +243,14 @@ function Equipment.controlMotion(tool,notify,play)
     return motion
 end
 
-function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
+function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEffect)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
     local native=Equipment.controlMotion(tool,notify)
     if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8
     local rigs = {}
+    local creation=tostring(tool:GetAttribute("ItemId"))=="1426"and tool:FindFirstChild("Fruit")
     for _,node in ipairs(tool:GetDescendants()) do
         if node:IsA("AnimationController") then
             local idle=node.Parent:FindFirstChild("Idle") or node.Parent:FindFirstChild("Animation")
@@ -270,7 +283,9 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         self.held=held
         self.epoch=(self.epoch or 0)+1
         if not held then
-            for _,rig in ipairs(rigs) do if rig.track then pcall(rig.track.Stop,rig.track,0.1) end end
+            for _,rig in ipairs(rigs) do if rig.track then
+                if rig.nativeEffect then rig.track:AdjustSpeed(0)else pcall(rig.track.Stop,rig.track,0.1)end
+            end end
             update();return
         end
         for _,rig in ipairs(rigs) do rig.ready=false end
@@ -294,7 +309,15 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                         assert(rig.track.Length>0,"Animation track has no loaded data after timeout")
                         rig.track.Looped=true
                         rig.track.Priority=Enum.AnimationPriority.Idle
-                        rig.track:Play(0.1)
+                        if rig.nativeEffect and rig.track.IsPlaying then rig.track:AdjustSpeed(1)else rig.track:Play(0.1)end
+                        if creation and not rig.nativeEffect then
+                            local effect=creationEffect or require(game.ReplicatedStorage.EffectContainer.Creation.PhysicalFruit)
+                            if not active()then return end
+                            creation:SetAttribute("ClientEffectLoaded",nil)
+                            effect({Fruit=creation})
+                            rig.nativeEffect=true
+                            tool:SetAttribute("BloxCatalogNativeFruitVisuals","Creation.PhysicalFruit")
+                        end
                         rig.ready=true
                     end)
                     rig.busy=false
@@ -522,6 +545,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         tool.Handle.CanCollide=false
         tool.Handle.CanTouch=false
         tool.Handle.Massless=true
+        Equipment.correctHeldGrip(tool,item)
         local collider=tool:FindFirstChild("BloxCatalogDropCollider")
         if collider then collider.CanCollide=false end
         local pickup=tool.Handle:FindFirstChild("BloxCatalogPickup")

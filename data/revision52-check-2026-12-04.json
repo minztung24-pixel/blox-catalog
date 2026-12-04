@@ -1,0 +1,534 @@
+{
+  "version": "12.52",
+  "date": "2026-12-04",
+  "publication": "Local package; not pushed to GitHub",
+  "pythonTestsPassed": 9,
+  "luauSuites": {
+    "KitsuneSkin": {
+      "passed": true,
+      "result": "Galaxy linking, stock validation, local-only Tools, rollback and base Permanent isolation passed"
+    },
+    "NativeAbilities": {
+      "passed": true,
+      "result": "Native ability slot assertions passed"
+    },
+    "CharacterStates": {
+      "passed": true,
+      "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+    },
+    "KitsunePreview": {
+      "passed": true,
+      "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+    }
+  },
+  "runtime": {
+    "mode": "Direct local controller and own UI callbacks, with applied avatar",
+    "combat": {
+      "stages": [
+        {
+          "label": "standing-before-apply",
+          "max": 0.13963150671696667,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": 0.103400509769358,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "standing-applied",
+          "max": 1.4580985634893295e-05,
+          "samples": 16,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.4123178004865622e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "applied-M1",
+          "max": 1.522656043562165e-05,
+          "samples": 27,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.2683466877660976e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "applied-Z",
+          "max": 1.3739783526034444e-05,
+          "samples": 27,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.4055329472739686e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "applied-X",
+          "max": 1.4412071777769597e-05,
+          "samples": 27,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.2694093186382815e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "applied-C",
+          "max": 1.4490609771655727e-05,
+          "samples": 27,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.0835908710760123e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "applied-F",
+          "max": 1.3747224954840931e-05,
+          "samples": 28,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.337140065515996e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "human-combo-2",
+          "max": 1.0572838391453843e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.4119693275915779e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "human-combo-3",
+          "max": 1.1060020426612027e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.502852472867744e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "human-combo-4",
+          "max": 1.2725995418350067e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.1912828483673366e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "human-combo-5",
+          "max": 1.5317029294692475e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.3401336047991208e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-idle",
+          "max": -2.332365056645358e-05,
+          "samples": 27,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.3323671427988302e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-M1",
+          "max": -2.086162567138672e-05,
+          "samples": 28,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-Z",
+          "max": -2.086162567138672e-05,
+          "samples": 28,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-X",
+          "max": -2.086162567138672e-05,
+          "samples": 27,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-C",
+          "max": 3.675304765238252e-05,
+          "samples": 27,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-F",
+          "max": -2.086162567138672e-05,
+          "samples": 27,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-combo-2",
+          "max": -2.086162567138672e-05,
+          "samples": 13,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-combo-3",
+          "max": -2.086162567138672e-05,
+          "samples": 13,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-combo-4",
+          "max": -2.086162567138672e-05,
+          "samples": 13,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "skinId": 1046,
+          "bodySurface": "rbxassetid://99627839390143",
+          "label": "fox-combo-5",
+          "max": -2.086162567138672e-05,
+          "samples": 13,
+          "tails": 0,
+          "orbFolders": 0,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [
+            {
+              "length": 1.3333333730697632,
+              "name": "RedKitsuneIdle",
+              "playing": true
+            }
+          ],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -2.086162567138672e-05,
+          "visibleHumanParts": 0,
+          "transformed": true
+        },
+        {
+          "label": "human-again",
+          "max": 1.3712322527226206e-05,
+          "samples": 27,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "palette": 1046,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 3,
+          "min": -1.4840848621133773e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "base-restored",
+          "max": 1.3709532368011423e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -1.26448795754186e-05,
+          "visibleHumanParts": 0,
+          "transformed": false
+        },
+        {
+          "label": "base-M1",
+          "max": 1.2393933786825073e-05,
+          "samples": 13,
+          "tails": 3,
+          "orbFolders": 1,
+          "maxTailGap": 0,
+          "animations": [],
+          "wrongTailBody": 0,
+          "tailSurfaces": 0,
+          "min": -9.966382776838145e-06,
+          "visibleHumanParts": 0,
+          "transformed": false
+        }
+      ],
+      "errors": [],
+      "hotbar": {
+        "image": "rbxassetid://73607799898606",
+        "rect": [
+          153,
+          457,
+          150,
+          150
+        ],
+        "label": "Galaxy Kitsune"
+      },
+      "transactions": 0,
+      "complete": true
+    },
+    "ui": {
+      "buttons": {
+        "Equip": {
+          "y": 305.5,
+          "x": 592,
+          "w": 76,
+          "h": 42
+        },
+        "Clear": {
+          "y": 305.5,
+          "x": 676,
+          "w": 76,
+          "h": 42
+        },
+        "Skin": {
+          "y": 305.5,
+          "x": 460,
+          "w": 124,
+          "h": 42
+        }
+      },
+      "complete": true,
+      "hotbar": {
+        "image": "rbxassetid://73607799898606",
+        "label": "Galaxy Kitsune"
+      },
+      "clearPassed": true,
+      "active": true,
+      "baseLabel": "Base",
+      "activeLabel": "On",
+      "permanentName": "Permanent Galaxy Kitsune"
+    },
+    "switch": {
+      "baseSwitch": true,
+      "foxSurface": "rbxassetid://99627839390143",
+      "errors": [],
+      "complete": true
+    }
+  },
+  "skin": {
+    "physicalId": 1042,
+    "skinId": 1046,
+    "permanentId": 374,
+    "combatControllerMovesetId": 221,
+    "nativeAppearance": "RedKitsune rig and Galaxy material rules",
+    "palette": "Private local owner; player palette unchanged"
+  },
+  "limitations": [
+    "Client-only animation/VFX; no real damage or Permanent unlocks",
+    "Uses the existing Kitsune local skill simulation with Galaxy palette, not the full server Empyrean moveset",
+    "No exhaustive physical-keyboard, target-hit, slope or avatar-scale checks",
+    "Other races and fruit model requests are outside this revision"
+  ]
+}

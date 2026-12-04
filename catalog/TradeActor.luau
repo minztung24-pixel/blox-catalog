@@ -20,8 +20,8 @@ function Actor.sitFrame(approach,seated,elapsed)
     blend=blend*blend*(3-2*blend)
     return frame,blend,elapsed<.7,elapsed>.2 and elapsed<.7
 end
-function Actor.departure(elapsed)
-    return elapsed<.7 and "Jumping"or elapsed<2.7 and "Leaving"or "Idle"
+function Actor.departure(elapsed,walkTime)
+    return elapsed<.7 and "Jumping"or elapsed<.7+(walkTime or 2)and "Leaving"or "Idle"
 end
 function Actor.loadAvatar(players,identity,character)
     local description=players:GetHumanoidDescriptionFromUserIdAsync(identity.userId)
@@ -146,7 +146,7 @@ function Actor.new(api,identity,onReady,onStop)
     model:SetAttribute("Team",profile.team)
     local native=realRoot:FindFirstChild("InfoBBG")
     Actor.attachInfo(model,native,profile,identity.displayName)
-    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
+    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,profile=profile}
     model:SetAttribute("DisplayName",identity.displayName)
     local links=api.buildLinks(model,root)
     local seatedPoses={}
@@ -159,6 +159,7 @@ function Actor.new(api,identity,onReady,onStop)
     local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local plan=CloneMovement.plan(points,groundOffset)
     local total=plan.total
+    self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false))
     local wander=CloneMovement.wander(api,character,model,root,groundOffset)
     local connection,driver
     local worn=AvatarWearables.new(character,model,model,true)
@@ -184,6 +185,7 @@ function Actor.new(api,identity,onReady,onStop)
         self.exitElapsed=0;self.exitStart=root.CFrame
         self.exitAt=self.phase=="Walking"and math.clamp(total*self.elapsed/self.walkTime,0,total)or total
         self.exitDistance=math.min(6,self.exitAt)
+        self.exitWalkTime=math.max(.01,CloneMovement.travelTime(self.exitDistance,CloneMovement.speed(false)))
         self.phase="Jumping";model:SetAttribute("Phase",self.phase)
         return true
     end
@@ -206,25 +208,26 @@ function Actor.new(api,identity,onReady,onStop)
             speed=walking and (lastWalk.Position-seatedFrame.Position).Magnitude/.72 or 0
         end
         if phase=="Walking"then
-            local jump=CloneMovement.hop((self.elapsed-.9)/.65,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/.65,2.2)
+            local duration=math.min(.65,self.walkTime*.2)
+            local jump=CloneMovement.hop((self.elapsed-self.walkTime*.16)/duration,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/duration,2.2)
             frame+=Vector3.new(0,jump,0);airborne=jump>.01
         end
         if self.exitElapsed then
-            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed);alpha=0
-            local travel=math.clamp((self.exitElapsed-.7)/2,0,1)*self.exitDistance
+            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed,self.exitWalkTime);alpha=0
+            local travel=math.clamp((self.exitElapsed-.7)/self.exitWalkTime,0,1)*self.exitDistance
             local destination=walkFrame(self.exitAt-travel)*CFrame.Angles(0,math.pi,0)
             if phase=="Jumping"then
                 local t=math.clamp(self.exitElapsed/.7,0,1)
                 frame=self.exitStart:Lerp(destination,t)+Vector3.new(0,4*t*(1-t)*2.2,0)
             else frame=destination end
-            walking=phase=="Leaving";speed=walking and self.exitDistance/2 or 0
+            walking=phase=="Leaving";speed=walking and self.exitDistance/self.exitWalkTime or 0
             airborne=phase=="Jumping"
             if phase=="Idle"then
                 wander:Start(frame)
                 frame,walking,speed,airborne=wander:Step(dt);phase=wander.phase
             end
         end
-        local nativePose=driver and driver:Step({grounded=not airborne,airState="jump",speed=speed,amount=walking and 1 or 0,running=phase=="Walking"})
+        local nativePose=driver and driver:Step({grounded=not airborne,airState="jump",speed=speed,amount=walking and 1 or 0,running=false})
         if walking and self.elapsed>dt then
             frame=CFrame.new(frame.Position)*root.CFrame.Rotation:Lerp(frame.Rotation,1-math.exp(-dt*14))
         end

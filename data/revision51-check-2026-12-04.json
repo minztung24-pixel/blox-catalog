@@ -1,0 +1,304 @@
+{
+  "version": "12.51",
+  "date": "2026-12-04",
+  "publication": "Local package; not pushed to GitHub",
+  "pythonTestsPassed": 9,
+  "affectedLuauSuites": {
+    "Equipment": {
+      "passed": true,
+      "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+    },
+    "AvatarBody": {
+      "passed": true,
+      "result": "Native six-axis body policy, R15 rig, appearance preservation and root-scale calibration passed"
+    },
+    "EquipmentActions": {
+      "passed": true,
+      "result": "Local fruit action assertions passed"
+    },
+    "AvatarWearables": {
+      "passed": true,
+      "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+    },
+    "CharacterStates": {
+      "passed": true,
+      "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+    },
+    "KitsunePreview": {
+      "passed": true,
+      "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+    }
+  },
+  "runtime": {
+    "mode": "Direct local controller calls; applied avatar and fox rig",
+    "stages": [
+      {
+        "tailSamples": 39,
+        "label": "standing-before-apply",
+        "max": 0.1396315874584957,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 13,
+        "min": 0.1035067054572778,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 48,
+        "label": "standing-applied",
+        "max": 1.3531516174225544e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 16,
+        "min": -1.2705914002708596e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 81,
+        "label": "applied-M1",
+        "max": 1.476311615533632e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.5200434972939547e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 84,
+        "label": "applied-Z",
+        "max": 1.3739783526034444e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 28,
+        "min": -1.374430547684824e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 81,
+        "label": "applied-X",
+        "max": 1.5099699339771178e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.4155862231746141e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 81,
+        "label": "applied-C",
+        "max": 1.0185163716869283e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.4546173929375072e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 81,
+        "label": "applied-F",
+        "max": 1.4774041574128205e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.3912732470089395e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-idle",
+        "max": 5.901712421518823e-05,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -8.789462975755669e-05,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-M1",
+        "max": 2.8403318196978944e-05,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 28,
+        "min": -0.00022801729528509895,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-Z",
+        "max": 2.8009397738060215e-05,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 26,
+        "min": -1.7887592775878147e-06,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-X",
+        "max": -1.7881393432617188e-06,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.7881393432617188e-06,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-C",
+        "max": -1.7881393432617188e-06,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.7881393432617188e-06,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 0,
+        "label": "fox-F",
+        "max": -1.7881393432617188e-06,
+        "wrongTailBody": 0,
+        "tails": 0,
+        "maxTailGap": 0,
+        "samples": 27,
+        "min": -1.7881393432617188e-06,
+        "visibleHumanParts": 0,
+        "transformed": true
+      },
+      {
+        "tailSamples": 84,
+        "label": "human-again",
+        "max": 1.3739777273258369e-05,
+        "wrongTailBody": 0,
+        "tails": 3,
+        "maxTailGap": 0,
+        "samples": 28,
+        "min": -1.5207394540084351e-05,
+        "visibleHumanParts": 0,
+        "transformed": false
+      }
+    ],
+    "errors": [],
+    "camera": {
+      "1393": {
+        "cameraOffset": [
+          0,
+          0,
+          0
+        ],
+        "handleYFromHand": 0.00445556640625,
+        "gripPosition": [
+          0,
+          0,
+          0
+        ]
+      },
+      "1423": {
+        "cameraOffset": [
+          0,
+          0,
+          0
+        ],
+        "handleYFromHand": 0.00286865234375,
+        "gripPosition": [
+          0,
+          0,
+          0
+        ]
+      },
+      "1042": {
+        "cameraOffset": [
+          0,
+          0,
+          0
+        ],
+        "handleYFromHand": 0.004638671875,
+        "gripPosition": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "cameraYOffsetBefore": {
+      "1393": 5,
+      "1423": 3,
+      "1042": 0
+    }
+  },
+  "races": {
+    "allV4Available": false,
+    "capturedThisCheck": {
+      "Shark": {
+        "version": 1,
+        "parts": 3
+      },
+      "Rabbit": {
+        "version": 0,
+        "parts": 0
+      },
+      "Draco": {
+        "version": 0,
+        "parts": 0
+      },
+      "Ghoul": {
+        "version": 0,
+        "parts": 0
+      },
+      "Human": {
+        "version": 0,
+        "parts": 0
+      },
+      "Cyborg": {
+        "version": 0,
+        "parts": 0
+      },
+      "Angel": {
+        "version": 0,
+        "parts": 0
+      }
+    },
+    "cacheLifetime": "Current game session, across Catalog reloads",
+    "missing": "Complete native V4 anatomy for all seven races; Draco missing a reusable complete template in this session",
+    "sourcesChecked": [
+      "ReplicatedStorage assets and FX",
+      "Live characters and detached instances",
+      "Earlier local diagnostic records",
+      "Creator Store"
+    ],
+    "rejectedCommunityModel": {
+      "id": "12941397803",
+      "url": "https://create.roblox.com/store/asset/12941397803",
+      "reason": "Does not supply a verified complete native anatomy set; no geometry/code used"
+    }
+  },
+  "limitations": [
+    "Local animation/VFX only; no real damage, Permanent ownership or race unlocks",
+    "V4 model request remains incomplete; cached base anatomy is not described as complete V4",
+    "Fox grounding metrics use visible mesh bounds, not a per-vertex skinned paw solver",
+    "Every slope, avatar scale, target-hit branch and physical keyboard input was not checked"
+  ]
+}

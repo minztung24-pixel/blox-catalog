@@ -1,0 +1,70 @@
+{
+  "version": "12.53",
+  "date": "2026-12-04",
+  "scope": "Equipped Galaxy icon correction only",
+  "source": "ItemConfig[1046].Skin.EquippedAdorneeSprite",
+  "nativeIcon": {
+    "Image": "rbxassetid://78342233451690",
+    "ImageRectOffset": [
+      609,
+      1
+    ],
+    "ImageRectSize": [
+      150,
+      150
+    ]
+  },
+  "ui": {
+    "buttons": {
+      "Equip": {
+        "y": 473,
+        "x": 1712,
+        "w": 76,
+        "h": 42
+      },
+      "Clear": {
+        "y": 473,
+        "x": 1796,
+        "w": 76,
+        "h": 42
+      },
+      "Skin": {
+        "y": 473,
+        "x": 1580,
+        "w": 124,
+        "h": 42
+      }
+    },
+    "complete": true,
+    "hotbar": {
+      "caption": false,
+      "image": "rbxassetid://78342233451690",
+      "rect": [
+        609,
+        1,
+        150,
+        150
+      ]
+    },
+    "clearPassed": true,
+    "active": true,
+    "baseLabel": "Base",
+    "activeLabel": "On",
+    "permanentName": "Permanent Galaxy Kitsune"
+  },
+  "luauSuites": {
+    "KitsuneSkin": {
+      "passed": true,
+      "result": "Galaxy linking, stock validation, local-only Tools, rollback and base Permanent isolation passed"
+    },
+    "NativeAbilities": {
+      "passed": true,
+      "result": "Native ability slot assertions passed"
+    }
+  },
+  "pythonTestsPassed": 9,
+  "limits": [
+    "Full skill suite not repeated; animation/VFX code is unchanged from 12.52",
+    "Local package; not pushed online"
+  ]
+}

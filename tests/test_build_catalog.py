@@ -86,7 +86,7 @@ class BuildCatalogTests(unittest.TestCase):
     def test_studio_package_contains_required_fruit_model_module(self):
         folder = Path(__file__).parents[1] / "catalog"
         sources = {name: (folder / (name + ".luau")).read_text(encoding="utf-8")
-                   for name in ("Catalog", "NativeItems", "NativeEquip", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "AvatarVisualizer", "UI")}
+                   for name in ("Catalog", "NativeItems", "NativeEquip", "KitsuneSkin", "NativeAbilities", "NativeDialogue", "Equipment", "FruitAnimations", "FruitVisuals", "FruitArchive", "FruitModels", "Inventory", "RobloxPrompt", "NativeShop", "TradeIdentity", "TradeLayout", "NativeTrade", "GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterStates", "AvatarVisualizer", "UI")}
         sources.update(Data="return {}", Main="return nil")
         root = ET.fromstring(self.module.package_xml(sources, {}))
         names = {item.findtext("Properties/string[@name='Name']") for item in root.find("Item").findall("Item")}
@@ -95,12 +95,13 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertIn("FruitArchive", names, "Studio package needs the capture archive loader")
         self.assertIn("FruitVisuals", names, "Archive validation must also be bundled")
         self.assertIn("NativeEquip", names, "Studio package must include the legacy Equip adapter")
+        self.assertIn("KitsuneSkin", names)
         self.assertIn("NativeAbilities", names, "Studio package includes the native hotbar ability adapter")
         self.assertIn("NativeDialogue", names, "Studio package must include the native menu adapter")
         self.assertIn("RobloxPrompt", names, "Studio package includes the common renderer")
         self.assertIn("NativeTrade", names, "Studio package includes isolated Treasure Trade")
         self.assertIn("NativeShop", names, "Studio package must include the native gift preview adapter")
-        self.assertTrue({"GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "AvatarVisualizer"} <= names)
+        self.assertTrue({"GiftMask", "MotionPacks", "AvatarBody", "AvatarTitles", "WeaponMotion", "WeaponArchive", "VisualWeapons", "AvatarWearables", "CloneMovement", "CloneChat", "TradeActor", "AvatarClones", "KitsunePreview", "CharacterStates", "AvatarVisualizer"} <= names)
 
     def test_default_appearance_of_variant_is_still_a_skin(self):
         configs = [
@@ -121,6 +122,20 @@ class BuildCatalogTests(unittest.TestCase):
         self.assertTrue(variant["isDefaultSkin"])
         self.assertTrue(variant["isPhysicalFruit"])
         self.assertEqual(variant["baseFruitId"], "1423")
+
+    def test_east_dragon_is_listed_as_a_fruit_skin(self):
+        configs = [{"Index": {"ItemId": item_id, "IdType": "PhysicalMoveset", "StorageKey": name},
+                    "Display": {"Name": name, "Category": "Blox Fruit"}}
+                   for item_id, name in [(1447, "Dragon"), (885, "Dragon (East)"), (884, "Dragon (West)")]]
+        groups = {name: [] for name in self.module.CATEGORIES}
+        for config in configs:
+            item = self.module.normalize(config)
+            groups[item["category"]].append(item)
+        self.module.classify_fruit_skins(groups, configs)
+        self.assertEqual([item["id"] for item in groups["Fruits"]], ["1447", "884"])
+        east = next(item for item in groups["Fruit Skins"] if item["id"] == "885")
+        self.assertEqual(east["baseFruitId"], "1447")
+        self.assertTrue(east["isPhysicalFruit"])
 
 
 if __name__ == "__main__":

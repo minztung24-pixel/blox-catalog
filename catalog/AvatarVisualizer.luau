@@ -5,6 +5,7 @@ local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarTitles = require(script.Parent.AvatarTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
+local CharacterStates = require(script.Parent.CharacterStates)
 local AvatarVisualizer={}
 function AvatarVisualizer.start(options)
 options=options or {}
@@ -219,7 +220,7 @@ local function createVisualizerSettings(api)
                 data.developerHeight=math.clamp(value.developerHeight,0,3) end
             if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
                 data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone" then data.page=value.page end
+            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
             if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
             if type(value.autoExecute)=="boolean" then data.autoExecute=value.autoExecute end
         end
@@ -343,11 +344,11 @@ local function showMenuPage(id)
         tab.TextColor3=key==id and theme.text or theme.muted
     end
 end
-for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"}}) do
+for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"}}) do
     local id=entry[1]
-    local tab=makeButton(body,entry[2],10+(index-1)*84,8,80,31,theme.card)
+    local tab=makeButton(body,entry[2],10+(index-1)*68,8,64,31,theme.card)
     tab.Name="Tab_"..id; tab.TextSize=10; tabs[id]=tab
-    local page=Instance.new((id=="effects" or id=="clone") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="effects" or id=="clone"or id=="states") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -355,10 +356,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1410)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
-    elseif id=="clone" then
+    elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 710 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
     end
     on(tab.MouseButton1Click,function()
@@ -381,6 +382,55 @@ local function surface(parent,y,height)
     card.BackgroundTransparency=.1; card.BorderSizePixel=0; card.Position=UDim2.fromOffset(0,y)
     card.Size=UDim2.fromOffset(340,height); card.ZIndex=parent.ZIndex+1; card.Parent=parent
     corner(card,8); themeStroke(card,theme.edge,.45); return card
+end
+if options.states then
+    local controller=options.states
+    local page=pages.states
+    section(page,"ĐỀ XUẤT Ô CÒN THIẾU",0)
+    local suggestion=makeText(page,"",0,24,340,42,11,theme.text);suggestion.TextWrapped=true
+    local addControls=makeButton(page,"Add các ô còn thiếu",0,72,340,32,theme.purple)
+    local refresh=makeButton(page,"Quét lại",0,112,340,30,theme.card)
+    local result=makeText(page,"",0,150,340,50,11,theme.muted);result.TextWrapped=true
+    local stateLabels,stateButtons={},{}
+    local function update()
+        local keys={};for _,def in ipairs(controller:missing())do table.insert(keys,def.key)end
+        suggestion.Text=#keys==0 and "Đã đủ T → J → E → R"or "Đề xuất Add: "..table.concat(keys," → ")
+        addControls.Active=#keys>0;addControls.Text=#keys>0 and "Add các ô còn thiếu"or "Đã đủ các ô"
+        local names=CharacterStates.statusTools(controller:currentRace().name)
+        for index,label in pairs(stateLabels)do
+            local slot=index+4
+            label.Text=slot.." · "..names[index]
+            local tool=controller.stateSlots[slot]
+            stateButtons[index].Text=tool and tool.Parent and tool.Name==names[index]and "Đã thêm"or "Add"
+        end
+    end
+    local function perform(callback)
+        local ok,value=pcall(callback);result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
+    end
+    on(addControls.MouseButton1Click,function()perform(function()return "Đã thêm "..controller:addMissing().." ô hiển thị"end)end)
+    on(refresh.MouseButton1Click,function()perform(function()controller:scanRaces();return "Đã quét mẫu tộc và các ô gốc"end)end)
+    section(page,"TỘC NHÂN VẬT",210)
+    for index,race in ipairs(CharacterStates.races)do
+        local button=makeButton(page,race.name,(index-1)%2*172,240+math.floor((index-1)/2)*39,166,32,theme.card)
+        button.Name="Race_"..race.name
+        on(button.MouseButton1Click,function()perform(function()controller:selectRace(race.name);return "Tộc hiển thị: "..race.name end)end)
+    end
+    local restore=makeButton(page,"Khôi phục tộc gốc",172,357,166,32,theme.card)
+    on(restore.MouseButton1Click,function()perform(function()controller:restoreRace();return "Đã khôi phục tộc gốc"end)end)
+    section(page,"TỰ ADD Ô HIỂN THỊ HOTBAR",416)
+    for index,hint in ipairs({"Race V4","Kỹ năng tộc V3","10 triệu Bounty / Honor"})do
+        local y=446+(index-1)*57
+        stateLabels[index]=makeText(page,"",0,y,246,23,12,theme.text)
+        makeText(page,hint,0,y+24,246,18,10,theme.muted)
+        local button=makeButton(page,"Add",256,y,80,34,theme.purple);stateButtons[index]=button
+        on(button.MouseButton1Click,function()perform(function()
+            return controller:addState(index+4)and "Đã hiển thị ô "..(index+4)or "Ô này đã có"
+        end)end)
+    end
+    makeText(page,"Chỉ hiển thị; chọn tộc không tự Add các ô.",0,621,340,22,11,theme.muted)
+    local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,654,340,32,theme.card)
+    on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
+    on(tabs.states.MouseButton1Click,update);update()
 end
 section(avatarPage,"NGƯỜI CHƠI",0)
 local roomCard=surface(avatarPage,25,62)
@@ -1265,7 +1315,8 @@ local function resolveCloneClips(source, description, rig)
         or defaults.fall
     return {walk = walk, run = run, fallbackWalk = defaults.walk,
         fallbackRun = defaults.run, jump = jump, fall = fall,
-        fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig}
+        fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig,
+        blox = game.GameId==994732206 and animate~=nil}
 end
 
 local function createCloneClipDriver(api, model, ids, isCurrent)
@@ -1347,10 +1398,10 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
             return false
         end
         local pose = not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
-            or (motion.running or speed >= 12) and "run" or "walk"
+            or (motion.running==true or motion.running==nil and speed>=12) and "run" or "walk"
         local track = self.tracks[pose]
         if not track then stopPose(); return false end
-        local nominal = ids.rig == "R6" and 14.5
+        local nominal = ids.blox and (pose=="run"and 26 or 18)or ids.rig == "R6" and 14.5
             or self.tracks.run == self.tracks.walk and 16
             or pose == "run" and 16 or 8
         local rate = (pose == "jump" or pose == "fall") and 1
@@ -1470,7 +1521,7 @@ local function createV8BodyDisplay(api)
         if body.r6Driver then body.r6Driver:Destroy() end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
-            pcall(function() entry[1].Transparency = entry[2] end)
+            pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
         end
     end
 
@@ -1590,12 +1641,15 @@ local function createV8BodyDisplay(api)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
             if not realRoot or humanoid.Parent ~= snapshot.character then return end
+            for _,entry in ipairs(body.saved)do entry[1].LocalTransparencyModifier=1 end
             local driverDistance = humanoid.HipHeight + realRoot.Size.Y / 2
             if humanoid.RigType == api.Enum.HumanoidRigType.R6 then
                 local leg = snapshot.character:FindFirstChild("Left Leg")
                 driverDistance = driverDistance + (leg and leg.Size.Y or 2)
             end
-            root.CFrame = realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
+            local combatFrame=model:GetAttribute("BloxCatalogCombatFrame")
+            root.CFrame = typeof(combatFrame)=="CFrame"and combatFrame
+                or realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
             local cloneMotion = not restPose and api.getCloneMotion and api.getCloneMotion()
             -- The selected pack animates the physical R15 rig even when the
             -- displayed avatar is R6. Retarget those live joint rotations to
@@ -1617,7 +1671,9 @@ local function createV8BodyDisplay(api)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
                     and entry.real.Transform.Rotation or identity
-                if nativeClone and entry.joint:IsA("Motor6D") then
+                if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
+                    transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
+                elseif nativeClone and entry.joint:IsA("Motor6D") then
                     -- Preserve the authored limb pose. Only suppress root
                     -- translation, which can lift a tiny 3D skin off the floor.
                     local clipTransform = entry.joint.Transform
@@ -1650,6 +1706,9 @@ local function createV8BodyDisplay(api)
             for _, entry in ipairs(freeParts) do
                 entry[1].CFrame = root.CFrame * entry[2]
             end
+            if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
+                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+            end
         end
         body.sync = sync
         sync(true)
@@ -1674,8 +1733,9 @@ local function createV8BodyDisplay(api)
         if not camera then error("Camera chưa sẵn sàng") end
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
-                body.saved[#body.saved+1] = {part, part.Transparency}
-                part.Transparency = 1
+                -- Native race cosmetics follow Transparency; hide only the local body.
+                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                part.LocalTransparencyModifier = 1
             end
         end
         model.Parent = camera
@@ -1821,7 +1881,7 @@ local function createRoomBodyDisplay(api)
         if body.r6Driver then body.r6Driver:Destroy() end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
-            pcall(function() entry[1].Transparency = entry[2] end)
+            pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
         end
     end
 
@@ -1951,12 +2011,15 @@ local function createRoomBodyDisplay(api)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
             if not realRoot or humanoid.Parent ~= snapshot.character then return end
+            for _,entry in ipairs(body.saved)do entry[1].LocalTransparencyModifier=1 end
             local driverDistance = humanoid.HipHeight + realRoot.Size.Y / 2
             if humanoid.RigType == api.Enum.HumanoidRigType.R6 then
                 local leg = snapshot.character:FindFirstChild("Left Leg")
                 driverDistance = driverDistance + (leg and leg.Size.Y or 2)
             end
-            root.CFrame = realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
+            local combatFrame=model:GetAttribute("BloxCatalogCombatFrame")
+            root.CFrame = typeof(combatFrame)=="CFrame"and combatFrame
+                or realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
             local cloneMotion = not restPose and api.getCloneMotion and api.getCloneMotion()
             -- R6 display bodies also inherit the active pack's live R15 pose.
             local packMotion = cloneMotion
@@ -1976,7 +2039,9 @@ local function createRoomBodyDisplay(api)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
                     and entry.real.Transform.Rotation or identity
-                if nativeClone and entry.joint:IsA("Motor6D") then
+                if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
+                    transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
+                elseif nativeClone and entry.joint:IsA("Motor6D") then
                     local clipTransform = entry.joint.Transform
                     transform = (entry.childName == "Torso" or entry.childName == "LowerTorso"
                         or entry.childName == "UpperTorso") and clipTransform.Rotation
@@ -2007,6 +2072,9 @@ local function createRoomBodyDisplay(api)
             for _, entry in ipairs(freeParts) do
                 entry[1].CFrame = root.CFrame * entry[2]
             end
+            if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
+                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+            end
         end
         body.sync = sync
         sync(true)
@@ -2031,8 +2099,9 @@ local function createRoomBodyDisplay(api)
         if not camera then error("Camera chưa sẵn sàng") end
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
-                body.saved[#body.saved+1] = {part, part.Transparency}
-                part.Transparency = 1
+                -- Native race cosmetics follow Transparency; hide only the local body.
+                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                part.LocalTransparencyModifier = 1
             end
         end
         local function disablePhysicalContacts()
@@ -2366,7 +2435,7 @@ on(customApply.MouseButton1Click,function()
     if ok then settings.customBundle=raw;persistSettings()else setStatus(tostring(why))end
 end)
 local function isCosmetic(item)
-    return item:IsA("Accoutrement") or item:IsA("Shirt") or item:IsA("Pants")
+    return item:IsA("Accoutrement")and not CharacterStates.isRaceAccessory(item) or item:IsA("Shirt") or item:IsA("Pants")
         or item:IsA("ShirtGraphic") or item:IsA("BodyColors")
         or item:IsA("CharacterMesh")
 end

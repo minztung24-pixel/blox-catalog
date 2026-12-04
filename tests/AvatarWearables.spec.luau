@@ -17,6 +17,13 @@ return function(Wearables)
     local second=item(-1)
     local controller=Wearables.new(real,source,clone)
     local ok,why=pcall(function()
+        local held=Instance.new("Tool")
+        held.Name="Rocket Fruit";held.ToolTip="Fruits"
+        assert(Wearables.isFruitTool(held),"Physical fruit must never become the clone's mirrored weapon")
+        held.ToolTip="Blox Fruit";assert(Wearables.isFruitTool(held))
+        held.Name="Dark Blade";held.ToolTip="Sword"
+        assert(not Wearables.isFruitTool(held),"Keep normal weapon mirroring")
+        held:Destroy()
         controller:refresh();controller:sync()
         assert(controller.entries[first]and controller.entries[second],"Keep distinct worn models even with identical names")
         local mirror=controller.entries[first].copy
@@ -44,6 +51,17 @@ return function(Wearables)
         local weld=Instance.new("Weld",handle);weld.Part0=torso;weld.Part1=handle
         local gameOnly=Wearables.new(real,source,clone,true);gameOnly:refresh()
         assert(gameOnly.entries[first]and not gameOnly.entries[hair],"A different avatar receives game gear, not the local player's Roblox accessories")
+        local race=hair:Clone();race.Name="DracoAccessory";race.Parent=real
+        race.Handle.Weld.Part0=torso
+        gameOnly:refresh();assert(gameOnly.entries[race],"Keep native race anatomy on an applied avatar clone")
+        local tail=item(2);tail.Name="KitsuneTail1"
+        gameOnly:refresh()
+        assert(not gameOnly.entries[tail],"A clone must not mirror the player's Kitsune tail")
+        local copy=real:Clone()
+        Wearables.stripFruitEffects(copy)
+        assert(not copy:FindFirstChild("KitsuneTail1")and real:FindFirstChild("KitsuneTail1"),"Strip fruit effects only from the clone")
+        assert(copy:FindFirstChild("AvatarHair"),"Keep avatar accessories when stripping fruit effects")
+        copy:Destroy()
         gameOnly:close()
     end)
     controller:close();real:Destroy();second:Destroy();source:Destroy();clone:Destroy()

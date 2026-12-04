@@ -13,6 +13,9 @@ local Equipment = require(script.Parent.Equipment)
 local FruitModels = require(script.Parent.FruitModels)
 local FruitArchive = require(script.Parent.FruitArchive)
 local AvatarVisualizer = require(script.Parent.AvatarVisualizer)
+local CharacterStates = require(script.Parent.CharacterStates)
+local KitsunePreview = require(script.Parent.KitsunePreview)
+local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local UI = {}
 
 function UI.start()
@@ -90,8 +93,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.45", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.45");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.53", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.53");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -153,13 +156,28 @@ function UI.start()
         return ((fruitModels.native[item.id] or fruitModels.archived[item.id]) and fruitModels.models[item.id]) or models[item.id]
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
     end
+    state.previewStates=CharacterStates.new(player)
+    state.previewStates.combat=KitsunePreview.new(player,function()
+        local snapshot=visualizer and visualizer.originalAppearance
+        local weapon=visualizer and visualizer.Weapon and visualizer.Weapon.prepared
+        return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model
+    end,tell)
     local abilities=NativeAbilities.new(state,player)
+    state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
+    state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
+    state.previewStates.restoreSlots=function()abilities:restoreStatePositions()end
     local equipment = Equipment.new(state, player, function(item)
         local source = sourceFor(item)
         if source then return source end
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
-    state.removeEquipment = function(id) equipment:remove(id) end
+    state.removeEquipment = function(id) abilities:removeSkin(id);equipment:remove(id) end
+    local function applyKitsuneSkin(item)
+        local permanent=Catalog.byId["374"]
+        local ok,why=abilities:equip(permanent,nil,item)
+        tell(ok and "Galaxy Kitsune: M1 / Z X C V F · local preview"or "Galaxy: "..tostring(why))
+        render()
+    end
     local function equip(item,unequip,variant)
         if unequip then
             local row=state.items[item.id]
@@ -169,10 +187,12 @@ function UI.start()
         end
         local ok, err, mode = equipment:equip(item,variant)
         local prefix=mode=="existing" and "Equipped existing Tool: "
+            or item.category=="Permanent"and mode=="ability"and "Local animation/VFX preview: "
             or mode=="hotbar"and "Added to hotbar / no 3D model: "
             or ((item.category=="Fruits" or item.isPhysicalFruit) and "Fruit equipped / checking animation: " or "Equipped local visual: ")
         local row=state.items[item.id]
         local animationError
+        if ok and row and row.tool then animationError=row.tool:GetAttribute("BloxCatalogStateError")end
         if ok and mode=="visual" and row and row.tool then
             local animationStatus=row.tool:GetAttribute("BloxCatalogAnimationStatus")
             if animationStatus=="Missing" then prefix="Fruit equipped / model has no idle animation: "
@@ -181,7 +201,7 @@ function UI.start()
         end
         tell(animationError or (ok and (prefix..item.name) or ("Equip unavailable: "..tostring(err))))
         if not ok then warn("[Blox Catalog] Equip unavailable: " .. tostring(err)) end
-        if ok and item.category=="Permanent"then
+        if ok and item.category=="Permanent"and mode=="existing"then
             local name=item.name:gsub("^Permanent%s+","")
             if name=="Dragon"and variant then name="Dragon ("..variant..")"end
             displayNotification("<Color=Green>Blox Fruit <"..name.."> activated!<Color=/>","EquipNotificationStatus")
@@ -773,13 +793,21 @@ function UI.start()
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
-            if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            local galaxyPermanent=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+            if flags.Icons then image(card, galaxyPermanent and KitsuneSkin.icon or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
-            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Stored copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
+            text(card, "Name", galaxyPermanent and "Permanent Galaxy Kitsune"or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
+            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", genuinePermanent and "Equip real"or stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                local galaxy=KitsuneSkin.supports(item)
+                local skinnedBase=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+                if galaxy then
+                    card.Metadata.Text..=" • ×"..stock.count
+                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyKitsuneSkin(item)end)
+                else
+                    text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
+                end
+                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -789,7 +817,7 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
@@ -963,6 +991,7 @@ function UI.start()
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
         if visualizer then visualizer.stop(false) end
+        state.previewStates:close()
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
@@ -997,7 +1026,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

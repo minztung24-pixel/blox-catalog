@@ -9,6 +9,8 @@ return function(Abilities)
     local character=assert(player.Character)
     local backpack=player:FindFirstChildOfClass("Backpack")
     local state={items={}}
+    local shown
+    state.previewStates={permanent=function(_,name)shown=name end,clearPermanent=function()shown=nil end}
     local original=Instance.new("Tool",backpack);original.Name="Real melee";original.ToolTip="Melee";original.RequiresHandle=false
     local fruit=Instance.new("Tool",backpack);fruit.Name="Real fruit";fruit.ToolTip="Blox Fruit";fruit.RequiresHandle=false
     local calls,closed={},0
@@ -29,6 +31,10 @@ return function(Abilities)
     function api:slot(tool)return tool==original and 1 or tool==fruit and 2 or nil end
     function api:close()closed+=1 end
     local binding=Abilities.new(state,player,function()return api end)
+    local stateTool=Instance.new("Tool",backpack);stateTool.Name="Awakening";stateTool:SetAttribute("BloxCatalogState",true)
+    binding:snapshotStatePositions();binding:placeStateTool(stateTool,5)
+    assert(calls[#calls].tool==stateTool and calls[#calls].slot==5,"State tools use native hotbar placement")
+    binding:restoreStatePositions();stateTool:Destroy()
     local first={id="1184",name="Death Step",category="Skills"}
     local second={id="1144",name="Dragon Breath",category="Skills"}
     local permanent={id="358",name="Permanent Control",category="Permanent"}
@@ -43,12 +49,14 @@ return function(Abilities)
         assert(binding:equip(second))
         assert(not proxy.Parent and state.items[first.id].tool==nil and calls[#calls].slot==1)
         assert(binding:equip(permanent))
+        assert(shown=="Control-Control","Permanent state attaches to the selected local preview")
         local fruitProxy=state.items[permanent.id].tool
         assert(fruitProxy.Name=="Control-Control"and fruitProxy:GetAttribute("ItemId")==402 and fruitProxy.ToolTip=="Blox Fruit")
         assert(fruitProxy.Level.Value==600 and fruitProxy:GetAttribute("Level")==600,"Direct Permanent Equip also uses max mastery")
         assert(calls[#calls].slot==2 and state.items[second.id].tool.Parent==backpack)
         assert(not binding:equip({id="missing",category="Skills"}),"Unsupported metadata cannot fabricate a moveset")
         assert(binding:remove(permanent.id)and fruit.Parent==backpack and not fruitProxy.Parent)
+        assert(shown==nil,"Removing the local Permanent clears only its preview state")
         state.items[permanent.id].unlockAll=true;data.Lvl.V=300
         assert(binding:equip(permanent))
         local full=state.items[permanent.id].tool

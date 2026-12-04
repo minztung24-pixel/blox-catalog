@@ -1,4 +1,4 @@
--- Catalog v12.45 simulator. Snapshot place version 4632.
+-- Catalog v12.53 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -13,7 +13,6 @@ return {
 	{["id"] = "1421", ["name"] = "Diamond", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Diamond-Diamond", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://107963440655746", ["title"] = "", ["description"] = "Turns the user into diamond, enhancing defense and providing sharp attacks.", ["missing"] = {}, ["source"] = "ItemConfig:1421", ["iconRectOffset"] = {1, 609}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "452", ["isDefaultSkin"] = true},
 	{["id"] = "1417", ["name"] = "Dough", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Dough-Dough", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Provides sticky and flexible dough-based attacks.", ["missing"] = {}, ["source"] = "ItemConfig:1417", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
 	{["id"] = "1447", ["name"] = "Dragon", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon-Dragon", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:1447", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
-	{["id"] = "885", ["name"] = "Dragon (East)", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon (East)-Dragon (East)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:885", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "272", ["isDefaultSkin"] = true},
 	{["id"] = "884", ["name"] = "Dragon (West)", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon (West)-Dragon (West)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:884", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "289", ["isDefaultSkin"] = true},
 	{["id"] = "1425", ["name"] = "Eagle", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Eagle-Eagle", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://77505335507737", ["title"] = "", ["description"] = "Gives the user wings and bird-like attacks.", ["missing"] = {}, ["source"] = "ItemConfig:1425", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "406", ["isDefaultSkin"] = true},
 	{["id"] = "1394", ["name"] = "Flame", ["category"] = "Fruits", ["nameSource"] = "Display.Name", ["storageKey"] = "Flame-Flame", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://80555823838184", ["title"] = "", ["description"] = "Enables the user to control and create fire, forcing enemies to steer clear if they don't want to burn.", ["missing"] = {}, ["source"] = "ItemConfig:1394", ["iconRectOffset"] = {305, 153}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true},
@@ -136,6 +135,7 @@ return {
 	{["id"] = "452", ["name"] = "Diamond", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "DIAMONDSKINblue", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Uncommon", ["icon"] = "rbxassetid://107963440655746", ["title"] = "Diamond <Diamond>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:452", ["iconRectOffset"] = {457, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1421, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "1048", ["name"] = "Divine", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Divine Portal", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Divine <Portal>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1048", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "1049", ["isDefaultSkin"] = false},
 	{["id"] = "1049", ["name"] = "Divine", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "PORTALSKINdivine", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Legendary", ["icon"] = "rbxassetid://73607799898606", ["title"] = "Divine <Portal>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:1049", ["iconRectOffset"] = {153, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1048, ["isDefaultSkin"] = false, ["hiddenInCatalog"] = true},
+	{["id"] = "885", ["name"] = "Dragon (East)", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "Dragon (East)-Dragon (East)", ["idType"] = "PhysicalMoveset", ["gameCategory"] = "Blox Fruit", ["rarity"] = "Mythical", ["icon"] = "rbxassetid://73607799898606", ["title"] = "", ["description"] = "Transforms the user into a mighty dragon, allowing them to rule over the skies with scorching flames.", ["missing"] = {}, ["source"] = "ItemConfig:885", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["isPhysicalFruit"] = true, ["skinId"] = "272", ["isDefaultSkin"] = true, ["baseFruitId"] = "1447", ["baseFruitName"] = "Dragon"},
 	{["id"] = "406", ["name"] = "Eagle", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "FALCSKINeagle", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Common", ["icon"] = "rbxassetid://117543571365965", ["title"] = "Eagle <Eagle>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:406", ["iconRectOffset"] = {761, 1}, ["iconRectSize"] = {150, 150}, ["physicalId"] = 1425, ["isDefaultSkin"] = true, ["hiddenInCatalog"] = true},
 	{["id"] = "271", ["name"] = "Eclipse", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "WSTDSKINeclipse", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://99780179842020", ["title"] = "Eclipse <Dragon (West)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:271", ["iconRectOffset"] = {153, 761}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
 	{["id"] = "281", ["name"] = "Eclipse", ["category"] = "Fruit Skins", ["nameSource"] = "Display.Name", ["storageKey"] = "ESTDSKINeclipse", ["idType"] = "Skin", ["gameCategory"] = "Fruit Skin", ["rarity"] = "Premium", ["icon"] = "rbxassetid://126465832526701", ["title"] = "Eclipse <Dragon (East)>", ["description"] = "", ["missing"] = {}, ["source"] = "ItemConfig:281", ["iconRectOffset"] = {305, 609}, ["iconRectSize"] = {150, 150}, ["isDefaultSkin"] = false},
@@ -1099,7 +1099,99 @@ end
 return NativeEquip
 
 end)()
+local KitsuneSkin = (function()
+local Skin={}
+-- ItemConfig 1046.Skin.EquippedAdorneeSprite; Display.Sprite is the physical fruit.
+Skin.icon={icon="rbxassetid://78342233451690",iconRectOffset={609,1},iconRectSize={150,150}}
+function Skin.supports(item)
+    return item and item.id=="1042"and item.skinId=="1046"and item.baseFruitId=="1423"
+end
+function Skin.hotbar(frame)
+    local icon=assert(frame:FindFirstChild("Image"),"Missing native hotbar image")
+    local saved={Image=icon.Image,ImageRectOffset=icon.ImageRectOffset,ImageRectSize=icon.ImageRectSize}
+    local wanted={Image=Skin.icon.icon,ImageRectOffset=Vector2.new(table.unpack(Skin.icon.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(Skin.icon.iconRectSize))}
+    local connections={}
+    for property,value in pairs(wanted)do
+        icon[property]=value
+        table.insert(connections,icon:GetPropertyChangedSignal(property):Connect(function()
+            if icon[property]~=value then icon[property]=value end
+        end))
+    end
+    local closed=false
+    return function()
+        if closed then return end;closed=true
+        for _,connection in ipairs(connections)do connection:Disconnect()end
+        if icon.Parent then for property,value in pairs(saved)do icon[property]=value end end
+    end
+end
+function Skin.new(storage)
+    local fx=require(storage.FX)
+    local util=require(storage.Util)
+    local native=require(storage.Util.SkinVFX)
+    local owner=Instance.new("Folder")
+    owner.Name="BloxCatalogGalaxyPalette";owner:SetAttribute("BloxCatalogOwned",true)
+    local ok,message=pcall(function()
+        local palette=fx:WaitForChild("Kitsune").Red_Cutscene.VFXColor:Clone()
+        palette.Name="KitsuneFruitVFXColor";palette.Parent=owner
+        native.updateVFXFolder(palette,1046)
+        owner.Parent=workspace.CurrentCamera
+    end)
+    if not ok then owner:Destroy();error(message)end
+    local self={owner=owner}
+    function self:recolor(model)
+        util.SetParentOverrideWithColor(model,model.Parent,owner,"KitsuneFruitVFXColor",true)
+        util.SyncColorsOnChange(model,owner,"KitsuneFruitVFXColor")
+    end
+    function self:fox()
+        local model=fx:WaitForChild("RedKitsune").Kitsune:Clone()
+        local ok,why=pcall(function()
+            local definition=storage.Assets.SkinnedRigs.Transformations["Empyrean (Kitsune)-Empyrean (Kitsune)"]
+            for name,rule in pairs(require(definition).Galaxy)do
+                local part=assert(model:FindFirstChild(name),"Missing Galaxy body "..name)
+                for property,value in pairs(rule.Properties)do part[property]=value end
+                if rule.Children and rule.Children.SurfaceAppearance then
+                    for _,node in ipairs(part:GetChildren())do if node:IsA("SurfaceAppearance")then node:Destroy()end end
+                    local surface=definition.Rig[name].Galaxy:Clone();surface.Name="SurfaceAppearance";surface.Parent=part
+                end
+            end
+        end)
+        if not ok then model:Destroy();error(why)end
+        model:SetAttribute("BloxCatalogSkinId",1046)
+        return model
+    end
+    function self:payload(payload,tool)
+        payload=table.clone(payload)
+        if payload.player then payload.player=owner end
+        if payload.Player then payload.Player=owner end
+        payload.Tool=tool
+        return payload
+    end
+    function self:untransform(effect,payload)
+        -- Native Untransform derives its palette from a real Player, ignoring payload.Player.
+        local world=workspace._WorldOrigin;local before={}
+        for _,node in ipairs(world:GetChildren())do before[node]=true end
+        effect(payload)
+        for _,folder in ipairs(world:GetChildren())do if not before[folder]and folder:IsA("Folder")then
+            self:recolor(folder)
+            folder.DescendantAdded:Connect(function(node)
+                task.defer(function()
+                    if node.Parent then util.SetParentOverrideWithColor(node,node.Parent,owner,"KitsuneFruitVFXColor",true)end
+                end)
+            end)
+        end end
+    end
+    function self:close()
+        if self.closed then return end;self.closed=true
+        -- Let already emitted native effects finish without changing anyone's live palette.
+        game:GetService("Debris"):AddItem(owner,20)
+    end
+    return self
+end
+return Skin
+
+end)()
 local NativeAbilities = (function()
+local KitsuneSkin = KitsuneSkin
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -1198,6 +1290,7 @@ local function connect(player)
     function api:place(tool,slot)
         local deadline=os.clock()+2
         repeat
+            if self.closed then return false,"Native hotbar preview closed"end
             local row=rowFor(tool)
             if row then
                 if row.Slot~=slot then
@@ -1260,6 +1353,28 @@ function NativeAbilities.new(state,player,connector)
     function binding:hotbarFrame(tool)
         return api and api.frame and api:frame(tool)
     end
+    function binding:snapshotStatePositions()
+        if not api then api=(connector or connect)(player)end
+        if not self.statePositions then
+            self.statePositions={}
+            for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+                for _,real in ipairs(root:GetChildren())do if real:IsA("Tool")and not real:GetAttribute("BloxCatalogState")then
+                    local position=api:slot(real);if position then table.insert(self.statePositions,{tool=real,slot=position})end
+                end end
+            end
+        end
+    end
+    function binding:placeStateTool(tool,slot)
+        assert(tool:IsA("Tool")and slot>=5 and slot<=7 and slot%1==0,"Invalid state hotbar slot")
+        self:snapshotStatePositions()
+        local ok,message=api:place(tool,slot);assert(ok,message)
+    end
+    function binding:restoreStatePositions()
+        if api then for _,saved in ipairs(self.statePositions or {})do
+            if saved.tool.Parent then pcall(api.place,api,saved.tool,saved.slot)end
+        end end
+        self.statePositions=nil
+    end
     function binding:previewTool(tool,item)
         assert(tool:GetAttribute("BloxCatalogVisualWeapon"),"Only independent local weapon previews")
         if not api then api=(connector or connect)(player)end
@@ -1296,12 +1411,23 @@ function NativeAbilities.new(state,player,connector)
         if entry then return self:remove(entry.id)end
         return false
     end
+    function binding:skinEquipped(item)
+        local entry=self.slots[2]
+        return entry and entry.skinId==item.id or false
+    end
+    function binding:removeSkin(id)
+        local entry=self.slots[2]
+        if entry and entry.skinId==id then return self:remove(entry.id)end
+        return false
+    end
     function binding:remove(id)
         for slot,entry in pairs(self.slots)do if entry.id==id then
             if state.native and state.native.clearEquipped then
                 local ok,message=state.native:clearEquipped(entry.item);assert(ok,message)
             end
             self.slots[slot]=nil
+            if entry.item.category=="Permanent"and state.previewStates then state.previewStates:clearPermanent()end
+            if entry.hotbarCleanup then entry.hotbarCleanup()end
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
             if row and row.tool==entry.tool then row.tool=nil;row.equipped=false;row.ability=nil end
@@ -1316,10 +1442,15 @@ function NativeAbilities.new(state,player,connector)
         end end
         return false
     end
-    function binding:equip(item,variant)
+    function binding:equip(item,variant,skin)
+        if skin then
+            if item.id~="374"or not KitsuneSkin.supports(skin)then return false,"Unsupported Permanent skin"end
+            local stock=state.items[skin.id]
+            if not stock or stock.count<=0 then return false,"Add Galaxy to the inventory first"end
+        end
         local hotbarOnly,mode
         local ok,message=pcall(function()
-            if item.category=="Permanent"and state.native and state.native.ownsPermanent then
+            if not skin and item.category=="Permanent"and state.native and state.native.ownsPermanent then
                 local owned,native=state.native:ownsPermanent(item)
                 if owned then
                     self:removeCategory(item)
@@ -1356,7 +1487,7 @@ function NativeAbilities.new(state,player,connector)
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
-            if item.category=="Permanent"then
+            if not skin and item.category=="Permanent"then
                 local real=realTool(player,metadata)
                 if real then
                     humanoid:EquipTool(real)
@@ -1375,7 +1506,14 @@ function NativeAbilities.new(state,player,connector)
             tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
-            local entry={id=item.id,item=item,tool=tool,originals={}}
+            if skin then
+                tool:SetAttribute("BloxCatalogSkinId",1046)
+                tool:SetAttribute("BloxCatalogDisplayName","Permanent Galaxy Kitsune")
+                for _,name in ipairs({"IsGalaxy","IsRedMutant"})do
+                    local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
+                end
+            end
+            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -1386,12 +1524,18 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
+            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Galaxy hotbar unavailable"))end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
             if state.native and state.native.equipPreview then
                 local synced,why=state.native:equipPreview(item,metadata);assert(synced,why)
             end
             row.equipped=true
+            if item.category=="Permanent"and state.previewStates then
+                local rendered,why=pcall(state.previewStates.permanent,state.previewStates,metadata.name,tool,metadata.combat)
+                if not rendered then tool:SetAttribute("BloxCatalogStateError",tostring(why))end
+                if skin then assert(rendered,why)end
+            end
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
         return true,nil,mode or (hotbarOnly and "hotbar"or "ability")
@@ -1514,6 +1658,17 @@ end)()
 local Equipment = (function()
 local Equipment = {}
 
+function Equipment.correctHeldGrip(tool,item)
+    if not tool:GetAttribute("BloxCatalogOwned")or not (item.category=="Fruits"or item.isPhysicalFruit)
+        or (item.id~="1393"and item.id~="1423")then return end
+    local applied=tool:GetAttribute("BloxCatalogHeldLowering")or 0
+    if type(applied)~="number"or applied~=applied or math.abs(applied)>10 then applied=0 end
+    -- Bare ability names trigger the game's transformation camera on physical fruits.
+    tool.Name=item.name.." Fruit"
+    tool.Grip=tool.Grip-Vector3.new(0,applied,0)
+    tool:SetAttribute("BloxCatalogHeldLowering",nil)
+end
+
 function Equipment.allowsHotbarOnly(item)
     return (item.category=="Fruits"or item.isPhysicalFruit)and (item.id=="1428"or item.id=="1429")
 end
@@ -1606,6 +1761,7 @@ function Equipment.clone(source, item)
     tool.RequiresHandle = true; tool.CanBeDropped = false
     tool.Enabled = physicalFruit; tool.ManualActivationOnly = not physicalFruit
     tool:SetAttribute("BloxCatalogOwned", true); tool:SetAttribute("ItemId", tonumber(item.id))
+    Equipment.correctHeldGrip(tool,item)
     return tool
 end
 
@@ -1745,13 +1901,14 @@ function Equipment.controlMotion(tool,notify,play)
     return motion
 end
 
-function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
+function Equipment.fruitMotion(tool, notify, loadAnimation, timeout, creationEffect)
     assert(tool:GetAttribute("BloxCatalogOwned"),"Animate only catalog-owned clones")
     local native=Equipment.controlMotion(tool,notify)
     if native then return native end
     loadAnimation = loadAnimation or function(animator,animation)return animator:LoadAnimation(animation)end
     timeout = timeout or 8
     local rigs = {}
+    local creation=tostring(tool:GetAttribute("ItemId"))=="1426"and tool:FindFirstChild("Fruit")
     for _,node in ipairs(tool:GetDescendants()) do
         if node:IsA("AnimationController") then
             local idle=node.Parent:FindFirstChild("Idle") or node.Parent:FindFirstChild("Animation")
@@ -1784,7 +1941,9 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
         self.held=held
         self.epoch=(self.epoch or 0)+1
         if not held then
-            for _,rig in ipairs(rigs) do if rig.track then pcall(rig.track.Stop,rig.track,0.1) end end
+            for _,rig in ipairs(rigs) do if rig.track then
+                if rig.nativeEffect then rig.track:AdjustSpeed(0)else pcall(rig.track.Stop,rig.track,0.1)end
+            end end
             update();return
         end
         for _,rig in ipairs(rigs) do rig.ready=false end
@@ -1808,7 +1967,15 @@ function Equipment.fruitMotion(tool, notify, loadAnimation, timeout)
                         assert(rig.track.Length>0,"Animation track has no loaded data after timeout")
                         rig.track.Looped=true
                         rig.track.Priority=Enum.AnimationPriority.Idle
-                        rig.track:Play(0.1)
+                        if rig.nativeEffect and rig.track.IsPlaying then rig.track:AdjustSpeed(1)else rig.track:Play(0.1)end
+                        if creation and not rig.nativeEffect then
+                            local effect=creationEffect or require(game.ReplicatedStorage.EffectContainer.Creation.PhysicalFruit)
+                            if not active()then return end
+                            creation:SetAttribute("ClientEffectLoaded",nil)
+                            effect({Fruit=creation})
+                            rig.nativeEffect=true
+                            tool:SetAttribute("BloxCatalogNativeFruitVisuals","Creation.PhysicalFruit")
+                        end
                         rig.ready=true
                     end)
                     rig.busy=false
@@ -2036,6 +2203,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
         tool.Handle.CanCollide=false
         tool.Handle.CanTouch=false
         tool.Handle.Massless=true
+        Equipment.correctHeldGrip(tool,item)
         local collider=tool:FindFirstChild("BloxCatalogDropCollider")
         if collider then collider.CanCollide=false end
         local pickup=tool.Handle:FindFirstChild("BloxCatalogPickup")
@@ -4257,6 +4425,28 @@ return MotionPacks
 end)()
 local AvatarBody = (function()
 local AvatarBody={}
+
+local feet={LeftFoot=true,RightFoot=true,["Left Leg"]=true,["Right Leg"]=true}
+function AvatarBody.lowest(model,feetOnly)
+    local lowest
+    for _,part in ipairs(model:GetChildren())do
+        if part:IsA("BasePart")and part.Transparency<.99 and (not feetOnly or feet[part.Name])then
+            local cf,size=part.CFrame,part.Size
+            local extent=(math.abs(cf.RightVector.Y)*size.X+math.abs(cf.UpVector.Y)*size.Y+math.abs(cf.LookVector.Y)*size.Z)/2
+            local y=part.Position.Y-extent;lowest=lowest and math.min(lowest,y)or y
+        end
+    end
+    return lowest
+end
+function AvatarBody.plant(model,groundY)
+    local bottom=AvatarBody.lowest(model,true)
+    if bottom then model:PivotTo(model:GetPivot()+Vector3.new(0,groundY-bottom,0))end
+end
+
+function AvatarBody.combatTransform(childName,transform)
+    if childName=="Torso"or childName=="LowerTorso"or childName=="UpperTorso"then return transform.Rotation end
+    return transform
+end
 
 function AvatarBody.configure(description,humanoid)
     local native=humanoid:GetAppliedDescription()
@@ -6619,6 +6809,19 @@ return {new=createWeaponPickerLocal,thumbnail=renderWeaponThumbnail,picker=creat
 end)()
 local AvatarWearables = (function()
 local Wearables={}
+local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true}
+function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+function Wearables.isFruitTool(item)
+    return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
+end
+function Wearables.isFruitEffect(item)
+    return item:IsA("Model")and (item.Name:match("^KitsuneTail[123]$")or item.Name:match("^RefreshingKitsuneTail[123]$"))~=nil
+end
+function Wearables.stripFruitEffects(model)
+    for _,item in ipairs(model:GetDescendants())do
+        if Wearables.isFruitEffect(item)then item:Destroy()end
+    end
+end
 local bodyNames={HumanoidRootPart=true,Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
     ["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
     LeftUpperArm=true,LeftLowerArm=true,LeftHand=true,RightUpperArm=true,RightLowerArm=true,RightHand=true,
@@ -6686,7 +6889,8 @@ function Wearables.new(character,source,target,gameOnly)
         local seen={}
         for _,item in ipairs(character:GetChildren())do
             if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
-                and not item:FindFirstChildOfClass("Humanoid")and not(gameOnly and item:IsA("Accoutrement"))then
+                and not item:FindFirstChildOfClass("Humanoid")and not Wearables.isFruitEffect(item)
+                and not(gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item))then
                 local stamp,parts=signature(item)
                 local anchor
                 for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end
@@ -6746,6 +6950,11 @@ return Wearables
 end)()
 local CloneMovement = (function()
 local Movement={}
+function Movement.speed(running)return running and 36 or 18 end
+function Movement.travelTime(distance,speed)
+    if distance==0 then return 0 end
+    return speed>0 and distance/speed or math.huge
+end
 function Movement.hop(alpha,height)
     if alpha<=0 or alpha>=1 then return 0 end
     return 4*alpha*(1-alpha)*(height or 2.2)
@@ -6831,7 +7040,7 @@ function Movement.wander(api,character,model,root,offset)
                         if points and not self.closed and model.Parent then
                             local plan=Movement.plan(points,offset)
                             if plan.total<=35 then
-                                self.plan=plan;self.elapsed=0;self.speed=random:NextNumber(5.5,10)
+                                self.plan=plan;self.elapsed=0;self.speed=Movement.speed(false)
                                 self.jumpAt=plan.total>8 and random:NextInteger(1,4)==1 and .5 or nil
                                 break
                             end
@@ -6964,8 +7173,8 @@ function Actor.sitFrame(approach,seated,elapsed)
     blend=blend*blend*(3-2*blend)
     return frame,blend,elapsed<.7,elapsed>.2 and elapsed<.7
 end
-function Actor.departure(elapsed)
-    return elapsed<.7 and "Jumping"or elapsed<2.7 and "Leaving"or "Idle"
+function Actor.departure(elapsed,walkTime)
+    return elapsed<.7 and "Jumping"or elapsed<.7+(walkTime or 2)and "Leaving"or "Idle"
 end
 function Actor.loadAvatar(players,identity,character)
     local description=players:GetHumanoidDescriptionFromUserIdAsync(identity.userId)
@@ -7090,7 +7299,7 @@ function Actor.new(api,identity,onReady,onStop)
     model:SetAttribute("Team",profile.team)
     local native=realRoot:FindFirstChild("InfoBBG")
     Actor.attachInfo(model,native,profile,identity.displayName)
-    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,walkTime=Random.new():NextNumber(5,6),profile=profile}
+    local self={model=model,identity=identity,seat=seat,ownSeat=own,phase="Walking",elapsed=0,profile=profile}
     model:SetAttribute("DisplayName",identity.displayName)
     local links=api.buildLinks(model,root)
     local seatedPoses={}
@@ -7103,6 +7312,7 @@ function Actor.new(api,identity,onReady,onStop)
     local seatedFrame=seat.CFrame*own.CFrame:ToObjectSpace(realRoot.CFrame)
     local plan=CloneMovement.plan(points,groundOffset)
     local total=plan.total
+    self.walkTime=CloneMovement.travelTime(total,CloneMovement.speed(false))
     local wander=CloneMovement.wander(api,character,model,root,groundOffset)
     local connection,driver
     local worn=AvatarWearables.new(character,model,model,true)
@@ -7128,6 +7338,7 @@ function Actor.new(api,identity,onReady,onStop)
         self.exitElapsed=0;self.exitStart=root.CFrame
         self.exitAt=self.phase=="Walking"and math.clamp(total*self.elapsed/self.walkTime,0,total)or total
         self.exitDistance=math.min(6,self.exitAt)
+        self.exitWalkTime=math.max(.01,CloneMovement.travelTime(self.exitDistance,CloneMovement.speed(false)))
         self.phase="Jumping";model:SetAttribute("Phase",self.phase)
         return true
     end
@@ -7150,25 +7361,26 @@ function Actor.new(api,identity,onReady,onStop)
             speed=walking and (lastWalk.Position-seatedFrame.Position).Magnitude/.72 or 0
         end
         if phase=="Walking"then
-            local jump=CloneMovement.hop((self.elapsed-.9)/.65,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/.65,2.2)
+            local duration=math.min(.65,self.walkTime*.2)
+            local jump=CloneMovement.hop((self.elapsed-self.walkTime*.16)/duration,2.2)+CloneMovement.hop((self.elapsed-self.walkTime*.55)/duration,2.2)
             frame+=Vector3.new(0,jump,0);airborne=jump>.01
         end
         if self.exitElapsed then
-            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed);alpha=0
-            local travel=math.clamp((self.exitElapsed-.7)/2,0,1)*self.exitDistance
+            self.exitElapsed+=dt;phase=Actor.departure(self.exitElapsed,self.exitWalkTime);alpha=0
+            local travel=math.clamp((self.exitElapsed-.7)/self.exitWalkTime,0,1)*self.exitDistance
             local destination=walkFrame(self.exitAt-travel)*CFrame.Angles(0,math.pi,0)
             if phase=="Jumping"then
                 local t=math.clamp(self.exitElapsed/.7,0,1)
                 frame=self.exitStart:Lerp(destination,t)+Vector3.new(0,4*t*(1-t)*2.2,0)
             else frame=destination end
-            walking=phase=="Leaving";speed=walking and self.exitDistance/2 or 0
+            walking=phase=="Leaving";speed=walking and self.exitDistance/self.exitWalkTime or 0
             airborne=phase=="Jumping"
             if phase=="Idle"then
                 wander:Start(frame)
                 frame,walking,speed,airborne=wander:Step(dt);phase=wander.phase
             end
         end
-        local nativePose=driver and driver:Step({grounded=not airborne,airState="jump",speed=speed,amount=walking and 1 or 0,running=phase=="Walking"})
+        local nativePose=driver and driver:Step({grounded=not airborne,airState="jump",speed=speed,amount=walking and 1 or 0,running=false})
         if walking and self.elapsed>dt then
             frame=CFrame.new(frame.Position)*root.CFrame.Rotation:Lerp(frame.Rotation,1-math.exp(-dt*14))
         end
@@ -7214,6 +7426,7 @@ local AvatarClones = (function()
 local AvatarBody = AvatarBody
 local AvatarWearables = AvatarWearables
 local TradeActor = TradeActor
+local CloneMovement = CloneMovement
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -8325,6 +8538,7 @@ local collapsed = false
 local restoreAfterRespawn = false
 local controllingClone = false
 local controlKeys = {}
+local cloneRunning=false
 local verticalSpeed = 0
 local grounded = true
 local walkClock = 0
@@ -8423,7 +8637,7 @@ end
 local movementKeys = {
 	Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D,
 	Enum.KeyCode.Up, Enum.KeyCode.Left, Enum.KeyCode.Down, Enum.KeyCode.Right,
-	Enum.KeyCode.Space,
+	Enum.KeyCode.Space,Enum.KeyCode.LeftControl,
 }
 
 local function stopControl()
@@ -8434,6 +8648,7 @@ local function stopControl()
 	end
 	if not controllingClone then return end
 	controllingClone = false
+	cloneRunning=false
 	ContextActionService:UnbindAction(controlAction)
 	RunService:UnbindFromRenderStep(controlRenderStep)
 	table.clear(controlKeys)
@@ -8462,6 +8677,7 @@ local function startControl()
 		return
 	end
 	controllingClone = true
+	cloneRunning=false
 	table.clear(controlKeys)
 	verticalSpeed = 0
 	grounded = true
@@ -8483,6 +8699,7 @@ local function startControl()
 		end
 		if inputState == Enum.UserInputState.Begin then
 			controlKeys[input.KeyCode] = true
+			if input.KeyCode==Enum.KeyCode.LeftControl then cloneRunning=not cloneRunning end
 			if input.KeyCode == Enum.KeyCode.Space and controlKeys[input.KeyCode] then
 				jumpRequested = true
 				jumpRequestedAt = os.clock()
@@ -8541,13 +8758,11 @@ local function updateCloneMovement(dt)
 		- ((controlKeys[Enum.KeyCode.S] or controlKeys[Enum.KeyCode.Down]) and 1 or 0)
 	local direction = forward * z + right * x
 	if direction.Magnitude > 1 then direction = direction.Unit end
-	-- Read the live Humanoid value every frame. Speed boosts and slowdowns can
-	-- change while the clone is already being controlled.
-	local speed = math.max(0, pose.humanoid.WalkSpeed)
+	local speed = CloneMovement.speed(cloneRunning)
 	local roundedSpeed = math.floor(speed * 10 + 0.5) / 10
 	if displayedWalkSpeed ~= roundedSpeed then
 		displayedWalkSpeed = roundedSpeed
-		controlButton.Text = ("Bản sao: BẬT  |  WalkSpeed %g"):format(roundedSpeed)
+		controlButton.Text = ("Bản sao: %s %g | Ctrl đổi"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
 	end
 	local parameters = RaycastParams.new()
 	parameters.FilterType = Enum.RaycastFilterType.Exclude
@@ -8678,6 +8893,7 @@ local function updateCloneMovement(dt)
 			(verticalSpeed > 0 or os.clock() < pose.jumpUntil)) and "jump" or "fall") or nil
 		motion.verticalSpeed = verticalSpeed
 		motion.speed = actualSpeed
+		motion.running=cloneRunning
 		motion.holdingLimb = pose.holdingLimb
 		integrationState.CloneMotion = motion
 	end
@@ -8785,6 +9001,7 @@ end
 
 local function prepareCopy(copy)
 	copy.Name = "Ban_Sao_Cuc_Bo"
+    AvatarWearables.stripFruitEffects(copy)
 	for _, descendant in ipairs(copy:GetDescendants()) do
 		if descendant:IsDescendantOf(copy) then
 			if descendant:IsA("LuaSourceContainer")
@@ -8950,7 +9167,8 @@ end
 local function equippedTool(character)
 	if not character then return nil end
 	for _, item in ipairs(character:GetChildren()) do
-		if item:IsA("Tool") and item:FindFirstChildWhichIsA("BasePart", true) then return item end
+		if item:IsA("Tool") and not AvatarWearables.isFruitTool(item)
+            and item:FindFirstChildWhichIsA("BasePart", true) then return item end
 	end
 	return nil
 end
@@ -9105,16 +9323,16 @@ local function syncClonePose()
 	pose.holdingLimb = pose.holdingWeapon and
 		(pose.character:FindFirstChild("LeftGrip", true) and "LeftArm" or "RightArm") or nil
 	local nativePlain = false
-	local packPlain = controllingClone and pose.source.Name ~= "BloxCatalogVisualBodyDisplay"
+	local packPlain = controllingClone
 		and pose.humanoid.RigType == Enum.HumanoidRigType.R15
 		and type(integrationState) == "table" and integrationState.adidasActive == true
-	if controllingClone and pose.source.Name ~= "BloxCatalogVisualBodyDisplay"
+	if controllingClone and (game.GameId==994732206 or pose.source.Name ~= "BloxCatalogVisualBodyDisplay")
 		and not packPlain
 		and type(integrationState) == "table"
 		and type(integrationState.CreateCloneClipDriver) == "function" then
 		if not pose.cloneDriver then
 			local rig = pose.humanoid.RigType.Name
-			pose.cloneDriver = integrationState.CreateCloneClipDriver(clone, pose.source,
+            pose.cloneDriver = integrationState.CreateCloneClipDriver(clone, game.GameId==994732206 and pose.character or pose.source,
 				rig, function() return poseMirror == pose and controllingClone end)
 		end
 		nativePlain = pose.cloneDriver:Step(integrationState.CloneMotion)
@@ -9715,6 +9933,914 @@ end
 return AvatarClones
 
 end)()
+local KitsunePreview = (function()
+local AvatarWearables = AvatarWearables
+local AvatarBody = AvatarBody
+local Preview={}
+Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
+function Preview.hideAppearance(model,saved,transformed)
+    if not model then return end
+    for _,node in ipairs(model:GetDescendants())do
+        local property,value
+        if node:IsA("BasePart")and (transformed or not node:FindFirstAncestorWhichIsA("Tool"))then
+            local fruit=false;local parent=node.Parent
+            while parent and parent~=model do
+                if AvatarWearables.isFruitEffect(parent)then fruit=true;break end
+                parent=parent.Parent
+            end
+            if transformed or not fruit then property,value="LocalTransparencyModifier",1 end
+        elseif transformed and (node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light"))then
+            property,value="Enabled",false
+        end
+        if property then
+            if not saved[node]then saved[node]={property,node[property]}end
+            node[property]=value
+        end
+    end
+end
+function Preview.restoreAppearance(saved)
+    for node,entry in pairs(saved)do if node.Parent then node[entry[1]]=entry[2]end end
+    table.clear(saved)
+end
+function Preview.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%5+1 end
+function Preview.place(model,root,frame)
+    model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
+end
+function Preview.displayFrame(character,source)
+    local root=character.HumanoidRootPart
+    local floor=source and source:GetAttribute("VisualFloorDistance")
+    if type(floor)=="number"then
+        local humanoid=character:FindFirstChildOfClass("Humanoid")
+        local distance=humanoid.HipHeight+root.Size.Y/2
+        if humanoid.RigType==Enum.HumanoidRigType.R6 then
+            local leg=character:FindFirstChild("Left Leg");distance+=leg and leg.Size.Y or 2
+        end
+        return root.CFrame*CFrame.new(0,floor-distance,0)
+    end
+    local shown=source and source:FindFirstChild("HumanoidRootPart")
+    return shown and shown.CFrame or root.CFrame
+end
+function Preview.aim(frame,goal,distance,planar)
+    local delta=goal-frame.Position
+    if planar then delta=Vector3.new(delta.X,0,delta.Z)end
+    if delta.Magnitude<1 or delta.Magnitude~=delta.Magnitude then delta=frame.LookVector*distance
+        if planar then delta=Vector3.new(delta.X,0,delta.Z)end
+    end
+    if delta.Magnitude<.01 then delta=Vector3.new(0,0,-1)end
+    return frame.Position+delta.Unit*math.min(math.max(delta.Magnitude,1),distance)
+end
+function Preview.gauge(value)
+    local stage=value>200/3 and 2 or value>100/3 and 1 or 0
+    return stage+1,math.clamp((value-stage*100/3)/(100/3),0,1),stage
+end
+function Preview.advanceMeter(value,elapsed,transformed)
+    return math.clamp(value+(transformed and 0 or elapsed/3),0,100)
+end
+Preview.meterCost={M1=1.5,Z=10,X=12.5,C=15,F=10,V=30}
+function Preview.cooldown(metadata,key,tool,character,transformed)
+    if key=="M1"then return .3 end
+    local base=metadata and metadata.Cooldown and metadata.Cooldown[key]
+    if type(base)=="function"then base=base(tool)end
+    assert(type(base)=="number"and base>=0,"Missing native Kitsune cooldown: "..key)
+    local reduction=(character:GetAttribute("FruitCooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
+        +(character:GetAttribute("Fruit"..key.."Cooldown")or 0)
+    return base*1.5*(tool:GetAttribute("Cooldown"..key)or 1)*math.clamp(1-reduction,0,1)
+        *(transformed and key~="V"and .75 or 1)
+end
+function Preview.payload(player,root,goal,transformed)
+    local origin=root.Position
+    if (goal-origin).Magnitude<.0001 then goal=origin+root.CFrame.LookVector*40 end
+    local direction=(goal-origin).Unit
+    goal=origin+direction*math.min((goal-origin).Magnitude,90)
+    return {player=player,hrp=root,originPos=origin,goalPos=goal,transformed=transformed,
+        index=1,raycastHitSomething=false,timeUntilImpact=.35,victimDetonateDelay=.6,
+        fireDamageFor=2,delayUntilExplosion=.6,dashFor=.5,dashOriginPos=origin,dashTargetPos=goal}
+end
+function Preview.new(player,sourceFor,notify)
+    local self={tracks={},workers={},holds={},proxies={},connections={},hidden={},cooldowns={},durations={},uiSaved={},inputHeld={},epoch=0,comboIndex=0,lastM1=-math.huge,meter=0}
+    local storage=game:GetService("ReplicatedStorage")
+    local input=game:GetService("UserInputService")
+    local actions=game:GetService("ContextActionService")
+    local run=game:GetService("RunService")
+    local action="BloxCatalogKitsunePreview_"..game:GetService("HttpService"):GenerateGUID(false)
+    local effects={}
+    function self:displayCharacter()return self.render or sourceFor()or player.Character end
+    local function saveUI(node,property,value)
+        local saved=self.uiSaved[node]
+        if not saved then saved={};self.uiSaved[node]=saved end
+        if saved[property]==nil then saved[property]=node[property]end
+        node[property]=value
+    end
+    local function restoreUI()
+        for node,properties in pairs(self.uiSaved)do if node.Parent then for key,value in pairs(properties)do node[key]=value end end end
+        table.clear(self.uiSaved)
+    end
+    function self:updateTailState()
+        local state=tostring(self.transformed==true)
+        if state~=self.tailState and self.onStateChanged then
+            self.tailState=state;self.onStateChanged(3,true,self.transformed==true)
+        end
+    end
+    function self:updateUI(now)
+        if not self.tool then return end
+        self.tool:SetAttribute("BloxCatalogTailMeter",self.meter)
+        local pg=player:FindFirstChildOfClass("PlayerGui");local main=pg and pg:FindFirstChild("Main")
+        local skills=main and main:FindFirstChild("Skills");local rows=skills and skills:FindFirstChild(self.tool.Name)
+        if rows then for key,deadline in pairs(self.cooldowns)do
+            local row=rows:FindFirstChild(key);local charging=deadline==math.huge
+            local remaining=charging and self.durations[key]or math.max(0,deadline-now)
+            local fill=row and row:FindFirstChild("Cooldown")
+            if fill then saveUI(fill,"Size",UDim2.new(remaining/math.max(.001,self.durations[key]),0,1,-1))end
+            local label=row and row:FindFirstChild("Key")
+            if label and label:IsA("TextLabel")then
+                saveUI(label,"TextScaled",true)
+                saveUI(label,"Text",charging and "["..key.."] Giữ"or remaining>0 and ("["..key.."] %.1fs"):format(remaining)or "["..key.."]")
+            end
+        end end
+        local tails,fraction,stage=Preview.gauge(self.meter)
+        local meter=skills and skills:FindFirstChild("Rage")
+        if meter then
+            saveUI(meter,"Text",tails==1 and "1 Tail"or tails.." Tails")
+            if meter:FindFirstChild("Bar")then
+                saveUI(meter.Bar,"Size",UDim2.new(fraction,0,.2,0))
+                saveUI(meter.Bar,"BackgroundColor3",self.meter>=100 and not self.transformed and Color3.fromHSV(now%3/3,1,1)or Color3.new(0,stage/2,1))
+            end
+            if meter:FindFirstChild("Black")then
+                saveUI(meter.Black,"BackgroundColor3",stage>0 and Color3.new(0,(stage-1)/2,1)or Color3.fromRGB(47,47,47))
+            end
+        end
+        self:updateTailState()
+    end
+    local function current()
+        return self.tool and self.tool.Parent==player.Character and not self.closed
+    end
+    local function report(message)
+        if self.tool then self.tool:SetAttribute("BloxCatalogCombatError",tostring(message))end
+        if notify then notify("Kitsune preview: "..tostring(message))end
+    end
+    local function worker(callback)
+        local thread
+        thread=task.defer(function()
+            local ok,message=pcall(callback)
+            self.workers[coroutine.running()]=nil
+            if not ok and not self.closed then report(message)end
+        end)
+        self.workers[thread]=true
+        return thread
+    end
+    local function emit(name,payload)
+        if self.skin then
+            payload=self.skin:payload(payload,self.tool)
+            if name=="M1Combo"then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
+        end
+        local epoch=self.epoch
+        task.defer(function()
+            local ok,message=pcall(function()
+            if not current()or self.epoch~=epoch then return end
+            if not effects[name]then
+                local kit=storage:FindFirstChild("EffectContainer")
+                kit=kit and kit:FindFirstChild("Kitsune")
+                effects[name]=require(assert(kit and kit:FindFirstChild(name),"Missing native FX "..name))
+            end
+            if current()and self.epoch==epoch then
+                if self.skin and name=="Untransform"then self.skin:untransform(effects[name],payload)
+                else effects[name](payload)end
+            end
+            end)
+            if not ok and current()and self.epoch==epoch then report(message)end
+        end)
+    end
+    local function restoreHidden()
+        Preview.restoreAppearance(self.hidden)
+    end
+    local function destroyRender()
+        restoreHidden()
+        for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
+        table.clear(self.tracks)
+        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil
+        if self.render then
+            if self.borrowed then
+                self.render:SetAttribute("BloxCatalogCombatPose",nil)
+                self.render:SetAttribute("BloxCatalogCombatFrame",nil)
+            else self.render:Destroy()end
+            self.render=nil
+        end
+        self.borrowed=nil;self.renderRoot=nil
+        self.animator=nil
+    end
+    local function hideSource()
+        if self.borrowed then return end
+        local source,gear=sourceFor();source=source or player.Character
+        Preview.hideAppearance(source,self.hidden,self.transformed)
+        if self.transformed then
+            if player.Character~=source then Preview.hideAppearance(player.Character,self.hidden,true)end
+            Preview.hideAppearance(gear,self.hidden,true)
+        end
+    end
+    local function makeRender()
+        destroyRender()
+        local source=sourceFor()or player.Character
+        local model
+        if self.transformed then
+            model=self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
+        elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"then
+            model=source;self.borrowed=true;model:SetAttribute("BloxCatalogCombatPose",true)
+        else
+            local flag=source.Archivable;source.Archivable=true
+            model=source:Clone();source.Archivable=flag
+            AvatarWearables.stripFruitEffects(model)
+        end
+        if not self.borrowed then
+        model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
+        local collection=game:GetService("CollectionService")
+        local tagged=model:GetDescendants();table.insert(tagged,model)
+        for _,node in ipairs(tagged)do for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end
+        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
+        assert(root,"Kitsune visual has no root")
+        for _,node in ipairs(model:GetDescendants())do
+            if node:IsA("LuaSourceContainer")or node:IsA("Tool")or node:IsA("RemoteEvent")or node:IsA("UnreliableRemoteEvent")or node:IsA("RemoteFunction")
+                or node:IsA("Sound")or node:IsA("BillboardGui")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")then node:Destroy()
+            elseif node:IsA("JointInstance")or node:IsA("WeldConstraint")or node:IsA("NoCollisionConstraint")then
+                if not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(model)or not node.Part1:IsDescendantOf(model)then node:Destroy()end
+            elseif node:IsA("BasePart")then
+                node.Anchored=self.transformed or node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
+                node.Massless=true;node.LocalTransparencyModifier=0
+            end
+        end
+        end
+        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
+        assert(root,"Kitsune visual has no root")
+        local controller=model:FindFirstChildOfClass("Humanoid")or model:FindFirstChildOfClass("AnimationController")
+        if not controller then controller=Instance.new("AnimationController",model)end
+        if controller:IsA("Humanoid")then controller.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
+        local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
+        if not self.borrowed then model.PrimaryPart=root;model.Parent=workspace.CurrentCamera end
+        self.render,self.renderRoot,self.animator=model,root,animator
+        if self.transformed then
+            model:SetAttribute("VisualFloorDistance",root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
+        end
+        local frame=Preview.displayFrame(player.Character,self.transformed and model or source)
+        if self.borrowed then model:SetAttribute("BloxCatalogCombatFrame",frame)else Preview.place(model,root,frame)end
+        if not self.transformed then
+            local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
+            local sourceAnimator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+            local count=0
+            for _,track in ipairs(sourceAnimator and sourceAnimator:GetPlayingAnimationTracks()or {})do
+                if track.Looped and track.Priority.Value<=Enum.AnimationPriority.Movement.Value then
+                    local animation=track.Animation:Clone();local copy=animator:LoadAnimation(animation)
+                    copy.Looped=true;copy.Priority=track.Priority;copy:Play(0,track.WeightCurrent,track.Speed)
+                    copy.TimePosition=track.TimePosition;count+=1
+                    self.tracks["base"..count]={animation=animation,track=copy}
+                end
+            end
+            if count==0 then
+                local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://15518774250"
+                local copy=animator:LoadAnimation(animation);copy.Looped=true;copy.Priority=Enum.AnimationPriority.Idle;copy:Play(0)
+                self.tracks.base={animation=animation,track=copy}
+            end
+        end
+        hideSource()
+    end
+    local function play(name,looped)
+        if self.skin and self.transformed then
+            local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",
+                KitsuneCCharge="RedKitsuneCChargeTransformed",KitsuneCFire="RedKitsuneCReleaseTransformed",
+                KitsuneXForward="RedFullKitsuneDashForward",KitsuneXUpward="RedKitsuneJump",KitsuneXLand="RedKitsuneGround",
+                KitsuneFDash="RedFullKitsuneDashForward",KitsuneFSlash="RedKitsuneM1_5"})[name]
+            if not red and name:match("^KitsuneM1_")then red="Red"..name end
+            if red then name=red end
+        end
+        if not self.render then makeRender()end
+        local entry=self.tracks[name]
+        if not entry then
+            local source=storage.Storage.Anims:FindFirstChild(name,true)
+            assert(source and source:IsA("Animation"),"Missing native animation "..name)
+            local animation=source:Clone()
+            local track=self.animator:LoadAnimation(animation)
+            entry={animation=animation,track=track};self.tracks[name]=entry
+        end
+        if self.activeTrack~=entry.track then
+            if self.activeTrack then self.activeTrack:Stop(.08)end
+            self.activeTrack=entry.track
+        end
+        entry.track.Looped=looped==true;entry.track.Priority=looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action4
+        if not looped then self.idleName=nil end
+        entry.track:Play(.08)
+        self.tool:SetAttribute("BloxCatalogCombatAnimation",name)
+        return entry.track
+    end
+    local function later(delay,callback)
+        local tool,epoch=self.tool,self.epoch
+        local thread
+        thread=task.delay(delay,function()
+            self.workers[coroutine.running()]=nil
+            if not current()or self.tool~=tool or self.epoch~=epoch then return end
+            local ok,message=pcall(callback);if not ok then report(message)end
+        end)
+        self.workers[thread]=true
+    end
+    local function makeProxy()
+        local model=Instance.new("Model");model.Name="BloxCatalogKitsuneDash";model:SetAttribute("BloxCatalogOwned",true)
+        local root=Instance.new("Part",model);root.Name="HumanoidRootPart";root.CFrame=self.renderRoot.CFrame
+        root.Anchored=true;root.Transparency=1;root.CanCollide=false;root.CanTouch=false;root.CanQuery=false
+        local humanoid=Instance.new("Humanoid",model);humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+        model.Parent=workspace.CurrentCamera;self.proxies[model]=true;self.dashRoot=root
+        return model,root
+    end
+    local function finishProxy(model)
+        if self.dashRoot and self.dashRoot.Parent==model then self.dashRoot=nil end
+        self.proxies[model]=nil;model:Destroy()
+    end
+    local function dash(goal,duration)
+        local model,root=makeProxy()
+        game:GetService("TweenService"):Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{
+            CFrame=CFrame.lookAt(goal,goal+self.renderRoot.CFrame.LookVector)}):Play()
+        later(duration+.5,function()finishProxy(model)end)
+    end
+    function self:releaseCharge(key)
+        local charge=self.charge
+        if not charge or charge.key~=key then return false end
+        self.charge=nil
+        local now=os.clock();self.cooldowns[key]=now+self.durations[key]
+        self.busyUntil=now+.85;self.activeUntil=now+1.2
+        local ok,message=pcall(charge.release)
+        if not ok then report(message)end
+        return ok
+    end
+    local function charge(key,held,tapDelay,release)
+        local entry={key=key,release=release};self.charge=entry
+        self.cooldowns[key]=math.huge;self.busyUntil=math.huge;self.activeUntil=math.huge
+        later(held and self.inputHeld[key]and 12 or tapDelay,function()
+            if self.charge==entry then self:releaseCharge(key)end
+        end)
+    end
+    function self:cast(key,held)
+        if not current()or not Preview.keys[key]then return false end
+        local now=os.clock()
+        if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
+        if key=="V"and not self.transformed and self.meter<100 then
+            if notify then notify("Kitsune: cần đầy thanh đuôi để biến hình")end;return false
+        end
+        local duration=Preview.cooldown(self.metadata,key,self.tool,player.Character,self.transformed)
+        self.durations[key]=duration;self.cooldowns[key]=now+duration
+        local locked=key=="M1"and .3 or key=="V"and 1 or key=="X"and self.transformed and 1.4 or .85
+        self.busyUntil=now+locked;self.activeUntil=now+(key=="M1"and .65 or locked+.35)
+        worker(function()
+            if not current()then return end
+            if key=="V"then
+                self.transformed=not self.transformed;makeRender()
+                if self.transformed then self.meter=math.max(0,self.meter-Preview.meterCost.V)end
+                emit(self.transformed and "V"or "Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
+                if self.transformed then play("KitsuneIdle",true)end
+            else
+                if not self.render then makeRender()end
+                local root=self.renderRoot
+                local planar=key=="F"or key=="X"or key=="M1"or key=="Z"and self.transformed
+                local range=key=="M1"and 12 or key=="F"and 40 or key=="X"and 36 or 90
+                local goal=Preview.aim(root.CFrame,player:GetMouse().Hit.Position,range,planar)
+                local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+                params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
+                local hit=workspace:Raycast(root.Position,goal-root.Position,params)
+                if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
+                local flat=Vector3.new(goal.X-root.Position.X,0,goal.Z-root.Position.Z)
+                if flat.Magnitude>.01 then
+                    self.aimYaw=CFrame.lookAt(Vector3.zero,flat).Rotation
+                    Preview.place(self.render,root,CFrame.new(root.Position)*self.aimYaw)
+                end
+                local payload=Preview.payload(player,root,goal,self.transformed==true)
+                payload.raycastHitSomething=hit~=nil
+                local target=hit and hit.Instance:FindFirstAncestorOfClass("Model")
+                local landed=target and target:FindFirstChildOfClass("Humanoid")~=nil
+                -- shortcut: local contact grants meter; server damage scaling is unavailable in a visual preview.
+                local cost=self.transformed and key=="C"and 25 or Preview.meterCost[key]or 0
+                self.meter=math.clamp(self.meter+(landed and 5 or -cost),0,100)
+                local prefix=self.transformed and "Kitsune"or "CharKitsune"
+                if key=="M1"then
+                    self.comboIndex=Preview.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
+                    payload.index=self.comboIndex;payload.playerOnGround=true
+                    play(prefix.."M1_"..self.comboIndex)
+                    later(.1,function()emit("M1Combo",payload)end)
+                elseif key=="Z"then
+                    if self.transformed then
+                        play("KitsuneZSpinMiss");emit("ZTransformed",payload);dash(payload.goalPos,payload.dashFor)
+                    else
+                        local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                        play("CharKitsuneZCharge");emit("ZCharge",{player=player,hrp=root,holding=hold})
+                        charge(key,held,.3,function()
+                            hold.Value=false;play("CharKitsuneZFire")
+                            payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),false)
+                            for index=1,3 do local shot=table.clone(payload);shot.index=index;emit("Z",shot)end
+                            later(1,function()hold:Destroy()end)
+                        end)
+                    end
+                elseif key=="X"then
+                    if self.transformed then
+                        play("KitsuneXForward")
+                        local model,proxy=makeProxy()
+                        emit("XTransformed",{player=player,ID=2,Character=model,LookCF=proxy.CFrame,Distance=36,Duration=.4})
+                        later(.45,function()
+                            if not landed then finishProxy(model);return end
+                            play("KitsuneXUpward")
+                            local origin=proxy.Position
+                            emit("XTransformed",{player=player,ID=3,Character=model,
+                                RiseCF=CFrame.lookAt(origin,origin+Vector3.yAxis,Vector3.zAxis),
+                                FallCF=CFrame.lookAt(origin+Vector3.yAxis*12,origin,Vector3.zAxis),
+                                RiseDistance=12,FallDistance=12,RiseDuration=.25,FallDuration=.35,
+                                Timestamp=workspace:GetServerTimeNow(),Grounded=true})
+                            later(.65,function()
+                                play("KitsuneXLand");emit("XTransformed",{player=player,ID=4,CFrame=proxy.CFrame})
+                                finishProxy(model)
+                            end)
+                        end)
+                    else
+                        play("CharKitsuneXFire1")
+                        local delta=payload.goalPos-payload.originPos
+                        local direction=delta.Unit
+                        local points={}
+                        for index=0,3 do
+                            local position=payload.originPos+direction*delta.Magnitude*index/3
+                                +root.CFrame.RightVector*(index==1 and 3 or index==2 and -3 or 0)
+                            points[#points+1]=CFrame.lookAt(position,position+direction)
+                        end
+                        emit("X",{player=player,ID=2,DashPoints=points,DurationPer=.12})
+                        later(.5,function()emit("X",{player=player,ID=3,CFrame=points[#points]})end)
+                    end
+                elseif key=="C"then
+                    local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                    play(prefix.."CCharge")
+                    emit("CCharge",{player=player,hrp=root,holding=hold,transformed=self.transformed==true,cSkill=true,mutated=false})
+                    charge(key,held,.4,function()
+                        payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),self.transformed==true)
+                        hold.Value=false;play(prefix.."CFire");emit("C",payload)
+                        later(1,function()hold:Destroy()end)
+                    end)
+                elseif key=="F"then
+                    play(self.transformed and "KitsuneFDash"or "CharKitsuneFLeap")
+                    emit(self.transformed and "FTransformed"or "F",payload)
+                    dash(payload.goalPos,payload.dashFor)
+                    later(.5,function()play(prefix.."FSlash")end)
+                end
+            end
+            if current()then
+                self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
+                self.tool:SetAttribute("BloxCatalogCombatError",nil)
+            end
+        end)
+        return true
+    end
+    function self:stopRender()
+        self.epoch+=1
+        self.charge=nil;self.busyUntil=0;table.clear(self.inputHeld)
+        for key,deadline in pairs(self.cooldowns)do if deadline==math.huge then self.cooldowns[key]=os.clock()+self.durations[key]end end
+        for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;table.clear(self.holds)
+        for thread in pairs(self.workers)do pcall(task.cancel,thread)end;table.clear(self.workers)
+        for model in pairs(self.proxies)do model:Destroy()end;table.clear(self.proxies);self.dashRoot=nil
+        self.transformed=false;self.activeTrack=nil;destroyRender()
+        restoreUI()
+    end
+    function self:detach()
+        self:stopRender();actions:UnbindAction(action)
+        for _,connection in ipairs(self.connections)do connection:Disconnect()end;table.clear(self.connections)
+        self.tool=nil;self.onStateChanged=nil;self.tailState=nil;self.meter=0;self.skin=nil
+    end
+    function self:attach(tool,metadata,skin)
+        self:detach();self.tool=tool;self.metadata=metadata;self.skin=skin;self.closed=false;self.busyUntil=0;self.meter=100;table.clear(self.cooldowns)
+        assert(tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("BloxCatalogOwned"),"Only local ability previews")
+        actions:BindActionAtPriority(action,function(_,state,key)
+            if not current()or input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+            if key.UserInputType==Enum.UserInputType.MouseButton1 then
+                local mouse=input:GetMouseLocation()
+                for _,gui in ipairs(player.PlayerGui:GetGuiObjectsAtPosition(mouse.X,mouse.Y))do
+                    if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return Enum.ContextActionResult.Pass end
+                end
+            end
+            local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
+            if state==Enum.UserInputState.Begin then self.inputHeld[name]=true;self:cast(name,true)
+            elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then self.inputHeld[name]=nil;self:releaseCharge(name)end
+            return Enum.ContextActionResult.Sink
+        end,false,10001,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
+        table.insert(self.connections,tool.Unequipped:Connect(function()self:stopRender()end))
+        table.insert(self.connections,run.RenderStepped:Connect(function(dt)
+            local now=os.clock();self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)
+            if not current()then self:updateTailState();restoreUI();return end
+            self:updateUI(now)
+            if not self.render then return end
+            local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
+            if not current()or not root then self:stopRender();return end
+            local source=self.transformed and self.render or sourceFor()
+            if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
+            local frame=Preview.displayFrame(character,source)
+            if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
+            frame=self.dashRoot and self.dashRoot.Parent and self.dashRoot.CFrame or frame
+            if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
+            else Preview.place(self.render,self.renderRoot,frame)end
+            hideSource()
+            if os.clock()>(self.activeUntil or 0)then
+                if self.transformed and self.meter<=0 then
+                    self.transformed=false;makeRender();emit("Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
+                end
+                if self.transformed then
+                    local moving=root.AssemblyLinearVelocity.Magnitude>2
+                    local name=moving and "KitsuneRun"or "KitsuneIdle"
+                    if self.idleName~=name then self.idleName=name;play(name,true)end
+                else self.activeTrack=nil;destroyRender()end
+            end
+        end))
+        tool:SetAttribute("BloxCatalogLocalCombat",true)
+    end
+    function self:close()self:detach();self.closed=true end
+    return self
+end
+return Preview
+
+end)()
+local CharacterStates = (function()
+local KitsuneSkin = KitsuneSkin
+local States={}
+States.controls={
+    {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
+    {key="J",name="Aura",action="BoundActionBuso",order=3,offset=Vector2.new(107,107),ids={1445}},
+    {key="E",name="Instinct",action="BoundActionKen",order=4,offset=Vector2.new(0,107),ids={1458,1459}},
+    {key="R",name="Flash Step",action="BoundActionSoru",order=5,offset=Vector2.new(0,0),ids={1460}},
+}
+States.races={
+    {id=1461,name="Human",legacy="Human",ability="Last Resort"},
+    {id=1462,name="Rabbit",legacy="Mink",ability="Agility"},
+    {id=1463,name="Shark",legacy="Fishman",ability="Water Body"},
+    {id=1464,name="Angel",legacy="Skypiea",ability="Heavenly Blood"},
+    {id=1465,name="Ghoul",legacy="Ghoul",ability="Heightened Senses"},
+    {id=1466,name="Cyborg",legacy="Cyborg",ability="Energy Core"},
+    {id=1467,name="Draco",legacy="Draco",ability="Primordial Reign"},
+}
+States.stateIds={Awakening=1237,["Summon Sea Beast"]=1158,["Last Resort"]=1152,Agility=1153,
+    ["Water Body"]=1154,["Heavenly Blood"]=1155,["Heightened Senses"]=1179,["Energy Core"]=1196,["Primordial Reign"]=1263}
+function States.race(name)
+    for _,race in ipairs(States.races)do if race.name==name or race.legacy==name then return race end end
+end
+function States.statusTools(name)
+    local race=States.race(name)
+    return race and {"Awakening",race.ability,"Summon Sea Beast"}or {}
+end
+function States.missingControls(owned,added)
+    local result={}
+    for _,def in ipairs(States.controls)do
+        if not owned(def)and not (added and added[def.key])then table.insert(result,def)end
+    end
+    return result
+end
+
+local raceAccessories={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
+    GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco"}
+function States.isRaceAccessory(item)return raceAccessories[item.Name]~=nil end
+function States.startEmbers(root,effect,world)
+    local before={}
+    for _,node in ipairs(world:GetChildren())do before[node]=true end
+    local failure
+    local worker=task.spawn(function()
+        local ok,message=pcall(effect,{Root=root})
+        if not ok then failure=message end
+    end)
+    local self={folders={}}
+    for _,node in ipairs(world:GetChildren())do
+        if not before[node]and node:IsA("Folder")then
+            node.Name="BloxCatalogKitsuneEmbers";node:SetAttribute("BloxCatalogOwned",true)
+            table.insert(self.folders,node)
+        end
+    end
+    function self:close()
+        if self.closed then return end;self.closed=true
+        pcall(task.cancel,worker)
+        for _,folder in ipairs(self.folders)do folder:Destroy()end
+    end
+    if failure or #self.folders~=1 then
+        self:close();error(failure or "Native Kitsune embers did not create a visual container")
+    end
+    return self
+end
+function States.attachment(weld,character)
+    if not weld:IsA("JointInstance")or not weld.Part0 or not weld.Part1 then return end
+    if weld.Part0.Parent==character then return weld.Part0.Name,weld.C0,weld.C1 end
+    if weld.Part1.Parent==character then return weld.Part1.Name,weld.C1,weld.C0 end
+end
+local modules=setmetatable({},{__mode="k"})
+local function cached(node)
+    assert(node,"Native preview resource unavailable")
+    if modules[node]then return modules[node]end
+    local result
+    local worker=task.spawn(function()result=table.pack(pcall(require,node))end)
+    local deadline=os.clock()+3
+    while not result and os.clock()<deadline do task.wait(.03)end
+    if not result then pcall(task.cancel,worker);error("Native resource timed out: "..node.Name)end
+    assert(result[1],result[2]);modules[node]=result[2];return result[2]
+end
+function States.new(player)
+    local self={added={},tools={},stateSlots={},stateParents={},visuals={},hidden={},connections={},templates={},raceEpoch=0}
+    local storage=game:GetService("ReplicatedStorage")
+    local templateCache=storage:FindFirstChild("BloxCatalogRaceTemplates")
+    if not templateCache then
+        templateCache=Instance.new("Folder");templateCache.Name="BloxCatalogRaceTemplates"
+        templateCache:SetAttribute("BloxCatalogOwned",true);templateCache.Parent=storage
+    end
+    local function readTemplates()
+        table.clear(self.templates)
+        for _,copy in ipairs(templateCache:GetChildren())do
+            local name=raceAccessories[copy.Name];local body=copy:GetAttribute("RaceBody")
+            local c0,c1=copy:GetAttribute("RaceC0"),copy:GetAttribute("RaceC1")
+            if name and type(body)=="string"and typeof(c0)=="CFrame"and typeof(c1)=="CFrame"then
+                self.templates[name]=self.templates[name]or {}
+                table.insert(self.templates[name],{copy=copy,body=body,c0=c0,c1=c1,version=copy:GetAttribute("RaceVersion")or 1})
+            end
+        end
+    end
+    readTemplates()
+    local function contextParents()
+        local pg=player:FindFirstChildOfClass("PlayerGui")
+        local main=pg and pg:FindFirstChild("Main")
+        local hud=main and main:FindFirstChild("BottomHUDList")
+        local mobile=pg and pg:FindFirstChild("MobileContextButtons")
+        return hud and hud:FindFirstChild("UniversalContextButtons"),mobile and mobile:FindFirstChild("ContextButtonFrame")
+    end
+    function self:owns(def)
+        local desktop,mobile=contextParents()
+        if desktop and desktop:FindFirstChild(def.action)or mobile and mobile:FindFirstChild(def.action)then return true end
+        local serviceNode=storage:FindFirstChild("ItemReplicationService")
+        local ok,service=pcall(cached,serviceNode)
+        if ok then for _,id in ipairs(def.ids or {})do
+            if service:ReadItem(service.KEYS.IS_OWNED,id,nil)==true then return true end
+        end end
+        return false
+    end
+    function self:missing()return States.missingControls(function(def)return self:owns(def)end,self.added)end
+    function self:addControl(def)
+        if self:owns(def)or self.added[def.key]then return false end
+        local parent=contextParents();assert(parent,"Wait for the native hotbar")
+        local controllers=storage:FindFirstChild("Controllers")
+        local ui=controllers and controllers:FindFirstChild("UI")
+        local mobile=ui and ui:FindFirstChild("MobileUIController")
+        local template=mobile and mobile:FindFirstChild("UniversalContextButtonTemplate")
+        assert(template,"Native context-button template unavailable")
+        local button=template:Clone();button.Name="BloxCatalogContext_"..def.key
+        button:SetAttribute("BloxCatalogOwned",true);button.LayoutOrder=def.order
+        local icon=assert(button:FindFirstChild("Icon",true));icon.Image="rbxassetid://16930268184"
+        icon.ImageRectSize=Vector2.new(107,107);icon.ImageRectOffset=def.offset;icon.Size=UDim2.fromScale(.65,.6)
+        local label=assert(button:FindFirstChild("Label",true));label.Text=def.key
+        label.AnchorPoint=Vector2.new(.5,1);label.Position=UDim2.fromScale(.5,1)
+        local target=button:IsA("GuiButton")and button or button:FindFirstChildWhichIsA("GuiButton",true)
+        if target then table.insert(self.connections,target.Activated:Connect(function()
+            button:SetAttribute("Selected",not button:GetAttribute("Selected"))
+            local glow=button:FindFirstChild("SelectedGlow",true)
+            if glow and glow:IsA("ImageLabel")then glow.ImageTransparency=button:GetAttribute("Selected")and 0 or 1 end
+        end))end
+        button.Visible=true;button.Parent=parent;self.added[def.key]=button
+        return true
+    end
+    function self:addMissing()
+        local count=0
+        for _,def in ipairs(self:missing())do if self:addControl(def)then count+=1 end end
+        return count
+    end
+    function self:currentRace()
+        if self.selected then return self.selected end
+        local data=player:FindFirstChild("Data");local race=data and data:FindFirstChild("Race")
+        return States.race(race and race.Value or "Human")
+    end
+    function self:addState(slot)
+        assert(not self.closed,"State preview closed")
+        assert(slot>=5 and slot<=7 and slot%1==0,"State slots are 5, 6, 7")
+        if self.snapshotSlots then self.snapshotSlots()end
+        local backpack=assert(player:FindFirstChildOfClass("Backpack"),"Wait for Backpack")
+        local name=States.statusTools(self:currentRace().name)[slot-4]
+        local old=self.stateSlots[slot]
+        if old and old.Parent and old.Name==name then return false end
+        if old and old:GetAttribute("BloxCatalogState")then
+            old:Destroy();local index=table.find(self.tools,old);if index then table.remove(self.tools,index)end
+        end
+        if not self.stateStash then
+            self.stateStash=Instance.new("Folder",player:FindFirstChildOfClass("PlayerGui"));self.stateStash.Name="BloxCatalogStateStash"
+        end
+        if slot==6 then
+            for _,root in pairs({backpack,player.Character})do for _,tool in ipairs(root:GetChildren())do
+                if tool:IsA("Tool")and tool.Name~=name then
+                    for _,race in ipairs(States.races)do if tool.Name==race.ability and not tool:GetAttribute("BloxCatalogState")then
+                        self.stateParents[tool]=self.stateParents[tool]or tool.Parent;tool.Parent=self.stateStash
+                    end end
+                end
+            end end
+        end
+        local tool=backpack:FindFirstChild(name)or player.Character and player.Character:FindFirstChild(name)or self.stateStash:FindFirstChild(name)
+        local owned=false
+        if not tool then
+            tool=Instance.new("Tool");tool.Name=name;tool.RequiresHandle=false;tool.CanBeDropped=false
+            tool.Enabled=false;tool.ManualActivationOnly=true;tool:SetAttribute("BloxCatalogOwned",true)
+            tool:SetAttribute("ItemId",assert(States.stateIds[name],"Unknown native state Tool"))
+            tool:SetAttribute("BloxCatalogState",true);table.insert(self.tools,tool);owned=true
+        end
+        tool.Parent=backpack
+        if self.placeTool then
+            local ok,message=pcall(self.placeTool,tool,slot)
+            if not ok then if owned then tool:Destroy()end;error(message)end
+        end
+        self.stateSlots[slot]=tool
+        if slot==6 and tool.Name~=self:currentRace().ability then return self:addState(6)end
+        return true
+    end
+    function self:addStateTools()
+        local count=0
+        for slot=5,7 do if self:addState(slot)then count+=1 end end
+        return count
+    end
+    function self:restoreRace(internal)
+        self.raceEpoch+=1
+        local projected=self.raceProjection
+        if projected and projected.node.Parent and projected.node.Value==projected.written then projected.node.Value=projected.original end
+        self.raceProjection=nil
+        local wings=self.wingProjection
+        if wings and wings.character.Parent and wings.character:GetAttribute("Accessory_DracoWings")==true then
+            wings.character:SetAttribute("Accessory_DracoWings",wings.original)
+        end
+        self.wingProjection=nil
+        for _,item in ipairs(self.visuals)do item:Destroy()end;table.clear(self.visuals)
+        for part,value in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=value end end
+        table.clear(self.hidden);self.selected=nil
+        if not internal and self.stateSlots[6]then self:addState(6)end
+    end
+    local function remember(character)
+        local groups={}
+        local transformed=character:FindFirstChild("RaceTransformed")
+        local version=transformed and transformed:IsA("BoolValue")and transformed.Value and 4 or 1
+        for _,item in ipairs(character:GetChildren())do
+            local race=raceAccessories[item.Name]
+            if race and not item:GetAttribute("BloxCatalogOwned")then
+                groups[race]=groups[race]or {};table.insert(groups[race],item)
+            end
+        end
+        for name,items in pairs(groups)do
+            local saved={}
+            for _,item in ipairs(items)do
+                local flag=item.Archivable;item.Archivable=true;local copy=item:Clone();item.Archivable=flag
+                for _,weld in ipairs(item:GetDescendants())do
+                    local body,c0,c1=States.attachment(weld,character)
+                    if body then
+                        for _,node in ipairs(copy:GetDescendants())do
+                            if node:IsA("LuaSourceContainer")or node:IsA("JointInstance")and
+                                (not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(copy)or not node.Part1:IsDescendantOf(copy))then node:Destroy()
+                            elseif node:IsA("BasePart")then node.Anchored=true;node.CanCollide=false;node.CanTouch=false end
+                        end
+                        copy:SetAttribute("RaceBody",body);copy:SetAttribute("RaceC0",c0);copy:SetAttribute("RaceC1",c1)
+                        copy:SetAttribute("RaceVersion",version)
+                        table.insert(saved,{copy=copy,body=body,c0=c0,c1=c1,version=version})
+                        break
+                    end
+                end
+                if #saved==0 or saved[#saved].copy~=copy then copy:Destroy()end
+            end
+            local previous=self.templates[name]or {};local previousVersion=previous[1]and previous[1].version or 0
+            if #saved>0 and (version>previousVersion or version==previousVersion and #saved>=#previous)then
+                for _,old in ipairs(self.templates[name]or {})do old.copy:Destroy()end
+                for _,entry in ipairs(saved)do entry.copy.Parent=templateCache end
+                self.templates[name]=saved
+            else
+                for _,entry in ipairs(saved)do entry.copy:Destroy()end
+            end
+        end
+    end
+    function self:scanRaces()
+        readTemplates()
+        for _,other in ipairs(game:GetService("Players"):GetPlayers())do if other.Character then remember(other.Character)end end
+    end
+    function self:selectRace(name)
+        assert(not self.closed,"Race preview closed")
+        local race=assert(States.race(name),"Unknown race");self:scanRaces()
+        local character=assert(player.Character,"Wait for your character")
+        local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
+        local native=States.race(self.raceProjection and self.raceProjection.original or actual and actual.Value or "Human")
+        local templates=self.templates[race.name]
+        assert(native and native.name==race.name or race.name=="Human"or templates and #templates>0,"Chưa tải mẫu tộc "..race.name..". Đứng gần người có tộc đó rồi Quét mẫu.")
+        self:restoreRace(true)
+        local epoch=self.raceEpoch
+        if native and native.name==race.name then
+            self.selected=race;if self.stateSlots[6]then self:addState(6)end;return true
+        end
+        local ok,message=pcall(function()
+        for _,item in ipairs(character:GetDescendants())do
+            if raceAccessories[item.Name]or item.Name=="WingV2"then
+                for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
+                    self.hidden[part]=part.LocalTransparencyModifier;part.LocalTransparencyModifier=1
+                end end
+            end
+        end
+        for _,entry in ipairs(templates or {})do
+            local body=character:FindFirstChild(entry.body);assert(body,"Race attachment body unavailable")
+            local copy=entry.copy:Clone();copy:SetAttribute("BloxCatalogOwned",true)
+            for _,node in ipairs(copy:GetDescendants())do
+                if node:IsA("LuaSourceContainer")or node:IsA("JointInstance")and (not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(copy)or not node.Part1:IsDescendantOf(copy))then node:Destroy()
+                elseif node:IsA("BasePart")then node.Anchored=false;node.CanCollide=false;node.CanTouch=false;node.Massless=true;node.LocalTransparencyModifier=0 end
+            end
+            local handle=assert(copy:FindFirstChild("Handle"));handle.CFrame=body.CFrame*entry.c0*entry.c1:Inverse()
+            local weld=Instance.new("Weld",handle);weld.Part0=body;weld.Part1=handle;weld.C0=entry.c0;weld.C1=entry.c1
+            copy.Parent=character;table.insert(self.visuals,copy)
+        end
+        if race.name=="Draco"then
+            assert(not character.UpperTorso:FindFirstChild("WingV2"),"Bộ cánh gốc đang hoạt động; khôi phục trạng thái trước khi xem Draco")
+            self.wingProjection={character=character,original=character:GetAttribute("Accessory_DracoWings")}
+            character:SetAttribute("Accessory_DracoWings",true)
+            local deadline=os.clock()+4
+            while self.raceEpoch==epoch and character==player.Character and character.Parent and not character.UpperTorso:FindFirstChild("WingV2")and os.clock()<deadline do task.wait(.03)end
+            assert(self.raceEpoch==epoch and not self.closed,"Race preview replaced")
+            assert(character.UpperTorso:FindFirstChild("WingV2"),"Game chưa tải xong bộ cánh Draco")
+        end
+        self.selected=race
+        if actual and actual.Value~=race.legacy then
+            self.raceProjection={node=actual,original=actual.Value,written=race.legacy};actual.Value=race.legacy
+        end
+        if self.stateSlots[6]then self:addState(6)end
+        end)
+        if not ok then if self.raceEpoch==epoch then self:restoreRace()end;error(message)end
+        return true
+    end
+    function self:clearPermanent()
+        if self.tailSync then self.tailSync:Disconnect();self.tailSync=nil end
+        if self.combat then self.combat:detach()end
+        if self.embers then self.embers:close();self.embers=nil end
+        for _,item in ipairs(self.tails or {})do item:Destroy()end;self.tails=nil
+        if self.skin then self.skin:close();self.skin=nil end
+    end
+    function self:permanent(name,tool,metadata)
+        self:clearPermanent()
+        if name~="Kitsune-Kitsune"then return end
+        if tool and tool:GetAttribute("BloxCatalogSkinId")==1046 then self.skin=KitsuneSkin.new(storage)end
+        if self.combat and tool then self.combat:attach(tool,metadata,self.skin)end
+        local character=assert(player.Character)
+        for i=1,3 do if character:FindFirstChild("KitsuneTail"..i)then return end end
+        local effects=storage:FindFirstChild("EffectContainer");local kitsune=effects and effects:FindFirstChild("Kitsune")
+        local tail=cached(kitsune and kitsune:FindFirstChild("Tail"))
+        local embers=cached(kitsune and kitsune:FindFirstChild("Embers"))
+        for i=1,3 do if character:FindFirstChild("KitsuneTail"..i)then return end end
+        self.tails={}
+        local function update(count,full,transformed)
+            if self.embers and (not full or transformed)then self.embers:close();self.embers=nil end
+            local ids={};if not transformed then for i=1,count do table.insert(ids,i)end end
+            if #self.tails~=#ids then
+                for _,model in ipairs(self.tails)do if model.Parent then model:Destroy()end end;table.clear(self.tails)
+                tail({Root=character.HumanoidRootPart,Ids=ids,Tool=tool})
+                for i=1,3 do local model=character:FindFirstChild("KitsuneTail"..i)
+                    if model then
+                        model:SetAttribute("BloxCatalogOwned",true);table.insert(self.tails,model)
+                        if self.skin then self.skin:recolor(model)end
+                    end
+                end
+            end
+            if full and not transformed and not self.embers then
+                self.embers=States.startEmbers(character.HumanoidRootPart,embers,workspace._WorldOrigin)
+                if self.skin then for _,folder in ipairs(self.embers.folders)do self.skin:recolor(folder)end end
+            end
+        end
+        local ok,message=pcall(update,3,true,false)
+        if ok and self.combat and tool then self.combat.onStateChanged=update end
+        if not ok then self:clearPermanent();error(message)end
+        self.tailSync=game:GetService("RunService").RenderStepped:Connect(function()
+            local target=self.combat and self.combat:displayCharacter()or character
+            local torso=target and target:FindFirstChild("LowerTorso")
+            if not torso then return end
+            for _,model in ipairs(self.tails or {})do
+                local root=model:FindFirstChild("RootPart");local weld=root and root:FindFirstChild("Weld")
+                if weld and weld:IsA("JointInstance")and weld.Part0~=torso then weld.Part0=torso end
+            end
+        end)
+    end
+    function self:reset()
+        self:restoreRace(true)
+        for key,button in pairs(self.added)do button:Destroy();self.added[key]=nil end
+        for _,tool in ipairs(self.tools)do tool:Destroy()end;table.clear(self.tools)
+        for tool,parent in pairs(self.stateParents)do
+            if tool.Parent==self.stateStash then tool.Parent=parent.Parent and parent or player:FindFirstChildOfClass("Backpack")end
+        end
+        table.clear(self.stateParents);table.clear(self.stateSlots)
+        if self.restoreSlots then self.restoreSlots()end
+        if self.stateStash then self.stateStash:Destroy();self.stateStash=nil end
+    end
+    table.insert(self.connections,player.CharacterRemoving:Connect(function()self:clearPermanent();self:reset()end))
+    local elapsed=0
+    table.insert(self.connections,game:GetService("RunService").Heartbeat:Connect(function(dt)
+        elapsed+=dt;if elapsed<.5 then return end;elapsed=0
+        for _,def in ipairs(States.controls)do
+            local button=self.added[def.key]
+            if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil end
+        end
+        for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
+        if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
+    end))
+    function self:close()
+        self.closed=true
+        self:clearPermanent()
+        self:reset();for _,connection in ipairs(self.connections)do connection:Disconnect()end
+        -- Keep captured anatomy across Catalog reloads; never replace V4 with a base sample.
+    end
+    return self
+end
+return States
+
+end)()
 local AvatarVisualizer = (function()
 -- Ported from the user's own THT Item Visualizer; native game data and purchases remain separate.
 local GiftMask = GiftMask
@@ -9723,6 +10849,7 @@ local AvatarBody = AvatarBody
 local AvatarTitles = AvatarTitles
 local VisualWeapons = VisualWeapons
 local AvatarClones = AvatarClones
+local CharacterStates = CharacterStates
 local AvatarVisualizer={}
 function AvatarVisualizer.start(options)
 options=options or {}
@@ -9937,7 +11064,7 @@ local function createVisualizerSettings(api)
                 data.developerHeight=math.clamp(value.developerHeight,0,3) end
             if type(value.developerSize)=="number" and value.developerSize==value.developerSize then
                 data.developerSize=math.clamp(value.developerSize,0.7,1.6) end
-            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone" then data.page=value.page end
+            if value.page=="avatar" or value.page=="weapons" or value.page=="effects" or value.page=="clone"or value.page=="states"then data.page=value.page end
             if type(value.collapsed)=="boolean" then data.collapsed=value.collapsed end
             if type(value.autoExecute)=="boolean" then data.autoExecute=value.autoExecute end
         end
@@ -10061,11 +11188,11 @@ local function showMenuPage(id)
         tab.TextColor3=key==id and theme.text or theme.muted
     end
 end
-for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"}}) do
+for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects","HIỆU ỨNG"},{"clone","BẢN SAO"},{"states","TỘC / Ô"}}) do
     local id=entry[1]
-    local tab=makeButton(body,entry[2],10+(index-1)*84,8,80,31,theme.card)
+    local tab=makeButton(body,entry[2],10+(index-1)*68,8,64,31,theme.card)
     tab.Name="Tab_"..id; tab.TextSize=10; tabs[id]=tab
-    local page=Instance.new((id=="effects" or id=="clone") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
+    local page=Instance.new((id=="effects" or id=="clone"or id=="states") and "ScrollingFrame" or "Frame"); page.Name="Page_"..id
     page.BackgroundTransparency=1; page.Position=UDim2.fromOffset(10,52)
     page.Size=UDim2.fromOffset(340,394); page.ZIndex=22; page.Parent=body; pages[id]=page
     if id=="effects" then
@@ -10073,10 +11200,10 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
         page.CanvasSize=UDim2.fromOffset(0,1410)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
-    elseif id=="clone" then
+    elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 710 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
     end
     on(tab.MouseButton1Click,function()
@@ -10099,6 +11226,55 @@ local function surface(parent,y,height)
     card.BackgroundTransparency=.1; card.BorderSizePixel=0; card.Position=UDim2.fromOffset(0,y)
     card.Size=UDim2.fromOffset(340,height); card.ZIndex=parent.ZIndex+1; card.Parent=parent
     corner(card,8); themeStroke(card,theme.edge,.45); return card
+end
+if options.states then
+    local controller=options.states
+    local page=pages.states
+    section(page,"ĐỀ XUẤT Ô CÒN THIẾU",0)
+    local suggestion=makeText(page,"",0,24,340,42,11,theme.text);suggestion.TextWrapped=true
+    local addControls=makeButton(page,"Add các ô còn thiếu",0,72,340,32,theme.purple)
+    local refresh=makeButton(page,"Quét lại",0,112,340,30,theme.card)
+    local result=makeText(page,"",0,150,340,50,11,theme.muted);result.TextWrapped=true
+    local stateLabels,stateButtons={},{}
+    local function update()
+        local keys={};for _,def in ipairs(controller:missing())do table.insert(keys,def.key)end
+        suggestion.Text=#keys==0 and "Đã đủ T → J → E → R"or "Đề xuất Add: "..table.concat(keys," → ")
+        addControls.Active=#keys>0;addControls.Text=#keys>0 and "Add các ô còn thiếu"or "Đã đủ các ô"
+        local names=CharacterStates.statusTools(controller:currentRace().name)
+        for index,label in pairs(stateLabels)do
+            local slot=index+4
+            label.Text=slot.." · "..names[index]
+            local tool=controller.stateSlots[slot]
+            stateButtons[index].Text=tool and tool.Parent and tool.Name==names[index]and "Đã thêm"or "Add"
+        end
+    end
+    local function perform(callback)
+        local ok,value=pcall(callback);result.Text=ok and tostring(value or "Đã áp dụng hiển thị")or tostring(value);update()
+    end
+    on(addControls.MouseButton1Click,function()perform(function()return "Đã thêm "..controller:addMissing().." ô hiển thị"end)end)
+    on(refresh.MouseButton1Click,function()perform(function()controller:scanRaces();return "Đã quét mẫu tộc và các ô gốc"end)end)
+    section(page,"TỘC NHÂN VẬT",210)
+    for index,race in ipairs(CharacterStates.races)do
+        local button=makeButton(page,race.name,(index-1)%2*172,240+math.floor((index-1)/2)*39,166,32,theme.card)
+        button.Name="Race_"..race.name
+        on(button.MouseButton1Click,function()perform(function()controller:selectRace(race.name);return "Tộc hiển thị: "..race.name end)end)
+    end
+    local restore=makeButton(page,"Khôi phục tộc gốc",172,357,166,32,theme.card)
+    on(restore.MouseButton1Click,function()perform(function()controller:restoreRace();return "Đã khôi phục tộc gốc"end)end)
+    section(page,"TỰ ADD Ô HIỂN THỊ HOTBAR",416)
+    for index,hint in ipairs({"Race V4","Kỹ năng tộc V3","10 triệu Bounty / Honor"})do
+        local y=446+(index-1)*57
+        stateLabels[index]=makeText(page,"",0,y,246,23,12,theme.text)
+        makeText(page,hint,0,y+24,246,18,10,theme.muted)
+        local button=makeButton(page,"Add",256,y,80,34,theme.purple);stateButtons[index]=button
+        on(button.MouseButton1Click,function()perform(function()
+            return controller:addState(index+4)and "Đã hiển thị ô "..(index+4)or "Ô này đã có"
+        end)end)
+    end
+    makeText(page,"Chỉ hiển thị; chọn tộc không tự Add các ô.",0,621,340,22,11,theme.muted)
+    local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,654,340,32,theme.card)
+    on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
+    on(tabs.states.MouseButton1Click,update);update()
 end
 section(avatarPage,"NGƯỜI CHƠI",0)
 local roomCard=surface(avatarPage,25,62)
@@ -10983,7 +12159,8 @@ local function resolveCloneClips(source, description, rig)
         or defaults.fall
     return {walk = walk, run = run, fallbackWalk = defaults.walk,
         fallbackRun = defaults.run, jump = jump, fall = fall,
-        fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig}
+        fallbackJump = defaults.jump, fallbackFall = defaults.fall, rig = rig,
+        blox = game.GameId==994732206 and animate~=nil}
 end
 
 local function createCloneClipDriver(api, model, ids, isCurrent)
@@ -11065,10 +12242,10 @@ local function createCloneClipDriver(api, model, ids, isCurrent)
             return false
         end
         local pose = not motion.grounded and (motion.airState == "jump" and "jump" or "fall")
-            or (motion.running or speed >= 12) and "run" or "walk"
+            or (motion.running==true or motion.running==nil and speed>=12) and "run" or "walk"
         local track = self.tracks[pose]
         if not track then stopPose(); return false end
-        local nominal = ids.rig == "R6" and 14.5
+        local nominal = ids.blox and (pose=="run"and 26 or 18)or ids.rig == "R6" and 14.5
             or self.tracks.run == self.tracks.walk and 16
             or pose == "run" and 16 or 8
         local rate = (pose == "jump" or pose == "fall") and 1
@@ -11188,7 +12365,7 @@ local function createV8BodyDisplay(api)
         if body.r6Driver then body.r6Driver:Destroy() end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
-            pcall(function() entry[1].Transparency = entry[2] end)
+            pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
         end
     end
 
@@ -11308,12 +12485,15 @@ local function createV8BodyDisplay(api)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
             if not realRoot or humanoid.Parent ~= snapshot.character then return end
+            for _,entry in ipairs(body.saved)do entry[1].LocalTransparencyModifier=1 end
             local driverDistance = humanoid.HipHeight + realRoot.Size.Y / 2
             if humanoid.RigType == api.Enum.HumanoidRigType.R6 then
                 local leg = snapshot.character:FindFirstChild("Left Leg")
                 driverDistance = driverDistance + (leg and leg.Size.Y or 2)
             end
-            root.CFrame = realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
+            local combatFrame=model:GetAttribute("BloxCatalogCombatFrame")
+            root.CFrame = typeof(combatFrame)=="CFrame"and combatFrame
+                or realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
             local cloneMotion = not restPose and api.getCloneMotion and api.getCloneMotion()
             -- The selected pack animates the physical R15 rig even when the
             -- displayed avatar is R6. Retarget those live joint rotations to
@@ -11335,7 +12515,9 @@ local function createV8BodyDisplay(api)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
                     and entry.real.Transform.Rotation or identity
-                if nativeClone and entry.joint:IsA("Motor6D") then
+                if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
+                    transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
+                elseif nativeClone and entry.joint:IsA("Motor6D") then
                     -- Preserve the authored limb pose. Only suppress root
                     -- translation, which can lift a tiny 3D skin off the floor.
                     local clipTransform = entry.joint.Transform
@@ -11368,6 +12550,9 @@ local function createV8BodyDisplay(api)
             for _, entry in ipairs(freeParts) do
                 entry[1].CFrame = root.CFrame * entry[2]
             end
+            if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
+                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+            end
         end
         body.sync = sync
         sync(true)
@@ -11392,8 +12577,9 @@ local function createV8BodyDisplay(api)
         if not camera then error("Camera chưa sẵn sàng") end
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
-                body.saved[#body.saved+1] = {part, part.Transparency}
-                part.Transparency = 1
+                -- Native race cosmetics follow Transparency; hide only the local body.
+                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                part.LocalTransparencyModifier = 1
             end
         end
         model.Parent = camera
@@ -11539,7 +12725,7 @@ local function createRoomBodyDisplay(api)
         if body.r6Driver then body.r6Driver:Destroy() end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
-            pcall(function() entry[1].Transparency = entry[2] end)
+            pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
         end
     end
 
@@ -11669,12 +12855,15 @@ local function createRoomBodyDisplay(api)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
             if not realRoot or humanoid.Parent ~= snapshot.character then return end
+            for _,entry in ipairs(body.saved)do entry[1].LocalTransparencyModifier=1 end
             local driverDistance = humanoid.HipHeight + realRoot.Size.Y / 2
             if humanoid.RigType == api.Enum.HumanoidRigType.R6 then
                 local leg = snapshot.character:FindFirstChild("Left Leg")
                 driverDistance = driverDistance + (leg and leg.Size.Y or 2)
             end
-            root.CFrame = realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
+            local combatFrame=model:GetAttribute("BloxCatalogCombatFrame")
+            root.CFrame = typeof(combatFrame)=="CFrame"and combatFrame
+                or realRoot.CFrame * api.CFrame.new(0, body.floorDistance - driverDistance, 0)
             local cloneMotion = not restPose and api.getCloneMotion and api.getCloneMotion()
             -- R6 display bodies also inherit the active pack's live R15 pose.
             local packMotion = cloneMotion
@@ -11694,7 +12883,9 @@ local function createRoomBodyDisplay(api)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
                     and entry.real.Transform.Rotation or identity
-                if nativeClone and entry.joint:IsA("Motor6D") then
+                if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
+                    transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
+                elseif nativeClone and entry.joint:IsA("Motor6D") then
                     local clipTransform = entry.joint.Transform
                     transform = (entry.childName == "Torso" or entry.childName == "LowerTorso"
                         or entry.childName == "UpperTorso") and clipTransform.Rotation
@@ -11725,6 +12916,9 @@ local function createRoomBodyDisplay(api)
             for _, entry in ipairs(freeParts) do
                 entry[1].CFrame = root.CFrame * entry[2]
             end
+            if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
+                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+            end
         end
         body.sync = sync
         sync(true)
@@ -11749,8 +12943,9 @@ local function createRoomBodyDisplay(api)
         if not camera then error("Camera chưa sẵn sàng") end
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
-                body.saved[#body.saved+1] = {part, part.Transparency}
-                part.Transparency = 1
+                -- Native race cosmetics follow Transparency; hide only the local body.
+                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                part.LocalTransparencyModifier = 1
             end
         end
         local function disablePhysicalContacts()
@@ -12084,7 +13279,7 @@ on(customApply.MouseButton1Click,function()
     if ok then settings.customBundle=raw;persistSettings()else setStatus(tostring(why))end
 end)
 local function isCosmetic(item)
-    return item:IsA("Accoutrement") or item:IsA("Shirt") or item:IsA("Pants")
+    return item:IsA("Accoutrement")and not CharacterStates.isRaceAccessory(item) or item:IsA("Shirt") or item:IsA("Pants")
         or item:IsA("ShirtGraphic") or item:IsA("BodyColors")
         or item:IsA("CharacterMesh")
 end
@@ -12601,6 +13796,9 @@ local Equipment = Equipment
 local FruitModels = FruitModels
 local FruitArchive = FruitArchive
 local AvatarVisualizer = AvatarVisualizer
+local CharacterStates = CharacterStates
+local KitsunePreview = KitsunePreview
+local KitsuneSkin = KitsuneSkin
 local UI = {}
 
 function UI.start()
@@ -12678,8 +13876,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.45", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.45");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.53", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.53");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -12741,13 +13939,28 @@ function UI.start()
         return ((fruitModels.native[item.id] or fruitModels.archived[item.id]) and fruitModels.models[item.id]) or models[item.id]
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
     end
+    state.previewStates=CharacterStates.new(player)
+    state.previewStates.combat=KitsunePreview.new(player,function()
+        local snapshot=visualizer and visualizer.originalAppearance
+        local weapon=visualizer and visualizer.Weapon and visualizer.Weapon.prepared
+        return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model
+    end,tell)
     local abilities=NativeAbilities.new(state,player)
+    state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
+    state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
+    state.previewStates.restoreSlots=function()abilities:restoreStatePositions()end
     local equipment = Equipment.new(state, player, function(item)
         local source = sourceFor(item)
         if source then return source end
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
-    state.removeEquipment = function(id) equipment:remove(id) end
+    state.removeEquipment = function(id) abilities:removeSkin(id);equipment:remove(id) end
+    local function applyKitsuneSkin(item)
+        local permanent=Catalog.byId["374"]
+        local ok,why=abilities:equip(permanent,nil,item)
+        tell(ok and "Galaxy Kitsune: M1 / Z X C V F · local preview"or "Galaxy: "..tostring(why))
+        render()
+    end
     local function equip(item,unequip,variant)
         if unequip then
             local row=state.items[item.id]
@@ -12757,10 +13970,12 @@ function UI.start()
         end
         local ok, err, mode = equipment:equip(item,variant)
         local prefix=mode=="existing" and "Equipped existing Tool: "
+            or item.category=="Permanent"and mode=="ability"and "Local animation/VFX preview: "
             or mode=="hotbar"and "Added to hotbar / no 3D model: "
             or ((item.category=="Fruits" or item.isPhysicalFruit) and "Fruit equipped / checking animation: " or "Equipped local visual: ")
         local row=state.items[item.id]
         local animationError
+        if ok and row and row.tool then animationError=row.tool:GetAttribute("BloxCatalogStateError")end
         if ok and mode=="visual" and row and row.tool then
             local animationStatus=row.tool:GetAttribute("BloxCatalogAnimationStatus")
             if animationStatus=="Missing" then prefix="Fruit equipped / model has no idle animation: "
@@ -12769,7 +13984,7 @@ function UI.start()
         end
         tell(animationError or (ok and (prefix..item.name) or ("Equip unavailable: "..tostring(err))))
         if not ok then warn("[Blox Catalog] Equip unavailable: " .. tostring(err)) end
-        if ok and item.category=="Permanent"then
+        if ok and item.category=="Permanent"and mode=="existing"then
             local name=item.name:gsub("^Permanent%s+","")
             if name=="Dragon"and variant then name="Dragon ("..variant..")"end
             displayNotification("<Color=Green>Blox Fruit <"..name.."> activated!<Color=/>","EquipNotificationStatus")
@@ -13361,13 +14576,21 @@ function UI.start()
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
-            if flags.Icons then image(card, item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            local galaxyPermanent=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+            if flags.Icons then image(card, galaxyPermanent and KitsuneSkin.icon or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
-            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Stored copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
+            text(card, "Name", galaxyPermanent and "Permanent Galaxy Kitsune"or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
+            text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                text(card, "Count", "×" .. state.items[item.id].count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
-                button(card, "Equip", genuinePermanent and "Equip real"or stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                local galaxy=KitsuneSkin.supports(item)
+                local skinnedBase=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+                if galaxy then
+                    card.Metadata.Text..=" • ×"..stock.count
+                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyKitsuneSkin(item)end)
+                else
+                    text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
+                end
+                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))
@@ -13377,7 +14600,7 @@ function UI.start()
                 local directEquip=tab=="Inventory"and (item.category=="Permanent"or item.category=="Fruits"or item.isPhysicalFruit)
                 if directEquip then
                     details.Size=UDim2.new(1/3,-12,0,42)
-                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and "Equipped"or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
+                    button(card,"Equip",genuinePermanent and "Equip real"or stock and stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip"or "No model",UDim2.new(1/3,4,1,-48),UDim2.new(1/3,-8,0,42),function()
                         if not available and not hotbarOnly then tell("Missing 3D model for "..item.name);return end
                         if not state.items[item.id]and not genuinePermanent then
                             local ok,err=Inventory.add(state,item);if not ok then tell(tostring(err));return end
@@ -13551,6 +14774,7 @@ function UI.start()
         if env.__catalogActiveUI==gui then env.__catalogActiveUI=nil end
         stopTradeClone()
         if visualizer then visualizer.stop(false) end
+        state.previewStates:close()
         equipment:close(true)
         fruitModels:close()
         nativeEquip:close()
@@ -13585,7 +14809,7 @@ function UI.start()
             end
             if selected and NativeAbilities.supports(selected)then return abilities:previewTool(tool,selected)end
         end
-        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
+        local ok, value = pcall(AvatarVisualizer.start, {host=avatarHost, states=state.previewStates,onClose=function()end,prepareWeaponHost=prepareWeaponHost,getWeaponHotbarFrame=function(tool)return abilities:hotbarFrame(tool)end})
         if ok then
             visualizer = value
             if not alive then visualizer.stop(false)end

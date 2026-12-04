@@ -1,6 +1,7 @@
 local AvatarBody = require(script.Parent.AvatarBody)
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local TradeActor = require(script.Parent.TradeActor)
+local CloneMovement = require(script.Parent.CloneMovement)
 local AvatarClones={}
 function AvatarClones.start(resolveCatalogMotionPack)
 -- Separate clone controller; all clone instances and camera changes stay local.
@@ -1112,6 +1113,7 @@ local collapsed = false
 local restoreAfterRespawn = false
 local controllingClone = false
 local controlKeys = {}
+local cloneRunning=false
 local verticalSpeed = 0
 local grounded = true
 local walkClock = 0
@@ -1210,7 +1212,7 @@ end
 local movementKeys = {
 	Enum.KeyCode.W, Enum.KeyCode.A, Enum.KeyCode.S, Enum.KeyCode.D,
 	Enum.KeyCode.Up, Enum.KeyCode.Left, Enum.KeyCode.Down, Enum.KeyCode.Right,
-	Enum.KeyCode.Space,
+	Enum.KeyCode.Space,Enum.KeyCode.LeftControl,
 }
 
 local function stopControl()
@@ -1221,6 +1223,7 @@ local function stopControl()
 	end
 	if not controllingClone then return end
 	controllingClone = false
+	cloneRunning=false
 	ContextActionService:UnbindAction(controlAction)
 	RunService:UnbindFromRenderStep(controlRenderStep)
 	table.clear(controlKeys)
@@ -1249,6 +1252,7 @@ local function startControl()
 		return
 	end
 	controllingClone = true
+	cloneRunning=false
 	table.clear(controlKeys)
 	verticalSpeed = 0
 	grounded = true
@@ -1270,6 +1274,7 @@ local function startControl()
 		end
 		if inputState == Enum.UserInputState.Begin then
 			controlKeys[input.KeyCode] = true
+			if input.KeyCode==Enum.KeyCode.LeftControl then cloneRunning=not cloneRunning end
 			if input.KeyCode == Enum.KeyCode.Space and controlKeys[input.KeyCode] then
 				jumpRequested = true
 				jumpRequestedAt = os.clock()
@@ -1328,13 +1333,11 @@ local function updateCloneMovement(dt)
 		- ((controlKeys[Enum.KeyCode.S] or controlKeys[Enum.KeyCode.Down]) and 1 or 0)
 	local direction = forward * z + right * x
 	if direction.Magnitude > 1 then direction = direction.Unit end
-	-- Read the live Humanoid value every frame. Speed boosts and slowdowns can
-	-- change while the clone is already being controlled.
-	local speed = math.max(0, pose.humanoid.WalkSpeed)
+	local speed = CloneMovement.speed(cloneRunning)
 	local roundedSpeed = math.floor(speed * 10 + 0.5) / 10
 	if displayedWalkSpeed ~= roundedSpeed then
 		displayedWalkSpeed = roundedSpeed
-		controlButton.Text = ("Bản sao: BẬT  |  WalkSpeed %g"):format(roundedSpeed)
+		controlButton.Text = ("Bản sao: %s %g | Ctrl đổi"):format(cloneRunning and "CHẠY"or "ĐI",roundedSpeed)
 	end
 	local parameters = RaycastParams.new()
 	parameters.FilterType = Enum.RaycastFilterType.Exclude
@@ -1465,6 +1468,7 @@ local function updateCloneMovement(dt)
 			(verticalSpeed > 0 or os.clock() < pose.jumpUntil)) and "jump" or "fall") or nil
 		motion.verticalSpeed = verticalSpeed
 		motion.speed = actualSpeed
+		motion.running=cloneRunning
 		motion.holdingLimb = pose.holdingLimb
 		integrationState.CloneMotion = motion
 	end
@@ -1572,6 +1576,7 @@ end
 
 local function prepareCopy(copy)
 	copy.Name = "Ban_Sao_Cuc_Bo"
+    AvatarWearables.stripFruitEffects(copy)
 	for _, descendant in ipairs(copy:GetDescendants()) do
 		if descendant:IsDescendantOf(copy) then
 			if descendant:IsA("LuaSourceContainer")
@@ -1737,7 +1742,8 @@ end
 local function equippedTool(character)
 	if not character then return nil end
 	for _, item in ipairs(character:GetChildren()) do
-		if item:IsA("Tool") and item:FindFirstChildWhichIsA("BasePart", true) then return item end
+		if item:IsA("Tool") and not AvatarWearables.isFruitTool(item)
+            and item:FindFirstChildWhichIsA("BasePart", true) then return item end
 	end
 	return nil
 end
@@ -1892,16 +1898,16 @@ local function syncClonePose()
 	pose.holdingLimb = pose.holdingWeapon and
 		(pose.character:FindFirstChild("LeftGrip", true) and "LeftArm" or "RightArm") or nil
 	local nativePlain = false
-	local packPlain = controllingClone and pose.source.Name ~= "BloxCatalogVisualBodyDisplay"
+	local packPlain = controllingClone
 		and pose.humanoid.RigType == Enum.HumanoidRigType.R15
 		and type(integrationState) == "table" and integrationState.adidasActive == true
-	if controllingClone and pose.source.Name ~= "BloxCatalogVisualBodyDisplay"
+	if controllingClone and (game.GameId==994732206 or pose.source.Name ~= "BloxCatalogVisualBodyDisplay")
 		and not packPlain
 		and type(integrationState) == "table"
 		and type(integrationState.CreateCloneClipDriver) == "function" then
 		if not pose.cloneDriver then
 			local rig = pose.humanoid.RigType.Name
-			pose.cloneDriver = integrationState.CreateCloneClipDriver(clone, pose.source,
+            pose.cloneDriver = integrationState.CreateCloneClipDriver(clone, game.GameId==994732206 and pose.character or pose.source,
 				rig, function() return poseMirror == pose and controllingClone end)
 		end
 		nativePlain = pose.cloneDriver:Step(integrationState.CloneMotion)

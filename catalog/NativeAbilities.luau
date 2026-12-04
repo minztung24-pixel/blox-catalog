@@ -1,3 +1,4 @@
+local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -96,6 +97,7 @@ local function connect(player)
     function api:place(tool,slot)
         local deadline=os.clock()+2
         repeat
+            if self.closed then return false,"Native hotbar preview closed"end
             local row=rowFor(tool)
             if row then
                 if row.Slot~=slot then
@@ -158,6 +160,28 @@ function NativeAbilities.new(state,player,connector)
     function binding:hotbarFrame(tool)
         return api and api.frame and api:frame(tool)
     end
+    function binding:snapshotStatePositions()
+        if not api then api=(connector or connect)(player)end
+        if not self.statePositions then
+            self.statePositions={}
+            for _,root in pairs({player:FindFirstChildOfClass("Backpack"),player.Character})do
+                for _,real in ipairs(root:GetChildren())do if real:IsA("Tool")and not real:GetAttribute("BloxCatalogState")then
+                    local position=api:slot(real);if position then table.insert(self.statePositions,{tool=real,slot=position})end
+                end end
+            end
+        end
+    end
+    function binding:placeStateTool(tool,slot)
+        assert(tool:IsA("Tool")and slot>=5 and slot<=7 and slot%1==0,"Invalid state hotbar slot")
+        self:snapshotStatePositions()
+        local ok,message=api:place(tool,slot);assert(ok,message)
+    end
+    function binding:restoreStatePositions()
+        if api then for _,saved in ipairs(self.statePositions or {})do
+            if saved.tool.Parent then pcall(api.place,api,saved.tool,saved.slot)end
+        end end
+        self.statePositions=nil
+    end
     function binding:previewTool(tool,item)
         assert(tool:GetAttribute("BloxCatalogVisualWeapon"),"Only independent local weapon previews")
         if not api then api=(connector or connect)(player)end
@@ -194,12 +218,23 @@ function NativeAbilities.new(state,player,connector)
         if entry then return self:remove(entry.id)end
         return false
     end
+    function binding:skinEquipped(item)
+        local entry=self.slots[2]
+        return entry and entry.skinId==item.id or false
+    end
+    function binding:removeSkin(id)
+        local entry=self.slots[2]
+        if entry and entry.skinId==id then return self:remove(entry.id)end
+        return false
+    end
     function binding:remove(id)
         for slot,entry in pairs(self.slots)do if entry.id==id then
             if state.native and state.native.clearEquipped then
                 local ok,message=state.native:clearEquipped(entry.item);assert(ok,message)
             end
             self.slots[slot]=nil
+            if entry.item.category=="Permanent"and state.previewStates then state.previewStates:clearPermanent()end
+            if entry.hotbarCleanup then entry.hotbarCleanup()end
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
             if row and row.tool==entry.tool then row.tool=nil;row.equipped=false;row.ability=nil end
@@ -214,10 +249,15 @@ function NativeAbilities.new(state,player,connector)
         end end
         return false
     end
-    function binding:equip(item,variant)
+    function binding:equip(item,variant,skin)
+        if skin then
+            if item.id~="374"or not KitsuneSkin.supports(skin)then return false,"Unsupported Permanent skin"end
+            local stock=state.items[skin.id]
+            if not stock or stock.count<=0 then return false,"Add Galaxy to the inventory first"end
+        end
         local hotbarOnly,mode
         local ok,message=pcall(function()
-            if item.category=="Permanent"and state.native and state.native.ownsPermanent then
+            if not skin and item.category=="Permanent"and state.native and state.native.ownsPermanent then
                 local owned,native=state.native:ownsPermanent(item)
                 if owned then
                     self:removeCategory(item)
@@ -254,7 +294,7 @@ function NativeAbilities.new(state,player,connector)
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
             if self.slots[slot]then self:remove(self.slots[slot].id)end
-            if item.category=="Permanent"then
+            if not skin and item.category=="Permanent"then
                 local real=realTool(player,metadata)
                 if real then
                     humanoid:EquipTool(real)
@@ -273,7 +313,14 @@ function NativeAbilities.new(state,player,connector)
             tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
-            local entry={id=item.id,item=item,tool=tool,originals={}}
+            if skin then
+                tool:SetAttribute("BloxCatalogSkinId",1046)
+                tool:SetAttribute("BloxCatalogDisplayName","Permanent Galaxy Kitsune")
+                for _,name in ipairs({"IsGalaxy","IsRedMutant"})do
+                    local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
+                end
+            end
+            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -284,12 +331,18 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
+            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Galaxy hotbar unavailable"))end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
             if state.native and state.native.equipPreview then
                 local synced,why=state.native:equipPreview(item,metadata);assert(synced,why)
             end
             row.equipped=true
+            if item.category=="Permanent"and state.previewStates then
+                local rendered,why=pcall(state.previewStates.permanent,state.previewStates,metadata.name,tool,metadata.combat)
+                if not rendered then tool:SetAttribute("BloxCatalogStateError",tostring(why))end
+                if skin then assert(rendered,why)end
+            end
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
         return true,nil,mode or (hotbarOnly and "hotbar"or "ability")

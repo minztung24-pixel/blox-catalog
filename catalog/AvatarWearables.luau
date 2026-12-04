@@ -1,4 +1,17 @@
 local Wearables={}
+local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true}
+function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+function Wearables.isFruitTool(item)
+    return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
+end
+function Wearables.isFruitEffect(item)
+    return item:IsA("Model")and (item.Name:match("^KitsuneTail[123]$")or item.Name:match("^RefreshingKitsuneTail[123]$"))~=nil
+end
+function Wearables.stripFruitEffects(model)
+    for _,item in ipairs(model:GetDescendants())do
+        if Wearables.isFruitEffect(item)then item:Destroy()end
+    end
+end
 local bodyNames={HumanoidRootPart=true,Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
     ["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
     LeftUpperArm=true,LeftLowerArm=true,LeftHand=true,RightUpperArm=true,RightLowerArm=true,RightHand=true,
@@ -66,7 +79,8 @@ function Wearables.new(character,source,target,gameOnly)
         local seen={}
         for _,item in ipairs(character:GetChildren())do
             if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
-                and not item:FindFirstChildOfClass("Humanoid")and not(gameOnly and item:IsA("Accoutrement"))then
+                and not item:FindFirstChildOfClass("Humanoid")and not Wearables.isFruitEffect(item)
+                and not(gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item))then
                 local stamp,parts=signature(item)
                 local anchor
                 for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end

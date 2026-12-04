@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-03",
+  "catalogVersion": "12.46",
+  "scope": "Local physical model files and current animation fetch status; no inventory changes",
+  "barista": {
+    "rendering": "Sprite ImageLabels",
+    "physical3DSourceFound": false,
+    "sources": [
+      "React.Components.JuiceMenu.AdorneeGrid",
+      "React.Components.JuiceMenu.Grid",
+      "React.Components.JuiceMenu.Menu.Info",
+      "React.Components.JuiceMenu.Menu.Info.Recipe"
+    ]
+  },
+  "requestedMissingModels": [
+    {
+      "physical": true,
+      "name": "Magnet",
+      "category": "Fruits",
+      "id": "1516",
+      "error": "No local model file for Magnet",
+      "available": false
+    },
+    {
+      "physical": true,
+      "name": "Dragon (East)",
+      "category": "Fruit Skins",
+      "id": "885",
+      "error": "No local model file for Dragon (East)",
+      "available": false
+    }
+  ],
+  "animationFetches": [
+    {
+      "id": "rbxassetid://89485756852231",
+      "status": "Enum.AssetFetchStatus.Failure"
+    },
+    {
+      "id": "rbxassetid://119940442528522",
+      "status": "Enum.AssetFetchStatus.Failure"
+    },
+    {
+      "id": "rbxassetid://133333989918142",
+      "status": "Enum.AssetFetchStatus.Failure"
+    },
+    {
+      "id": "rbxassetid://96038340477884",
+      "status": "Enum.AssetFetchStatus.Failure"
+    }
+  ],
+  "userConfirmedCompleteModels": [
+    "Galaxy Empyrean",
+    "Startling Gravity",
+    "Arcsteel Magnet",
+    "Friend (Yeti)"
+  ],
+  "limitations": [
+    "Barista sprites do not establish a matching physical 3D model",
+    "File availability does not include every previously captured runtime model",
+    "No replacement animation or invented model was substituted for a missing native source"
+  ]
+}
