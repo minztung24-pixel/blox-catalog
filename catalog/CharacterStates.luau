@@ -304,12 +304,16 @@ function States.new(player)
     function self:clearPermanent()
         if self.tailSync then self.tailSync:Disconnect();self.tailSync=nil end
         if self.combat then self.combat:detach()end
+        if self.magnetCombat then self.magnetCombat:detach()end
         if self.embers then self.embers:close();self.embers=nil end
         for _,item in ipairs(self.tails or {})do item:Destroy()end;self.tails=nil
         if self.skin then self.skin:close();self.skin=nil end
     end
     function self:permanent(name,tool,metadata)
         self:clearPermanent()
+        if name=="Magnet-Magnet"and tool and tool:GetAttribute("BloxCatalogSkinId")==1538 then
+            assert(self.magnetCombat,"Arcsteel preview unavailable"):attach(tool,metadata);return
+        end
         if name~="Kitsune-Kitsune"then return end
         if tool and tool:GetAttribute("BloxCatalogSkinId")==1046 then self.skin=KitsuneSkin.new(storage)end
         if self.combat and tool then self.combat:attach(tool,metadata,self.skin)end

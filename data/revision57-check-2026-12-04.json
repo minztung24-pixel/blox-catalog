@@ -1,0 +1,103 @@
+{
+  "version": "12.57",
+  "published": false,
+  "date": "2026-12-04",
+  "tests": {
+    "luau": {
+      "AvatarBody": {
+        "ok": true,
+        "result": "Native six-axis body policy, R15 rig, appearance preservation and root-scale calibration passed"
+      },
+      "AvatarWearables": {
+        "ok": true,
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      }
+    },
+    "python": 9
+  },
+  "stability": {
+    "clips": [
+      {
+        "oldRange": 0.4305419921875,
+        "length": 1.4833333492279053,
+        "name": "walk",
+        "newRange": 0.001708984375
+      },
+      {
+        "oldRange": 2.21728515625,
+        "length": 0.6499999761581421,
+        "name": "run",
+        "newRange": 0.001220703125
+      }
+    ],
+    "complete": true
+  },
+  "loaded": {
+    "items": [
+      {
+        "bones": 0,
+        "name": "FishmanAccessory",
+        "joints": 0
+      },
+      {
+        "bones": 0,
+        "name": "UnequippedWeapon",
+        "joints": 3
+      },
+      {
+        "bones": 0,
+        "name": "UnequippedWeapon",
+        "joints": 9
+      },
+      {
+        "bones": 24,
+        "name": "SantaCoat",
+        "joints": 2
+      },
+      {
+        "bones": 0,
+        "name": "FishmanAccessory",
+        "joints": 0
+      },
+      {
+        "bones": 0,
+        "name": "FishmanAccessory",
+        "joints": 0
+      },
+      {
+        "bones": 0,
+        "name": "CreationTopHat",
+        "joints": 1
+      }
+    ],
+    "version": "12.57",
+    "tags": 0,
+    "complete": true
+  },
+  "combat": {
+    "complete": true,
+    "errors": [],
+    "stages": [
+      {
+        "label": "magnet-before-apply",
+        "sourceRootRange": 0
+      },
+      {
+        "label": "magnet-after-apply",
+        "sourceRootRange": 0
+      },
+      {
+        "label": "kitsune-applied-idle",
+        "sourceRootRange": 0
+      },
+      {
+        "label": "kitsune-applied-M1",
+        "sourceRootRange": 0.000030517578125
+      }
+    ]
+  },
+  "limits": [
+    "Compared native walking/running clips on a local reference rig, not extended keyboard movement.",
+    "One applied R15 appearance and SantaCoat tested visually; not every avatar/accessory."
+  ]
+}

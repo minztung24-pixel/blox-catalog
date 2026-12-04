@@ -1,0 +1,108 @@
+{
+  "version": "12.56",
+  "date": "2026-12-04",
+  "published": false,
+  "scope": "Local animation/VFX preview after Apply avatar",
+  "tests": {
+    "python": 9,
+    "luau": {
+      "MagnetPreview": {
+        "ok": true,
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "AvatarWearables": {
+        "ok": true,
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "AvatarBody": {
+        "ok": true,
+        "result": "Native six-axis body policy, R15 rig, appearance preservation and root-scale calibration passed"
+      },
+      "KitsunePreview": {
+        "ok": true,
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      }
+    }
+  },
+  "beforeAfter": [
+    {
+      "label": "magnet-before-apply",
+      "samples": 26,
+      "sourceRootRange": 0,
+      "maxFeetError": 1.0364668227252878,
+      "borrowed": false
+    },
+    {
+      "label": "magnet-after-apply",
+      "samples": 30,
+      "sourceRootRange": 0,
+      "maxFeetError": 0.00001522010512644556,
+      "borrowed": true
+    },
+    {
+      "label": "kitsune-applied-idle",
+      "samples": 30,
+      "sourceRootRange": 0.000030517578125,
+      "maxFeetError": 0.000014967962101763987,
+      "borrowed": false
+    },
+    {
+      "label": "kitsune-applied-M1",
+      "samples": 30,
+      "sourceRootRange": 0,
+      "maxFeetError": 0.000014089477758716384,
+      "borrowed": true
+    }
+  ],
+  "appliedPose": {
+    "fox": {
+      "hidden": 23,
+      "visible": 0
+    },
+    "normalPose": {
+      "error": 0,
+      "horizontal": 0.2505992650985718
+    },
+    "complete": true,
+    "poses": [
+      {
+        "name": "idle",
+        "feetError": 0.000017331543972431973,
+        "parts": 460,
+        "length": 1.3333333730697632,
+        "rootHorizontal": 0.01347244344651699,
+        "gearError": 0
+      },
+      {
+        "name": "walk",
+        "feetError": 0.000015257309939897823,
+        "parts": 460,
+        "length": 1.4833333492279053,
+        "rootHorizontal": 0.01664838008582592,
+        "gearError": 0
+      },
+      {
+        "name": "run",
+        "feetError": 0.000014059558452572674,
+        "parts": 460,
+        "length": 0.6499999761581421,
+        "rootHorizontal": 0.22083307802677155,
+        "gearError": 0
+      }
+    ],
+    "sameGroupCollides": false,
+    "magnetV": {
+      "rise": 100,
+      "landing": true,
+      "sourceMoved": 0.000030517578125,
+      "sourcePeak": 0.000030517578125
+    },
+    "errors": [],
+    "collisionGroup": "Players"
+  },
+  "limits": [
+    "Tested one applied R15 appearance on flat ground; not every avatar or slope.",
+    "Walk/run clips exercised on the local display rig; extended keyboard traversal not tested.",
+    "The local game can restore humanoid torso CanCollide internally; previews inherit the native Players group, whose self-collision is disabled."
+  ]
+}

@@ -1,6 +1,24 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
 local Preview={}
+function Preview.noContacts(model,collisionGroup)
+    local connections={}
+    local function watch(part)
+        if part:IsA("Humanoid")then part.EvaluateStateMachine=false end
+        if not part:IsA("BasePart")then return end
+        -- Humanoid can restore torso collisions; inherit the native player's non-colliding group too.
+        if collisionGroup then part.CollisionGroup=collisionGroup end
+        part.CanCollide=false;part.CanTouch=false;part.CanQuery=false
+        table.insert(connections,part:GetPropertyChangedSignal("CanCollide"):Connect(function()
+            if part.CanCollide then part.CanCollide=false end
+        end))
+    end
+    for _,part in ipairs(model:GetDescendants())do watch(part)end
+    table.insert(connections,model.DescendantAdded:Connect(watch))
+    local function close()for _,connection in ipairs(connections)do connection:Disconnect()end;table.clear(connections)end
+    table.insert(connections,model.Destroying:Connect(close))
+    return close
+end
 Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
 function Preview.hideAppearance(model,saved,transformed)
     if not model then return end
@@ -53,6 +71,10 @@ function Preview.aim(frame,goal,distance,planar)
     if delta.Magnitude<.01 then delta=Vector3.new(0,0,-1)end
     return frame.Position+delta.Unit*math.min(math.max(delta.Magnitude,1),distance)
 end
+function Preview.facing(frame,goal)
+    local delta=Vector3.new(goal.X-frame.X,0,goal.Z-frame.Z)
+    return delta.Magnitude>.01 and CFrame.lookAt(frame.Position,frame.Position+delta)or frame
+end
 function Preview.gauge(value)
     local stage=value>200/3 and 2 or value>100/3 and 1 or 0
     return stage+1,math.clamp((value-stage*100/3)/(100/3),0,1),stage
@@ -80,8 +102,9 @@ function Preview.payload(player,root,goal,transformed)
         index=1,raycastHitSomething=false,timeUntilImpact=.35,victimDetonateDelay=.6,
         fireDamageFor=2,delayUntilExplosion=.6,dashFor=.5,dashOriginPos=origin,dashTargetPos=goal}
 end
-function Preview.new(player,sourceFor,notify)
+function Preview.new(player,sourceFor,notify,driver)
     local self={tracks={},workers={},holds={},proxies={},connections={},hidden={},cooldowns={},durations={},uiSaved={},inputHeld={},epoch=0,comboIndex=0,lastM1=-math.huge,meter=0}
+    self.driver=driver
     local storage=game:GetService("ReplicatedStorage")
     local input=game:GetService("UserInputService")
     local actions=game:GetService("ContextActionService")
@@ -89,6 +112,20 @@ function Preview.new(player,sourceFor,notify)
     local action="BloxCatalogKitsunePreview_"..game:GetService("HttpService"):GenerateGUID(false)
     local effects={}
     function self:displayCharacter()return self.render or sourceFor()or player.Character end
+    function self:aimAt(point,range,planar)
+        local root=assert(self.renderRoot,"Aim visual unavailable")
+        local goal=Preview.aim(root.CFrame,point,range,planar)
+        local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
+        local hit=workspace:Raycast(root.Position,goal-root.Position,params)
+        if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
+        local frame=Preview.facing(root.CFrame,goal)
+        self.aimYaw=frame.Rotation;self.aimGoal=goal
+        Preview.place(self.render,root,frame)
+        self.tool:SetAttribute("BloxCatalogAimGoal",goal)
+        self.tool:SetAttribute("BloxCatalogAimDirection",frame.LookVector)
+        return goal,hit
+    end
     local function saveUI(node,property,value)
         local saved=self.uiSaved[node]
         if not saved then saved={};self.uiSaved[node]=saved end
@@ -121,6 +158,7 @@ function Preview.new(player,sourceFor,notify)
                 saveUI(label,"Text",charging and "["..key.."] Giữ"or remaining>0 and ("["..key.."] %.1fs"):format(remaining)or "["..key.."]")
             end
         end end
+        if driver then driver:updateUI(self,now,saveUI);return end
         local tails,fraction,stage=Preview.gauge(self.meter)
         local meter=skills and skills:FindFirstChild("Rage")
         if meter then
@@ -140,7 +178,7 @@ function Preview.new(player,sourceFor,notify)
     end
     local function report(message)
         if self.tool then self.tool:SetAttribute("BloxCatalogCombatError",tostring(message))end
-        if notify then notify("Kitsune preview: "..tostring(message))end
+        if notify then notify((driver and driver.label or "Kitsune").." preview: "..tostring(message))end
     end
     local function worker(callback)
         local thread
@@ -153,6 +191,7 @@ function Preview.new(player,sourceFor,notify)
         return thread
     end
     local function emit(name,payload)
+        if driver then driver:effect(name,payload);return end
         if self.skin then
             payload=self.skin:payload(payload,self.tool)
             if name=="M1Combo"then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
@@ -179,9 +218,10 @@ function Preview.new(player,sourceFor,notify)
     end
     local function destroyRender()
         restoreHidden()
+        if self.contactCleanup then self.contactCleanup();self.contactCleanup=nil end
         for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
         table.clear(self.tracks)
-        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil
+        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil;self.aimGoal=nil;self.aimTrackUntil=nil
         if self.render then
             if self.borrowed then
                 self.render:SetAttribute("BloxCatalogCombatPose",nil)
@@ -206,7 +246,7 @@ function Preview.new(player,sourceFor,notify)
         local source=sourceFor()or player.Character
         local model
         if self.transformed then
-            model=self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
+            model=driver and driver:transformedVisual()or self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
         elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"then
             model=source;self.borrowed=true;model:SetAttribute("BloxCatalogCombatPose",true)
         else
@@ -238,10 +278,14 @@ function Preview.new(player,sourceFor,notify)
         if not controller then controller=Instance.new("AnimationController",model)end
         if controller:IsA("Humanoid")then controller.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
         local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
-        if not self.borrowed then model.PrimaryPart=root;model.Parent=workspace.CurrentCamera end
+        if not self.borrowed then
+            self.contactCleanup=Preview.noContacts(model,player.Character.HumanoidRootPart.CollisionGroup)
+            model.PrimaryPart=root;model.Parent=workspace.CurrentCamera
+            for _,part in ipairs(model:GetDescendants())do if part:IsA("BasePart")then part.CanCollide=false end end
+        end
         self.render,self.renderRoot,self.animator=model,root,animator
         if self.transformed then
-            model:SetAttribute("VisualFloorDistance",root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
+            model:SetAttribute("VisualFloorDistance",driver and driver.floorDistance or root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
         end
         local frame=Preview.displayFrame(player.Character,self.transformed and model or source)
         if self.borrowed then model:SetAttribute("BloxCatalogCombatFrame",frame)else Preview.place(model,root,frame)end
@@ -266,6 +310,7 @@ function Preview.new(player,sourceFor,notify)
         hideSource()
     end
     local function play(name,looped)
+        if driver then name=driver:animation(name,self.transformed)end
         if self.skin and self.transformed then
             local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",
                 KitsuneCCharge="RedKitsuneCChargeTransformed",KitsuneCFire="RedKitsuneCReleaseTransformed",
@@ -324,6 +369,7 @@ function Preview.new(player,sourceFor,notify)
     function self:releaseCharge(key)
         local charge=self.charge
         if not charge or charge.key~=key then return false end
+        if self.renderRoot then self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)end
         self.charge=nil
         local now=os.clock();self.cooldowns[key]=now+self.durations[key]
         self.busyUntil=now+.85;self.activeUntil=now+1.2
@@ -338,6 +384,13 @@ function Preview.new(player,sourceFor,notify)
             if self.charge==entry then self:releaseCharge(key)end
         end)
     end
+    function self:visual()if not self.render then makeRender()end;return self.render,self.renderRoot end
+    function self:rebuildVisual()makeRender();return self.render,self.renderRoot end
+    function self:playVisual(name,looped)return play(name,looped)end
+    function self:deferVisual(delay,callback)return later(delay,callback)end
+    function self:workVisual(callback)return worker(callback)end
+    function self:dashVisual(goal,duration)return dash(goal,duration)end
+    function self:chargeVisual(key,held,tapDelay,release)return charge(key,held,tapDelay,release)end
     function self:cast(key,held)
         if not current()or not Preview.keys[key]then return false end
         local now=os.clock()
@@ -361,16 +414,8 @@ function Preview.new(player,sourceFor,notify)
                 local root=self.renderRoot
                 local planar=key=="F"or key=="X"or key=="M1"or key=="Z"and self.transformed
                 local range=key=="M1"and 12 or key=="F"and 40 or key=="X"and 36 or 90
-                local goal=Preview.aim(root.CFrame,player:GetMouse().Hit.Position,range,planar)
-                local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
-                local hit=workspace:Raycast(root.Position,goal-root.Position,params)
-                if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
-                local flat=Vector3.new(goal.X-root.Position.X,0,goal.Z-root.Position.Z)
-                if flat.Magnitude>.01 then
-                    self.aimYaw=CFrame.lookAt(Vector3.zero,flat).Rotation
-                    Preview.place(self.render,root,CFrame.new(root.Position)*self.aimYaw)
-                end
+                self.aimRange=range;self.aimPlanar=planar;self.aimTrackUntil=key=="M1"and now+.3 or nil
+                local goal,hit=self:aimAt(player:GetMouse().Hit.Position,range,planar)
                 local payload=Preview.payload(player,root,goal,self.transformed==true)
                 payload.raycastHitSomething=hit~=nil
                 local target=hit and hit.Instance:FindFirstAncestorOfClass("Model")
@@ -392,7 +437,7 @@ function Preview.new(player,sourceFor,notify)
                         play("CharKitsuneZCharge");emit("ZCharge",{player=player,hrp=root,holding=hold})
                         charge(key,held,.3,function()
                             hold.Value=false;play("CharKitsuneZFire")
-                            payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),false)
+                            payload=Preview.payload(player,root,self.aimGoal,false)
                             for index=1,3 do local shot=table.clone(payload);shot.index=index;emit("Z",shot)end
                             later(1,function()hold:Destroy()end)
                         end)
@@ -434,7 +479,7 @@ function Preview.new(player,sourceFor,notify)
                     play(prefix.."CCharge")
                     emit("CCharge",{player=player,hrp=root,holding=hold,transformed=self.transformed==true,cSkill=true,mutated=false})
                     charge(key,held,.4,function()
-                        payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),self.transformed==true)
+                        payload=Preview.payload(player,root,self.aimGoal,self.transformed==true)
                         hold.Value=false;play(prefix.."CFire");emit("C",payload)
                         later(1,function()hold:Destroy()end)
                     end)
@@ -453,6 +498,7 @@ function Preview.new(player,sourceFor,notify)
         return true
     end
     function self:stopRender()
+        if driver then driver:stop(self)end
         self.epoch+=1
         self.charge=nil;self.busyUntil=0;table.clear(self.inputHeld)
         for key,deadline in pairs(self.cooldowns)do if deadline==math.huge then self.cooldowns[key]=os.clock()+self.durations[key]end end
@@ -485,28 +531,38 @@ function Preview.new(player,sourceFor,notify)
         end,false,10001,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
         table.insert(self.connections,tool.Unequipped:Connect(function()self:stopRender()end))
         table.insert(self.connections,run.RenderStepped:Connect(function(dt)
-            local now=os.clock();self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)
-            if not current()then self:updateTailState();restoreUI();return end
+            local now=os.clock();if not driver then self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)end
+            if not current()then
+                if driver then driver:update(self,dt)end
+                self:updateTailState();restoreUI();return
+            end
             self:updateUI(now)
-            if not self.render then return end
+            if not self.render then if driver then driver:update(self,dt)end;return end
             local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
             if not current()or not root then self:stopRender();return end
+            if self.charge or now<(self.aimTrackUntil or 0)then
+                self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)
+            end
             local source=self.transformed and self.render or sourceFor()
             if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
             local frame=Preview.displayFrame(character,source)
             if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
             frame=self.dashRoot and self.dashRoot.Parent and self.dashRoot.CFrame or frame
+            if driver then frame=driver:frame(self,frame,dt)end
             if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
             else Preview.place(self.render,self.renderRoot,frame)end
             hideSource()
+            if driver then driver:update(self,dt)end
             if os.clock()>(self.activeUntil or 0)then
                 if self.transformed and self.meter<=0 then
                     self.transformed=false;makeRender();emit("Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
                 end
                 if self.transformed then
-                    local moving=root.AssemblyLinearVelocity.Magnitude>2
-                    local name=moving and "KitsuneRun"or "KitsuneIdle"
-                    if self.idleName~=name then self.idleName=name;play(name,true)end
+                    if driver then driver:locomotion(self,root,now)else
+                        local moving=root.AssemblyLinearVelocity.Magnitude>2
+                        local name=moving and "KitsuneRun"or "KitsuneIdle"
+                        if self.idleName~=name then self.idleName=name;play(name,true)end
+                    end
                 else self.activeTrack=nil;destroyRender()end
             end
         end))

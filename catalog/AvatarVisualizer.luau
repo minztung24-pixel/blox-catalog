@@ -6,6 +6,7 @@ local AvatarTitles = require(script.Parent.AvatarTitles)
 local VisualWeapons = require(script.Parent.VisualWeapons)
 local AvatarClones = require(script.Parent.AvatarClones)
 local CharacterStates = require(script.Parent.CharacterStates)
+local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarVisualizer={}
 function AvatarVisualizer.start(options)
 options=options or {}
@@ -1519,6 +1520,7 @@ local function createV8BodyDisplay(api)
         for _, connection in ipairs(body.connections) do connection:Disconnect() end
         if body.cloneDriver then body.cloneDriver:Destroy() end
         if body.r6Driver then body.r6Driver:Destroy() end
+        if body.worn then body.worn:close()end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
             pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
@@ -1637,6 +1639,7 @@ local function createV8BodyDisplay(api)
                 freeParts[#freeParts+1] = {part, rootRest:ToObjectSpace(part.CFrame)}
             end
         end
+        local wornAt=0
         local function sync(restPose)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
@@ -1670,7 +1673,7 @@ local function createV8BodyDisplay(api)
             local nativeClone = body.cloneDriver and body.cloneDriver:Step(cloneMotion)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
-                    and entry.real.Transform.Rotation or identity
+                    and entry.real.Transform or identity
                 if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
                     transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
                 elseif nativeClone and entry.joint:IsA("Motor6D") then
@@ -1707,7 +1710,12 @@ local function createV8BodyDisplay(api)
                 entry[1].CFrame = root.CFrame * entry[2]
             end
             if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
-                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                if cloneMotion then AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                else AvatarBody.plantPose(model,snapshot.character,realRoot.Position.Y-driverDistance)end
+            end
+            if body.worn then
+                if os.clock()-wornAt>.2 then body.worn:refresh();wornAt=os.clock()end
+                body.worn:sync()
             end
         end
         body.sync = sync
@@ -1739,6 +1747,7 @@ local function createV8BodyDisplay(api)
             end
         end
         model.Parent = camera
+        if game.GameId==994732206 then body.worn=AvatarWearables.new(snapshot.character,source,model,true,true);body.worn:refresh();body.worn:sync()end
         if rig == "R6" and api.createR6Driver then
             body.r6Driver = api.createR6Driver(model, snapshot.humanoid, snapshot.character, function()
                 return snapshot.bodyDisplay == body
@@ -1879,6 +1888,7 @@ local function createRoomBodyDisplay(api)
         for _, connection in ipairs(body.connections) do connection:Disconnect() end
         if body.cloneDriver then body.cloneDriver:Destroy() end
         if body.r6Driver then body.r6Driver:Destroy() end
+        if body.worn then body.worn:close()end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
             pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
@@ -2007,6 +2017,7 @@ local function createRoomBodyDisplay(api)
                 freeParts[#freeParts+1] = {part, rootRest:ToObjectSpace(part.CFrame)}
             end
         end
+        local wornAt=0
         local function sync(restPose)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
@@ -2038,7 +2049,7 @@ local function createRoomBodyDisplay(api)
             local nativeClone = body.cloneDriver and body.cloneDriver:Step(cloneMotion)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
-                    and entry.real.Transform.Rotation or identity
+                    and entry.real.Transform or identity
                 if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
                     transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
                 elseif nativeClone and entry.joint:IsA("Motor6D") then
@@ -2073,7 +2084,12 @@ local function createRoomBodyDisplay(api)
                 entry[1].CFrame = root.CFrame * entry[2]
             end
             if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
-                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                if cloneMotion then AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                else AvatarBody.plantPose(model,snapshot.character,realRoot.Position.Y-driverDistance)end
+            end
+            if body.worn then
+                if os.clock()-wornAt>.2 then body.worn:refresh();wornAt=os.clock()end
+                body.worn:sync()
             end
         end
         body.sync = sync
@@ -2117,6 +2133,7 @@ local function createRoomBodyDisplay(api)
             end
         end
         model.Parent = camera
+        if game.GameId==994732206 then body.worn=AvatarWearables.new(snapshot.character,source,model,true,true);body.worn:refresh();body.worn:sync()end
         disablePhysicalContacts()
         if rig == "R6" and api.createR6Driver then
             body.r6Driver = api.createR6Driver(model, snapshot.humanoid, snapshot.character, function()

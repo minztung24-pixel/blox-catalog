@@ -63,6 +63,41 @@ return function(Wearables)
         assert(copy:FindFirstChild("AvatarHair"),"Keep avatar accessories when stripping fruit effects")
         copy:Destroy()
         gameOnly:close()
+        local coat=Instance.new("Model",real);coat.Name="TestCoat"
+        local coatRoot=Instance.new("Part",coat);coatRoot.Name="RootPart"
+        local coatMesh=Instance.new("MeshPart",coat);coatMesh.Name="Cloth"
+        local bone=Instance.new("Bone",coatRoot);bone.Name="CapeBone"
+        local internal=Instance.new("Motor6D",coatMesh);internal.Name="ClothJoint";internal.Part0=coatRoot;internal.Part1=coatMesh
+        local external=Instance.new("Motor6D",coat);external.Name="BodyJoint";external.Part0=torso;external.Part1=coatRoot
+        game.CollectionService:AddTag(coat,"WearablesTestController");game.CollectionService:AddTag(coatMesh,"WearablesTestMesh")
+        local head=Instance.new("Part",clone);head.Name="Head"
+        part.Weld.C0=CFrame.new(0,0,1)
+        local effect=Instance.new("ParticleEmitter",part);effect.Enabled=true
+        local projection=Wearables.new(real,source,clone,true,true)
+        projection:refresh();projection:sync()
+        local projected=projection.entries[first].copy.Handle
+        local projectedCoat=projection.entries[coat].copy
+        local projectedJoint=assert(projectedCoat.Cloth:FindFirstChild("ClothJoint"),"Keep the internal joint binding a skinned mesh to its bone root")
+        assert(projectedJoint.Part0==projectedCoat.RootPart and projectedJoint.Part1==projectedCoat.Cloth,"Internal rig references stay inside the copy")
+        assert(not projectedCoat:FindFirstChild("BodyJoint"),"Remove the attachment into the real character")
+        assert(#game.CollectionService:GetTags(projectedCoat)==0 and #game.CollectionService:GetTags(projectedCoat.Cloth)==0,"Copied items must not start another game controller")
+        assert(game.CollectionService:HasTag(coat,"WearablesTestController"),"Keep the original controller's tag")
+        internal.C0=CFrame.new(0,.2,0);internal.Transform=CFrame.Angles(.4,0,0);bone.Transform=CFrame.Angles(.2,0,.1)
+        projection:sync()
+        assert((projectedJoint.C0.Position-internal.C0.Position).Magnitude<.00001 and projectedJoint.Transform.LookVector:Dot(internal.Transform.LookVector)>.999999,"Follow animated internal rig joints")
+        assert(projectedCoat.RootPart.CapeBone.Transform==bone.Transform,"Follow cloth bone deformation")
+        assert(part.LocalTransparencyModifier==1 and not effect.Enabled,"Hide the native worn item while projecting it")
+        assert(projected.ParticleEmitter.Enabled,"Preserve the worn item's effect on the display")
+        torso.CFrame=CFrame.new(100,50,20)
+        copyTorso.CFrame=CFrame.new(32,4,7)*CFrame.Angles(.2,.7,.3)
+        projection:sync()
+        assert((projected.Position-(copyTorso.CFrame*part.Weld.C0).Position).Magnitude<.0001,"Joint offsets keep gear attached even before the source's world pose catches up")
+        head.LocalTransparencyModifier=1;projection:sync()
+        assert(projected.LocalTransparencyModifier==1 and not projected.ParticleEmitter.Enabled,"Hide human gear and effects inside the transformed fox")
+        head.LocalTransparencyModifier=0;projection:sync()
+        assert(projected.LocalTransparencyModifier==0 and projected.ParticleEmitter.Enabled,"Restore gear on returning to human form")
+        projection:close()
+        assert(part.LocalTransparencyModifier==0 and effect.Enabled,"Restore the native worn item when Apply is removed")
     end)
     controller:close();real:Destroy();second:Destroy();source:Destroy();clone:Destroy()
     assert(ok,why)

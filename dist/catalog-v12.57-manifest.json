@@ -1,0 +1,282 @@
+{
+  "version": "12.57",
+  "published": true,
+  "files": [
+    {
+      "path": "client.lua",
+      "sha256": "ac46af2bffb179e9ee0841bca138801cb5d01bfa3c2f30c9db90d374a74a8f75"
+    },
+    {
+      "path": "load.lua",
+      "sha256": "9f7eb5d4ab4ba2896a246fe30b69db343cf67baaac72d0980fc70633fa838175"
+    },
+    {
+      "path": "README.md",
+      "sha256": "01588f3954a46033b2e464ef0aa64103617904dc922e66aff20cec9cd65a439e"
+    },
+    {
+      "path": "catalog/README.md",
+      "sha256": "d1921e27d5b6c5b9b97ffcc8c9833908473d06abf9e3293bcb25b5dcc11b452f"
+    },
+    {
+      "path": "docs/RELEASE-v12.53.md",
+      "sha256": "5e693971d504bb76dee86bbf395ffccf73a691cc8562b5152a9330e8dc143fab"
+    },
+    {
+      "path": "docs/RELEASE-v12.52.md",
+      "sha256": "dad98724b5513c154b8a04df77642de5d1eeb296df0674068f95acab01f134a8"
+    },
+    {
+      "path": "data/revision53-check-2026-12-04.json",
+      "sha256": "b65df3250ad5b2acbae5684f6bbfe5f5fcd5a48a849482d4ea592aa33087e1ae"
+    },
+    {
+      "path": "data/revision52-check-2026-12-04.json",
+      "sha256": "165be21121f653b5e66894e0d41a577e3f583f253e2e504f045ec2051451acfd"
+    },
+    {
+      "path": "data/fruit-variant-relations.json",
+      "sha256": "9b0be73948e545f09f49ae0c8227296253365e9c22a6a64f0c8f5a552f2708f4"
+    },
+    {
+      "path": "tools/build_catalog.py",
+      "sha256": "402b223f5acbd63d704ced31f1a5ffd076e32172c10f714668ace6bfe1e41304"
+    },
+    {
+      "path": "tests/test_build_catalog.py",
+      "sha256": "dba56c834bd579e9b8aa38d5e3c8047b767c1168c6d3c529edaee7b6379ae281"
+    },
+    {
+      "path": "catalog/AvatarBody.luau",
+      "sha256": "0aef16c06d7b8af2a51b26bdc11ecf112e7206f9a3c87055cca6870cd625739b"
+    },
+    {
+      "path": "catalog/AvatarClones.luau",
+      "sha256": "266918e141fe4b61fc494fb4d553e995d5c66dd0344606f9dc73ca0345752e8c"
+    },
+    {
+      "path": "catalog/AvatarTitles.luau",
+      "sha256": "88fefdda63381e4a55728690a8fae4d7e4b6af103161b40eb6dab179a1b21f4c"
+    },
+    {
+      "path": "catalog/AvatarVisualizer.luau",
+      "sha256": "de57a58f8830d9e2c72023c2a3e3a2cde9b0c190a132325806b382f21d111c5e"
+    },
+    {
+      "path": "catalog/AvatarWearables.luau",
+      "sha256": "6a835f94de4b7077ba2c634bac84ca96de1b39d1c23eb146a88978afa6b35188"
+    },
+    {
+      "path": "catalog/Catalog.luau",
+      "sha256": "d24a82eb0669d6475968827b4af41157ee64a3e8e02a2d1c846c6ab8c4050926"
+    },
+    {
+      "path": "catalog/CharacterStates.luau",
+      "sha256": "3c243e772d6a9d7b95ac334aefdae59864f4d59793027513558519c4cf19c91d"
+    },
+    {
+      "path": "catalog/CloneChat.luau",
+      "sha256": "bbb88e412edf3e6ef4b0c9ecf1d636baf810e5027dd504b691f114ea3c5380f9"
+    },
+    {
+      "path": "catalog/CloneMovement.luau",
+      "sha256": "78b4493e9233af36037423f4261d86214f9c2bf2f42f98ec9025d591dd21f8b3"
+    },
+    {
+      "path": "catalog/Data/Fruits.luau",
+      "sha256": "2ce621141baf8f70def77c4aa0b39b996586cfc98b8424284083ed5fff112329"
+    },
+    {
+      "path": "catalog/Data/FruitSkins.luau",
+      "sha256": "ce0fe95a051450f246bf31b9f7028685c0d204bacc1f9c7e72c2d36d1f584bd1"
+    },
+    {
+      "path": "catalog/Data/Guns.luau",
+      "sha256": "1f7fbd012166db13fb00d4a6880caab9240551e771cec4b9b7e1cb6c5babfa4f"
+    },
+    {
+      "path": "catalog/Data/init.luau",
+      "sha256": "c801ed22e2151ff7907da9d6289ec11171cfb78605712ddb6c38c9dddcd5fd90"
+    },
+    {
+      "path": "catalog/Data/Permanent.luau",
+      "sha256": "e6823c2052fe48a2b51f55fb0f589fabd6c5a72153ecbd17906d93a585e934e6"
+    },
+    {
+      "path": "catalog/Data/Premium.luau",
+      "sha256": "f273c0898a0382dcca2ffdc47f3b1c8662642c20256c93f4d8a1d23d73a671b9"
+    },
+    {
+      "path": "catalog/Data/Skills.luau",
+      "sha256": "48e99a83d6333c1aba6c6d366a04fedc4d8caf23385f6fb0fefb38e8c0c3eb83"
+    },
+    {
+      "path": "catalog/Data/Swords.luau",
+      "sha256": "516a1e554d71d540939b258a162c52907aeb56517e9626bcca157cb31b2fce30"
+    },
+    {
+      "path": "catalog/Data/Wardrobe.luau",
+      "sha256": "85565b632ced04eccf037fd383a7525033877d80ba7ca514b7d9af741a0a280e"
+    },
+    {
+      "path": "catalog/Equipment.luau",
+      "sha256": "e96892465348f2b546787e9ec04e90dfd30e2f19e6ef4ebecc43529e1f234f98"
+    },
+    {
+      "path": "catalog/FruitAnimations.luau",
+      "sha256": "cb8d4cb280c3f38fc6ecf1465ef4a0bfd7b22b74a4e538d7aa351272bedd9a90"
+    },
+    {
+      "path": "catalog/FruitArchive.luau",
+      "sha256": "5140d71831b24bef2cbabd7d0cf6e58bcf00f04a96566d02c3b09ea314aa5cfb"
+    },
+    {
+      "path": "catalog/FruitModels.luau",
+      "sha256": "f12663dd2eb8904c1556f1f1bfdda0598cf8d5d7338f19b3bfa5cb59b7863220"
+    },
+    {
+      "path": "catalog/FruitVisuals.luau",
+      "sha256": "85aaaab541599a29733f2e7f519cd8a23b4b2d1dad5e68f9a8cc800ea188e470"
+    },
+    {
+      "path": "catalog/GiftMask.luau",
+      "sha256": "5c78d59e95439faf94c22b16af53d687b356bbeba55c0a14419da39a7ce588e5"
+    },
+    {
+      "path": "catalog/Inventory.luau",
+      "sha256": "7db8e9ba5ebb67864a6f82332c129d64e9185ba9dc5aabcd2eec9f2a81f9e351"
+    },
+    {
+      "path": "catalog/KitsunePreview.luau",
+      "sha256": "a8de72c78ae31102c8c86ef796e53f6226a4aee58ba0baa09589dca04c7eb306"
+    },
+    {
+      "path": "catalog/KitsuneSkin.luau",
+      "sha256": "cd0270184e5705b70f1ab0f4feb31e2dd39767b85145036285911332b31508ed"
+    },
+    {
+      "path": "catalog/Main.client.luau",
+      "sha256": "e01304c61fc55244702c3f63c74e39a4f3be753b389fa1838d61057aea930dd0"
+    },
+    {
+      "path": "catalog/MotionPacks.luau",
+      "sha256": "90569d717b854c3daec4487ad82eb9d8ac682ee969388b95d4f5a05a2afcebaa"
+    },
+    {
+      "path": "catalog/NativeAbilities.luau",
+      "sha256": "2aac23d928a423356deeb24edba31866e2bb4e973ed99786719e9928caac6a9e"
+    },
+    {
+      "path": "catalog/NativeDialogue.luau",
+      "sha256": "888107f215cfb4ffee23e5f9482b28564bfd676b22d3e2ed7d05c191305e34d9"
+    },
+    {
+      "path": "catalog/NativeEquip.luau",
+      "sha256": "3073d88d9b2aa2aa5ee1dd15220546c4b6b1b58be78c68cdb091c91988d5d133"
+    },
+    {
+      "path": "catalog/NativeItems.luau",
+      "sha256": "61bea781727dbe90eb7fc56c4fe3e6404df79f1488051aea9bdadbcfcd899a4e"
+    },
+    {
+      "path": "catalog/NativeShop.luau",
+      "sha256": "6aa8be769c3c58af8fcabceadbbd98e14e9d09ccef2c590db95941c220fdfca0"
+    },
+    {
+      "path": "catalog/NativeTrade.luau",
+      "sha256": "4590c0ec9ee5e8808f8204917b994a887a446f4298b934a1a8658439dcfde049"
+    },
+    {
+      "path": "catalog/RobloxPrompt.luau",
+      "sha256": "d19a35bf9d5eafc3932d625b69e05310627352b64cc2dcd96f3350ae25f1746a"
+    },
+    {
+      "path": "catalog/TradeActor.luau",
+      "sha256": "80ab51d732792f13f445b7ff8aed9d6a9c94bf3f75bd22c2ae8e724e9b38663d"
+    },
+    {
+      "path": "catalog/TradeIdentity.luau",
+      "sha256": "ddc27e176de7ee62460dfdf624213714f1d79534240425e8f8e60efe605c4da6"
+    },
+    {
+      "path": "catalog/TradeLayout.luau",
+      "sha256": "282d1ee89318d1100bc4d66bb58b9d28c8a35855eaac125eda3b85dd92ad9aad"
+    },
+    {
+      "path": "catalog/UI.luau",
+      "sha256": "379b5bf77ba124e4dbb7c3d51988ec5095f5d4f3d4324388b9096104d047576b"
+    },
+    {
+      "path": "catalog/VisualWeapons.luau",
+      "sha256": "776e5ae46a9798fbaf1060264b9f81989cf1542bafff6b02cc4f6ffe95d3b467"
+    },
+    {
+      "path": "catalog/WeaponArchive.luau",
+      "sha256": "8dac5892e73ecdc70d696e2b5cb17ba66db6d450fe239a89ee387d30402f8437"
+    },
+    {
+      "path": "catalog/WeaponMotion.luau",
+      "sha256": "7c05ae4fd82ed8724ae409389a9d2cf97d1b706d327e504afa0a0a1aab0ded21"
+    },
+    {
+      "path": "tests/KitsuneSkin.spec.luau",
+      "sha256": "079275a67c90a448a766336b655c6b81031f80a84be983e1eb37548504f10caf"
+    },
+    {
+      "path": "tests/NativeAbilities.spec.luau",
+      "sha256": "57964705e72e18b9cd01d7fd86d5d98bb6ab436f8466cbaec4a194874863e9c4"
+    },
+    {
+      "path": "catalog/MagnetPreview.luau",
+      "sha256": "9fa22849defdfab17c222c25efda5b818faf4eb4ff39550dff610e6b9836da7d"
+    },
+    {
+      "path": "tests/MagnetPreview.spec.luau",
+      "sha256": "2547e00f3b6339820cc8836b5316fa4ec1372516e745edd09957e7df70b106aa"
+    },
+    {
+      "path": "tests/KitsunePreview.spec.luau",
+      "sha256": "3c1d00a04174911cb12616cc39446a798ab0ff21a4a9229d4877c4e4090ac1fb"
+    },
+    {
+      "path": "docs/RELEASE-v12.54.md",
+      "sha256": "3f70a695cfc94b4cfcfa604040f53deed3bd2aae969d55738840909571b610c9"
+    },
+    {
+      "path": "data/revision54-check-2026-12-04.json",
+      "sha256": "7903fbf10db03a526af6855ec63222d3244373b0f70549caee7e82b34b57addd"
+    },
+    {
+      "path": "docs/RELEASE-v12.55.md",
+      "sha256": "aed7f58bb4cf5d0478c01b492180086f85b6ae7d7e2404c1b38baf2cc649125b"
+    },
+    {
+      "path": "data/revision55-check-2026-12-04.json",
+      "sha256": "a305ecc8b7c28b80081591cbc9a1fafd7cbf9a7b4a5fb094a0f6c1295c3dc14e"
+    },
+    {
+      "path": "docs/RELEASE-v12.56.md",
+      "sha256": "1b27c3e49dd7755c0d9fa5123f70dea00d0eeacf5be10368260554bedde9a050"
+    },
+    {
+      "path": "data/revision56-check-2026-12-04.json",
+      "sha256": "0a4ff397c4acec04dee1e3b73052cffbf9867906b170eb649ca13cfee348696e"
+    },
+    {
+      "path": "tests/AvatarBody.spec.luau",
+      "sha256": "481a0ba974682a1e5ad46b301329a2958fa58fd17955839843668377c7a90802"
+    },
+    {
+      "path": "tests/AvatarWearables.spec.luau",
+      "sha256": "6fa3b87a38f2bf79c96822b8fb6f2ebccb090fa82f7a3beef149951e32115745"
+    },
+    {
+      "path": "docs/RELEASE-v12.57.md",
+      "sha256": "8cfd81d4b2cd252ca694d992c221f7fdb2c510701b09bd91af4d5b86110f4c0d"
+    },
+    {
+      "path": "data/revision57-check-2026-12-04.json",
+      "sha256": "a21fe85d6aab411ef896e48b83fa15ab2dcc69d4a1f7af253a8be704c5c16afe"
+    }
+  ]
+}

@@ -4,10 +4,11 @@ Skin.icon={icon="rbxassetid://78342233451690",iconRectOffset={609,1},iconRectSiz
 function Skin.supports(item)
     return item and item.id=="1042"and item.skinId=="1046"and item.baseFruitId=="1423"
 end
-function Skin.hotbar(frame)
+function Skin.hotbar(frame,appearance)
+    appearance=appearance or Skin.icon
     local icon=assert(frame:FindFirstChild("Image"),"Missing native hotbar image")
     local saved={Image=icon.Image,ImageRectOffset=icon.ImageRectOffset,ImageRectSize=icon.ImageRectSize}
-    local wanted={Image=Skin.icon.icon,ImageRectOffset=Vector2.new(table.unpack(Skin.icon.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(Skin.icon.iconRectSize))}
+    local wanted={Image=appearance.icon,ImageRectOffset=Vector2.new(table.unpack(appearance.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(appearance.iconRectSize))}
     local connections={}
     for property,value in pairs(wanted)do
         icon[property]=value

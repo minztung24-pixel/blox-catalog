@@ -16,9 +16,15 @@ function AvatarBody.plant(model,groundY)
     local bottom=AvatarBody.lowest(model,true)
     if bottom then model:PivotTo(model:GetPivot()+Vector3.new(0,groundY-bottom,0))end
 end
+function AvatarBody.plantPose(model,character,groundY)
+    local nativeBottom=not model:GetAttribute("BloxCatalogCombatPose")and AvatarBody.lowest(character,true)
+    AvatarBody.plant(model,nativeBottom or groundY)
+end
 
 function AvatarBody.combatTransform(childName,transform)
-    if childName=="Torso"or childName=="LowerTorso"or childName=="UpperTorso"then return transform.Rotation end
+    if childName=="Torso"or childName=="LowerTorso"or childName=="UpperTorso"then
+        return CFrame.new(transform.X,0,transform.Z)*transform.Rotation
+    end
     return transform
 end
 

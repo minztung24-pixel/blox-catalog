@@ -16,6 +16,7 @@ local AvatarVisualizer = require(script.Parent.AvatarVisualizer)
 local CharacterStates = require(script.Parent.CharacterStates)
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
+local MagnetPreview = require(script.Parent.MagnetPreview)
 local UI = {}
 
 function UI.start()
@@ -93,8 +94,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.53", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.53");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.57", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.57");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -157,11 +158,13 @@ function UI.start()
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
     end
     state.previewStates=CharacterStates.new(player)
-    state.previewStates.combat=KitsunePreview.new(player,function()
+    local function sourceForBody()
         local snapshot=visualizer and visualizer.originalAppearance
         local weapon=visualizer and visualizer.Weapon and visualizer.Weapon.prepared
         return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model
-    end,tell)
+    end
+    state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
+    state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
     local abilities=NativeAbilities.new(state,player)
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
@@ -172,10 +175,10 @@ function UI.start()
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
     state.removeEquipment = function(id) abilities:removeSkin(id);equipment:remove(id) end
-    local function applyKitsuneSkin(item)
-        local permanent=Catalog.byId["374"]
+    local function applyFruitSkin(item)
+        local permanent=assert(Catalog.permanentFor(item),"Missing skin Permanent")
         local ok,why=abilities:equip(permanent,nil,item)
-        tell(ok and "Galaxy Kitsune: M1 / Z X C V F · local preview"or "Galaxy: "..tostring(why))
+        tell(ok and item.name..": M1 / Z X C V F · local preview"or item.name..": "..tostring(why))
         render()
     end
     local function equip(item,unequip,variant)
@@ -793,17 +796,17 @@ function UI.start()
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
-            local galaxyPermanent=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
-            if flags.Icons then image(card, galaxyPermanent and KitsuneSkin.icon or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            local activeSkin=abilities:activeSkin(item)
+            if flags.Icons then image(card, activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", galaxyPermanent and "Permanent Galaxy Kitsune"or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
+            text(card, "Name", activeSkin and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                local galaxy=KitsuneSkin.supports(item)
-                local skinnedBase=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)
+                local skinnedBase=activeSkin~=nil and activeSkin~=false
                 if galaxy then
                     card.Metadata.Text..=" • ×"..stock.count
-                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyKitsuneSkin(item)end)
+                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end

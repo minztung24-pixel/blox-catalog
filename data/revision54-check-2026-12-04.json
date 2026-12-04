@@ -1,0 +1,129 @@
+{
+  "version": "12.54",
+  "date": "2026-12-04",
+  "published": false,
+  "pythonTestsPassed": 9,
+  "luauSuitesPassed": [
+    "NativeAbilities",
+    "KitsuneSkin",
+    "KitsunePreview",
+    "MagnetPreview"
+  ],
+  "normalForm": {
+    "passed": [
+      "M1_1",
+      "M1_2",
+      "M1_3",
+      "M1_4",
+      "Z",
+      "X",
+      "C",
+      "F"
+    ]
+  },
+  "robot": {
+    "stages": [
+      {
+        "sourceMoved": 0,
+        "key": "V",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "M1",
+        "animation": "Arcsteel Magnet Mech M1_1",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "M1",
+        "animation": "Arcsteel Magnet Mech M1_2",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "M1",
+        "animation": "Arcsteel Magnet Mech M1_3",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "M1",
+        "animation": "Arcsteel Magnet Mech M1_4",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0.000030517578125,
+        "key": "Z",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "X",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "C",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "F",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": true
+      },
+      {
+        "sourceMoved": 0,
+        "key": "V",
+        "animation": "Arcsteel Transformed Magnet Mech Idle",
+        "anchored": false,
+        "transformed": false
+      }
+    ],
+    "errors": [
+      "Remote event invocation queue exhausted for ReplicatedStorage.Modules.Net.RE/FishIndexUpdated; did you forget to implement OnClientEvent? (64 events dropped)"
+    ],
+    "feet": {
+      "pivotAboveFloor": -1.5800055265426636,
+      "footBoneAboveFloor": 1.3883782625198364
+    },
+    "restoredFromDisk": true,
+    "complete": true
+  },
+  "mouseAim": {
+    "complete": true,
+    "cooldownFinite": true,
+    "samples": 100,
+    "maxDirectionChange": 1.9999934112659157
+  },
+  "nativeFeet": {
+    "pivotAboveFloor": -1.5763521194458008,
+    "footBoneAboveFloor": 1.4080228805541992,
+    "animation": "rbxassetid://139171465456868"
+  },
+  "privateModels": {
+    "arcsteelRobotSaved": true,
+    "dracoSaved": true,
+    "packaged": false
+  },
+  "limits": [
+    "Local animation/VFX only",
+    "Separate charged move variants and continuous Magnet flight not implemented",
+    "Default Magnet physical model not found in loaded assets or local files",
+    "Not published to GitHub"
+  ]
+}

@@ -1,4 +1,5 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
+local MagnetPreview = require(script.Parent.MagnetPreview)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -222,6 +223,10 @@ function NativeAbilities.new(state,player,connector)
         local entry=self.slots[2]
         return entry and entry.skinId==item.id or false
     end
+    function binding:activeSkin(item)
+        local entry=self.slots[2]
+        return entry and entry.id==item.id and entry.skin
+    end
     function binding:removeSkin(id)
         local entry=self.slots[2]
         if entry and entry.skinId==id then return self:remove(entry.id)end
@@ -251,9 +256,9 @@ function NativeAbilities.new(state,player,connector)
     end
     function binding:equip(item,variant,skin)
         if skin then
-            if item.id~="374"or not KitsuneSkin.supports(skin)then return false,"Unsupported Permanent skin"end
+            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin))then return false,"Unsupported Permanent skin"end
             local stock=state.items[skin.id]
-            if not stock or stock.count<=0 then return false,"Add Galaxy to the inventory first"end
+            if not stock or stock.count<=0 then return false,"Add the skin to the inventory first"end
         end
         local hotbarOnly,mode
         local ok,message=pcall(function()
@@ -314,13 +319,13 @@ function NativeAbilities.new(state,player,connector)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
             if skin then
-                tool:SetAttribute("BloxCatalogSkinId",1046)
-                tool:SetAttribute("BloxCatalogDisplayName","Permanent Galaxy Kitsune")
-                for _,name in ipairs({"IsGalaxy","IsRedMutant"})do
+                tool:SetAttribute("BloxCatalogSkinId",tonumber(skin.skinId))
+                tool:SetAttribute("BloxCatalogDisplayName",KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or "Permanent Arcsteel Magnet")
+                for _,name in ipairs(KitsuneSkin.supports(skin)and {"IsGalaxy","IsRedMutant"}or {})do
                     local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
                 end
             end
-            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id}
+            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id,skin=skin}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -331,7 +336,7 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
-            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Galaxy hotbar unavailable"))end
+            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or KitsuneSkin.icon)end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
             if state.native and state.native.equipPreview then

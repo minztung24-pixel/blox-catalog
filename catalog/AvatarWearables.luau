@@ -27,10 +27,17 @@ local function copy(source)
     local ok,result=pcall(source.Clone,source)
     for _,v in ipairs(flags)do v.Archivable=false end
     assert(ok and result,result or "Unable to copy worn item")
+    local tagged=result:GetDescendants();table.insert(tagged,result)
+    for _,v in ipairs(tagged)do for _,tag in ipairs(game.CollectionService:GetTags(v))do game.CollectionService:RemoveTag(v,tag)end end
     for _,v in ipairs(result:GetDescendants())do
         if v:IsA("LuaSourceContainer")or v:IsA("RemoteEvent")or v:IsA("RemoteFunction")or v:IsA("Tool")
             or v:IsA("Sound")or v:IsA("ProximityPrompt")or v:IsA("ClickDetector")or v:IsA("BillboardGui")
-            or v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("Constraint")or v:IsA("AnimationConstraint")then v:Destroy()end
+            then v:Destroy()
+        elseif v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
+            -- Skinned meshes need their internal rig; sever only links out of this copy.
+            if not v.Part0 or not v.Part1 or v.Part0~=result and not v.Part0:IsDescendantOf(result)
+                or v.Part1~=result and not v.Part1:IsDescendantOf(result)then v:Destroy()end
+        elseif v:IsA("Constraint")then v:Destroy()end
     end
     local parts=result:GetDescendants();if result:IsA("BasePart")then table.insert(parts,result)end
     for _,v in ipairs(parts)do if v:IsA("BasePart")then
@@ -51,12 +58,28 @@ local function signature(model)
     end
     return table.concat(values,"|"),parts
 end
-function Wearables.new(character,source,target,gameOnly)
+local function jointOffset(path)
+    if not path then return CFrame.identity end
+    local joint=path.joint;local step
+    if joint:IsA("WeldConstraint")then step=path.rest
+    else
+        local c0,c1=joint.C0,joint.C1
+        local transform=(joint:IsA("Motor6D")or joint:IsA("AnimationConstraint"))and joint.Transform or CFrame.identity
+        step=c0*transform*c1:Inverse()
+    end
+    return jointOffset(path.parent)*(path.forward and step or step:Inverse())
+end
+function Wearables.new(character,source,target,gameOnly,hideSource)
     local self={entries={}}
     local folder=Instance.new("Folder",target);folder.Name="WornItems"
+    local function restore(entry)
+        for node,value in pairs(entry.hidden or {})do if node.Parent then
+            if node:IsA("BasePart")then node.LocalTransparencyModifier=value else node.Enabled=value end
+        end end
+    end
     function self:refresh()
         if source==character then return end
-        local attached,queue,edges={},{},{}
+        local attached,queue,edges,paths={},{},{},{}
         for _,v in ipairs(character:GetChildren())do
             if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
         end
@@ -65,15 +88,21 @@ function Wearables.new(character,source,target,gameOnly)
                 local a,b=v.Part0,v.Part1
                 if a and b then
                     edges[a]=edges[a]or {};edges[b]=edges[b]or {}
-                    table.insert(edges[a],b);table.insert(edges[b],a)
+                    local rest=a.CFrame:ToObjectSpace(b.CFrame)
+                    table.insert(edges[a],{part=b,joint=v,forward=true,rest=rest})
+                    table.insert(edges[b],{part=a,joint=v,forward=false,rest=rest})
                 end
             end
         end
         local index=1
         while index<=#queue do
             local part=queue[index];index+=1
-            for _,other in ipairs(edges[part]or {})do
-                if not attached[other]then attached[other]=attached[part];table.insert(queue,other)end
+            for _,edge in ipairs(edges[part]or {})do
+                local other=edge.part
+                if not attached[other]then
+                    attached[other]=attached[part];paths[other]={parent=paths[part],joint=edge.joint,forward=edge.forward,rest=edge.rest}
+                    table.insert(queue,other)
+                end
             end
         end
         local seen={}
@@ -93,11 +122,13 @@ function Wearables.new(character,source,target,gameOnly)
                         for part in pairs(entry.sourceParts)do if not parts[part]then changed=true;break end end
                     end
                     if changed then
-                        if entry then entry.copy:Destroy()end
-                        entry={copy=copy(item),parts={},bones={},stamp=stamp,sourceParts=parts}
+                        if entry then restore(entry);entry.copy:Destroy()end
+                        entry={copy=copy(item),parts={},bones={},joints={},fx={},hidden={},stamp=stamp,sourceParts=parts}
                         local function match(a,b)
                             if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
-                            elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})end
+                            elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})
+                            elseif a:IsA("JointInstance")or a:IsA("AnimationConstraint")then table.insert(entry.joints,{source=a,copy=b})
+                            elseif a:IsA("ParticleEmitter")or a:IsA("Beam")or a:IsA("Trail")or a:IsA("Light")then table.insert(entry.fx,{source=a,copy=b})end
                             local buckets={}
                             for _,c in ipairs(b:GetChildren())do
                                 local key=c.ClassName..":"..c.Name;buckets[key]=buckets[key]or {};table.insert(buckets[key],c)
@@ -111,26 +142,43 @@ function Wearables.new(character,source,target,gameOnly)
                     end
                     for _,pair in ipairs(entry.parts)do
                         pair.body=attached[pair.source]or anchor
+                        pair.path=paths[pair.source]
                         pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
                     end
                 end
             end
         end
-        for item,entry in pairs(self.entries)do if not seen[item]then entry.copy:Destroy();self.entries[item]=nil end end
+        for item,entry in pairs(self.entries)do if not seen[item]then restore(entry);entry.copy:Destroy();self.entries[item]=nil end end
     end
     function self:sync()
+        local head=target:FindFirstChild("Head")
+        local hidden=hideSource and head and head.LocalTransparencyModifier>=.99
         for _,entry in pairs(self.entries)do
             for _,pair in ipairs(entry.parts)do
                 if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
-                    pair.copy.CFrame=pair.target.CFrame*pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    local offset=hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    pair.copy.CFrame=pair.target.CFrame*offset
                     pair.copy.Transparency=pair.source.Transparency
                     pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
+                    if hideSource then
+                        if entry.hidden[pair.source]==nil then entry.hidden[pair.source]=pair.source.LocalTransparencyModifier end
+                        pair.source.LocalTransparencyModifier=1;pair.copy.LocalTransparencyModifier=hidden and 1 or 0
+                    end
                 end
             end
             for _,pair in ipairs(entry.bones)do if pair.source.Parent and pair.copy.Parent then pair.copy.Transform=pair.source.Transform end end
+            for _,pair in ipairs(entry.joints)do if pair.source.Parent and pair.copy.Parent then
+                pair.copy.C0=pair.source.C0;pair.copy.C1=pair.source.C1
+                if pair.source:IsA("Motor6D")or pair.source:IsA("AnimationConstraint")then pair.copy.Transform=pair.source.Transform end
+            end end
+            if hideSource then for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
+                if entry.hidden[pair.source]==nil or pair.source.Enabled then entry.hidden[pair.source]=pair.source.Enabled end
+                pair.copy.Enabled=not hidden and entry.hidden[pair.source];pair.source.Enabled=false
+            end end end
         end
     end
     function self:close()
+        for _,entry in pairs(self.entries)do restore(entry)end
         folder:Destroy();table.clear(self.entries)
     end
     return self

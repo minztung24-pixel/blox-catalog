@@ -1,4 +1,4 @@
--- Catalog v12.53 simulator. Snapshot place version 4632.
+-- Catalog v12.57 simulator. Snapshot place version 4632.
 local DataFruits = (function()
 -- Generated from ItemConfig; update with tools/build_catalog.py.
 return {
@@ -1106,10 +1106,11 @@ Skin.icon={icon="rbxassetid://78342233451690",iconRectOffset={609,1},iconRectSiz
 function Skin.supports(item)
     return item and item.id=="1042"and item.skinId=="1046"and item.baseFruitId=="1423"
 end
-function Skin.hotbar(frame)
+function Skin.hotbar(frame,appearance)
+    appearance=appearance or Skin.icon
     local icon=assert(frame:FindFirstChild("Image"),"Missing native hotbar image")
     local saved={Image=icon.Image,ImageRectOffset=icon.ImageRectOffset,ImageRectSize=icon.ImageRectSize}
-    local wanted={Image=Skin.icon.icon,ImageRectOffset=Vector2.new(table.unpack(Skin.icon.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(Skin.icon.iconRectSize))}
+    local wanted={Image=appearance.icon,ImageRectOffset=Vector2.new(table.unpack(appearance.iconRectOffset)),ImageRectSize=Vector2.new(table.unpack(appearance.iconRectSize))}
     local connections={}
     for property,value in pairs(wanted)do
         icon[property]=value
@@ -1190,8 +1191,1236 @@ end
 return Skin
 
 end)()
+local AvatarBody = (function()
+local AvatarBody={}
+
+local feet={LeftFoot=true,RightFoot=true,["Left Leg"]=true,["Right Leg"]=true}
+function AvatarBody.lowest(model,feetOnly)
+    local lowest
+    for _,part in ipairs(model:GetChildren())do
+        if part:IsA("BasePart")and part.Transparency<.99 and (not feetOnly or feet[part.Name])then
+            local cf,size=part.CFrame,part.Size
+            local extent=(math.abs(cf.RightVector.Y)*size.X+math.abs(cf.UpVector.Y)*size.Y+math.abs(cf.LookVector.Y)*size.Z)/2
+            local y=part.Position.Y-extent;lowest=lowest and math.min(lowest,y)or y
+        end
+    end
+    return lowest
+end
+function AvatarBody.plant(model,groundY)
+    local bottom=AvatarBody.lowest(model,true)
+    if bottom then model:PivotTo(model:GetPivot()+Vector3.new(0,groundY-bottom,0))end
+end
+function AvatarBody.plantPose(model,character,groundY)
+    local nativeBottom=not model:GetAttribute("BloxCatalogCombatPose")and AvatarBody.lowest(character,true)
+    AvatarBody.plant(model,nativeBottom or groundY)
+end
+
+function AvatarBody.combatTransform(childName,transform)
+    if childName=="Torso"or childName=="LowerTorso"or childName=="UpperTorso"then
+        return CFrame.new(transform.X,0,transform.Z)*transform.Rotation
+    end
+    return transform
+end
+
+function AvatarBody.configure(description,humanoid)
+    local native=humanoid:GetAppliedDescription()
+    for _,key in ipairs({"HeightScale","WidthScale","DepthScale","HeadScale","BodyTypeScale","ProportionScale"})do
+        description[key]=native[key]
+    end
+    native:Destroy()
+    return humanoid.RigType
+end
+
+function AvatarBody.fit(model,character)
+    local root=assert(model:FindFirstChild("HumanoidRootPart"),"Avatar root missing")
+    local native=assert(character:FindFirstChild("HumanoidRootPart"),"Native root missing")
+    -- The game can apply an additional uniform size change after its description.
+    model:ScaleTo(model:GetScale()*native.Size.X/root.Size.X)
+end
+
+return AvatarBody
+
+end)()
+local AvatarWearables = (function()
+local Wearables={}
+local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true}
+function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+function Wearables.isFruitTool(item)
+    return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
+end
+function Wearables.isFruitEffect(item)
+    return item:IsA("Model")and (item.Name:match("^KitsuneTail[123]$")or item.Name:match("^RefreshingKitsuneTail[123]$"))~=nil
+end
+function Wearables.stripFruitEffects(model)
+    for _,item in ipairs(model:GetDescendants())do
+        if Wearables.isFruitEffect(item)then item:Destroy()end
+    end
+end
+local bodyNames={HumanoidRootPart=true,Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
+    ["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
+    LeftUpperArm=true,LeftLowerArm=true,LeftHand=true,RightUpperArm=true,RightLowerArm=true,RightHand=true,
+    LeftUpperLeg=true,LeftLowerLeg=true,LeftFoot=true,RightUpperLeg=true,RightLowerLeg=true,RightFoot=true}
+local aliases={UpperTorso="Torso",LowerTorso="Torso",LeftHand="Left Arm",RightHand="Right Arm",
+    LeftUpperArm="Left Arm",LeftLowerArm="Left Arm",RightUpperArm="Right Arm",RightLowerArm="Right Arm",
+    LeftUpperLeg="Left Leg",LeftLowerLeg="Left Leg",LeftFoot="Left Leg",
+    RightUpperLeg="Right Leg",RightLowerLeg="Right Leg",RightFoot="Right Leg"}
+local function copy(source)
+    local flags={}
+    local all=source:GetDescendants();table.insert(all,source)
+    for _,v in ipairs(all)do if not v.Archivable then flags[#flags+1]=v;v.Archivable=true end end
+    local ok,result=pcall(source.Clone,source)
+    for _,v in ipairs(flags)do v.Archivable=false end
+    assert(ok and result,result or "Unable to copy worn item")
+    local tagged=result:GetDescendants();table.insert(tagged,result)
+    for _,v in ipairs(tagged)do for _,tag in ipairs(game.CollectionService:GetTags(v))do game.CollectionService:RemoveTag(v,tag)end end
+    for _,v in ipairs(result:GetDescendants())do
+        if v:IsA("LuaSourceContainer")or v:IsA("RemoteEvent")or v:IsA("RemoteFunction")or v:IsA("Tool")
+            or v:IsA("Sound")or v:IsA("ProximityPrompt")or v:IsA("ClickDetector")or v:IsA("BillboardGui")
+            then v:Destroy()
+        elseif v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
+            -- Skinned meshes need their internal rig; sever only links out of this copy.
+            if not v.Part0 or not v.Part1 or v.Part0~=result and not v.Part0:IsDescendantOf(result)
+                or v.Part1~=result and not v.Part1:IsDescendantOf(result)then v:Destroy()end
+        elseif v:IsA("Constraint")then v:Destroy()end
+    end
+    local parts=result:GetDescendants();if result:IsA("BasePart")then table.insert(parts,result)end
+    for _,v in ipairs(parts)do if v:IsA("BasePart")then
+        v.Anchored=true;v.CanCollide=false;v.CanTouch=false;v.CanQuery=false;v.LocalTransparencyModifier=0
+    end end
+    return result
+end
+local function signature(model)
+    local values,parts={},{}
+    local all=model:GetDescendants();if model:IsA("BasePart")then table.insert(all,model)end
+    for _,v in ipairs(all)do
+        if v:IsA("BasePart")then
+            parts[v]=true
+            table.insert(values,v.ClassName..":"..v.Name..(v:IsA("MeshPart")and (":"..v.MeshId..":"..v.TextureID)or ""))
+        elseif v:IsA("SpecialMesh")then table.insert(values,v.MeshId..":"..v.TextureId)
+        elseif v:IsA("Decal")then table.insert(values,v.Texture)
+        elseif v:IsA("SurfaceAppearance")then table.insert(values,v.ColorMap..":"..v.NormalMap..":"..v.MetalnessMap..":"..v.RoughnessMap)end
+    end
+    return table.concat(values,"|"),parts
+end
+local function jointOffset(path)
+    if not path then return CFrame.identity end
+    local joint=path.joint;local step
+    if joint:IsA("WeldConstraint")then step=path.rest
+    else
+        local c0,c1=joint.C0,joint.C1
+        local transform=(joint:IsA("Motor6D")or joint:IsA("AnimationConstraint"))and joint.Transform or CFrame.identity
+        step=c0*transform*c1:Inverse()
+    end
+    return jointOffset(path.parent)*(path.forward and step or step:Inverse())
+end
+function Wearables.new(character,source,target,gameOnly,hideSource)
+    local self={entries={}}
+    local folder=Instance.new("Folder",target);folder.Name="WornItems"
+    local function restore(entry)
+        for node,value in pairs(entry.hidden or {})do if node.Parent then
+            if node:IsA("BasePart")then node.LocalTransparencyModifier=value else node.Enabled=value end
+        end end
+    end
+    function self:refresh()
+        if source==character then return end
+        local attached,queue,edges,paths={},{},{},{}
+        for _,v in ipairs(character:GetChildren())do
+            if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
+        end
+        for _,v in ipairs(character:GetDescendants())do
+            if v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
+                local a,b=v.Part0,v.Part1
+                if a and b then
+                    edges[a]=edges[a]or {};edges[b]=edges[b]or {}
+                    local rest=a.CFrame:ToObjectSpace(b.CFrame)
+                    table.insert(edges[a],{part=b,joint=v,forward=true,rest=rest})
+                    table.insert(edges[b],{part=a,joint=v,forward=false,rest=rest})
+                end
+            end
+        end
+        local index=1
+        while index<=#queue do
+            local part=queue[index];index+=1
+            for _,edge in ipairs(edges[part]or {})do
+                local other=edge.part
+                if not attached[other]then
+                    attached[other]=attached[part];paths[other]={parent=paths[part],joint=edge.joint,forward=edge.forward,rest=edge.rest}
+                    table.insert(queue,other)
+                end
+            end
+        end
+        local seen={}
+        for _,item in ipairs(character:GetChildren())do
+            if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
+                and not item:FindFirstChildOfClass("Humanoid")and not Wearables.isFruitEffect(item)
+                and not(gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item))then
+                local stamp,parts=signature(item)
+                local anchor
+                for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end
+                if anchor then
+                    seen[item]=true
+                    local entry=self.entries[item]
+                    local changed=not entry or entry.stamp~=stamp or not entry.copy.Parent
+                    if not changed then
+                        for part in pairs(parts)do if not entry.sourceParts[part]then changed=true;break end end
+                        for part in pairs(entry.sourceParts)do if not parts[part]then changed=true;break end end
+                    end
+                    if changed then
+                        if entry then restore(entry);entry.copy:Destroy()end
+                        entry={copy=copy(item),parts={},bones={},joints={},fx={},hidden={},stamp=stamp,sourceParts=parts}
+                        local function match(a,b)
+                            if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
+                            elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})
+                            elseif a:IsA("JointInstance")or a:IsA("AnimationConstraint")then table.insert(entry.joints,{source=a,copy=b})
+                            elseif a:IsA("ParticleEmitter")or a:IsA("Beam")or a:IsA("Trail")or a:IsA("Light")then table.insert(entry.fx,{source=a,copy=b})end
+                            local buckets={}
+                            for _,c in ipairs(b:GetChildren())do
+                                local key=c.ClassName..":"..c.Name;buckets[key]=buckets[key]or {};table.insert(buckets[key],c)
+                            end
+                            for _,c in ipairs(a:GetChildren())do
+                                local bucket=buckets[c.ClassName..":"..c.Name]
+                                if bucket and #bucket>0 then match(c,table.remove(bucket,1))end
+                            end
+                        end
+                        match(item,entry.copy);entry.copy.Parent=folder;self.entries[item]=entry
+                    end
+                    for _,pair in ipairs(entry.parts)do
+                        pair.body=attached[pair.source]or anchor
+                        pair.path=paths[pair.source]
+                        pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
+                    end
+                end
+            end
+        end
+        for item,entry in pairs(self.entries)do if not seen[item]then restore(entry);entry.copy:Destroy();self.entries[item]=nil end end
+    end
+    function self:sync()
+        local head=target:FindFirstChild("Head")
+        local hidden=hideSource and head and head.LocalTransparencyModifier>=.99
+        for _,entry in pairs(self.entries)do
+            for _,pair in ipairs(entry.parts)do
+                if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
+                    local offset=hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    pair.copy.CFrame=pair.target.CFrame*offset
+                    pair.copy.Transparency=pair.source.Transparency
+                    pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
+                    if hideSource then
+                        if entry.hidden[pair.source]==nil then entry.hidden[pair.source]=pair.source.LocalTransparencyModifier end
+                        pair.source.LocalTransparencyModifier=1;pair.copy.LocalTransparencyModifier=hidden and 1 or 0
+                    end
+                end
+            end
+            for _,pair in ipairs(entry.bones)do if pair.source.Parent and pair.copy.Parent then pair.copy.Transform=pair.source.Transform end end
+            for _,pair in ipairs(entry.joints)do if pair.source.Parent and pair.copy.Parent then
+                pair.copy.C0=pair.source.C0;pair.copy.C1=pair.source.C1
+                if pair.source:IsA("Motor6D")or pair.source:IsA("AnimationConstraint")then pair.copy.Transform=pair.source.Transform end
+            end end
+            if hideSource then for _,pair in ipairs(entry.fx)do if pair.source.Parent and pair.copy.Parent then
+                if entry.hidden[pair.source]==nil or pair.source.Enabled then entry.hidden[pair.source]=pair.source.Enabled end
+                pair.copy.Enabled=not hidden and entry.hidden[pair.source];pair.source.Enabled=false
+            end end end
+        end
+    end
+    function self:close()
+        for _,entry in pairs(self.entries)do restore(entry)end
+        folder:Destroy();table.clear(self.entries)
+    end
+    return self
+end
+return Wearables
+
+end)()
+local KitsunePreview = (function()
+local AvatarWearables = AvatarWearables
+local AvatarBody = AvatarBody
+local Preview={}
+function Preview.noContacts(model,collisionGroup)
+    local connections={}
+    local function watch(part)
+        if part:IsA("Humanoid")then part.EvaluateStateMachine=false end
+        if not part:IsA("BasePart")then return end
+        -- Humanoid can restore torso collisions; inherit the native player's non-colliding group too.
+        if collisionGroup then part.CollisionGroup=collisionGroup end
+        part.CanCollide=false;part.CanTouch=false;part.CanQuery=false
+        table.insert(connections,part:GetPropertyChangedSignal("CanCollide"):Connect(function()
+            if part.CanCollide then part.CanCollide=false end
+        end))
+    end
+    for _,part in ipairs(model:GetDescendants())do watch(part)end
+    table.insert(connections,model.DescendantAdded:Connect(watch))
+    local function close()for _,connection in ipairs(connections)do connection:Disconnect()end;table.clear(connections)end
+    table.insert(connections,model.Destroying:Connect(close))
+    return close
+end
+Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
+function Preview.hideAppearance(model,saved,transformed)
+    if not model then return end
+    for _,node in ipairs(model:GetDescendants())do
+        local property,value
+        if node:IsA("BasePart")and (transformed or not node:FindFirstAncestorWhichIsA("Tool"))then
+            local fruit=false;local parent=node.Parent
+            while parent and parent~=model do
+                if AvatarWearables.isFruitEffect(parent)then fruit=true;break end
+                parent=parent.Parent
+            end
+            if transformed or not fruit then property,value="LocalTransparencyModifier",1 end
+        elseif transformed and (node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light"))then
+            property,value="Enabled",false
+        end
+        if property then
+            if not saved[node]then saved[node]={property,node[property]}end
+            node[property]=value
+        end
+    end
+end
+function Preview.restoreAppearance(saved)
+    for node,entry in pairs(saved)do if node.Parent then node[entry[1]]=entry[2]end end
+    table.clear(saved)
+end
+function Preview.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%5+1 end
+function Preview.place(model,root,frame)
+    model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
+end
+function Preview.displayFrame(character,source)
+    local root=character.HumanoidRootPart
+    local floor=source and source:GetAttribute("VisualFloorDistance")
+    if type(floor)=="number"then
+        local humanoid=character:FindFirstChildOfClass("Humanoid")
+        local distance=humanoid.HipHeight+root.Size.Y/2
+        if humanoid.RigType==Enum.HumanoidRigType.R6 then
+            local leg=character:FindFirstChild("Left Leg");distance+=leg and leg.Size.Y or 2
+        end
+        return root.CFrame*CFrame.new(0,floor-distance,0)
+    end
+    local shown=source and source:FindFirstChild("HumanoidRootPart")
+    return shown and shown.CFrame or root.CFrame
+end
+function Preview.aim(frame,goal,distance,planar)
+    local delta=goal-frame.Position
+    if planar then delta=Vector3.new(delta.X,0,delta.Z)end
+    if delta.Magnitude<1 or delta.Magnitude~=delta.Magnitude then delta=frame.LookVector*distance
+        if planar then delta=Vector3.new(delta.X,0,delta.Z)end
+    end
+    if delta.Magnitude<.01 then delta=Vector3.new(0,0,-1)end
+    return frame.Position+delta.Unit*math.min(math.max(delta.Magnitude,1),distance)
+end
+function Preview.facing(frame,goal)
+    local delta=Vector3.new(goal.X-frame.X,0,goal.Z-frame.Z)
+    return delta.Magnitude>.01 and CFrame.lookAt(frame.Position,frame.Position+delta)or frame
+end
+function Preview.gauge(value)
+    local stage=value>200/3 and 2 or value>100/3 and 1 or 0
+    return stage+1,math.clamp((value-stage*100/3)/(100/3),0,1),stage
+end
+function Preview.advanceMeter(value,elapsed,transformed)
+    return math.clamp(value+(transformed and 0 or elapsed/3),0,100)
+end
+Preview.meterCost={M1=1.5,Z=10,X=12.5,C=15,F=10,V=30}
+function Preview.cooldown(metadata,key,tool,character,transformed)
+    if key=="M1"then return .3 end
+    local base=metadata and metadata.Cooldown and metadata.Cooldown[key]
+    if type(base)=="function"then base=base(tool)end
+    assert(type(base)=="number"and base>=0,"Missing native Kitsune cooldown: "..key)
+    local reduction=(character:GetAttribute("FruitCooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
+        +(character:GetAttribute("Fruit"..key.."Cooldown")or 0)
+    return base*1.5*(tool:GetAttribute("Cooldown"..key)or 1)*math.clamp(1-reduction,0,1)
+        *(transformed and key~="V"and .75 or 1)
+end
+function Preview.payload(player,root,goal,transformed)
+    local origin=root.Position
+    if (goal-origin).Magnitude<.0001 then goal=origin+root.CFrame.LookVector*40 end
+    local direction=(goal-origin).Unit
+    goal=origin+direction*math.min((goal-origin).Magnitude,90)
+    return {player=player,hrp=root,originPos=origin,goalPos=goal,transformed=transformed,
+        index=1,raycastHitSomething=false,timeUntilImpact=.35,victimDetonateDelay=.6,
+        fireDamageFor=2,delayUntilExplosion=.6,dashFor=.5,dashOriginPos=origin,dashTargetPos=goal}
+end
+function Preview.new(player,sourceFor,notify,driver)
+    local self={tracks={},workers={},holds={},proxies={},connections={},hidden={},cooldowns={},durations={},uiSaved={},inputHeld={},epoch=0,comboIndex=0,lastM1=-math.huge,meter=0}
+    self.driver=driver
+    local storage=game:GetService("ReplicatedStorage")
+    local input=game:GetService("UserInputService")
+    local actions=game:GetService("ContextActionService")
+    local run=game:GetService("RunService")
+    local action="BloxCatalogKitsunePreview_"..game:GetService("HttpService"):GenerateGUID(false)
+    local effects={}
+    function self:displayCharacter()return self.render or sourceFor()or player.Character end
+    function self:aimAt(point,range,planar)
+        local root=assert(self.renderRoot,"Aim visual unavailable")
+        local goal=Preview.aim(root.CFrame,point,range,planar)
+        local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
+        local hit=workspace:Raycast(root.Position,goal-root.Position,params)
+        if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
+        local frame=Preview.facing(root.CFrame,goal)
+        self.aimYaw=frame.Rotation;self.aimGoal=goal
+        Preview.place(self.render,root,frame)
+        self.tool:SetAttribute("BloxCatalogAimGoal",goal)
+        self.tool:SetAttribute("BloxCatalogAimDirection",frame.LookVector)
+        return goal,hit
+    end
+    local function saveUI(node,property,value)
+        local saved=self.uiSaved[node]
+        if not saved then saved={};self.uiSaved[node]=saved end
+        if saved[property]==nil then saved[property]=node[property]end
+        node[property]=value
+    end
+    local function restoreUI()
+        for node,properties in pairs(self.uiSaved)do if node.Parent then for key,value in pairs(properties)do node[key]=value end end end
+        table.clear(self.uiSaved)
+    end
+    function self:updateTailState()
+        local state=tostring(self.transformed==true)
+        if state~=self.tailState and self.onStateChanged then
+            self.tailState=state;self.onStateChanged(3,true,self.transformed==true)
+        end
+    end
+    function self:updateUI(now)
+        if not self.tool then return end
+        self.tool:SetAttribute("BloxCatalogTailMeter",self.meter)
+        local pg=player:FindFirstChildOfClass("PlayerGui");local main=pg and pg:FindFirstChild("Main")
+        local skills=main and main:FindFirstChild("Skills");local rows=skills and skills:FindFirstChild(self.tool.Name)
+        if rows then for key,deadline in pairs(self.cooldowns)do
+            local row=rows:FindFirstChild(key);local charging=deadline==math.huge
+            local remaining=charging and self.durations[key]or math.max(0,deadline-now)
+            local fill=row and row:FindFirstChild("Cooldown")
+            if fill then saveUI(fill,"Size",UDim2.new(remaining/math.max(.001,self.durations[key]),0,1,-1))end
+            local label=row and row:FindFirstChild("Key")
+            if label and label:IsA("TextLabel")then
+                saveUI(label,"TextScaled",true)
+                saveUI(label,"Text",charging and "["..key.."] Giữ"or remaining>0 and ("["..key.."] %.1fs"):format(remaining)or "["..key.."]")
+            end
+        end end
+        if driver then driver:updateUI(self,now,saveUI);return end
+        local tails,fraction,stage=Preview.gauge(self.meter)
+        local meter=skills and skills:FindFirstChild("Rage")
+        if meter then
+            saveUI(meter,"Text",tails==1 and "1 Tail"or tails.." Tails")
+            if meter:FindFirstChild("Bar")then
+                saveUI(meter.Bar,"Size",UDim2.new(fraction,0,.2,0))
+                saveUI(meter.Bar,"BackgroundColor3",self.meter>=100 and not self.transformed and Color3.fromHSV(now%3/3,1,1)or Color3.new(0,stage/2,1))
+            end
+            if meter:FindFirstChild("Black")then
+                saveUI(meter.Black,"BackgroundColor3",stage>0 and Color3.new(0,(stage-1)/2,1)or Color3.fromRGB(47,47,47))
+            end
+        end
+        self:updateTailState()
+    end
+    local function current()
+        return self.tool and self.tool.Parent==player.Character and not self.closed
+    end
+    local function report(message)
+        if self.tool then self.tool:SetAttribute("BloxCatalogCombatError",tostring(message))end
+        if notify then notify((driver and driver.label or "Kitsune").." preview: "..tostring(message))end
+    end
+    local function worker(callback)
+        local thread
+        thread=task.defer(function()
+            local ok,message=pcall(callback)
+            self.workers[coroutine.running()]=nil
+            if not ok and not self.closed then report(message)end
+        end)
+        self.workers[thread]=true
+        return thread
+    end
+    local function emit(name,payload)
+        if driver then driver:effect(name,payload);return end
+        if self.skin then
+            payload=self.skin:payload(payload,self.tool)
+            if name=="M1Combo"then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
+        end
+        local epoch=self.epoch
+        task.defer(function()
+            local ok,message=pcall(function()
+            if not current()or self.epoch~=epoch then return end
+            if not effects[name]then
+                local kit=storage:FindFirstChild("EffectContainer")
+                kit=kit and kit:FindFirstChild("Kitsune")
+                effects[name]=require(assert(kit and kit:FindFirstChild(name),"Missing native FX "..name))
+            end
+            if current()and self.epoch==epoch then
+                if self.skin and name=="Untransform"then self.skin:untransform(effects[name],payload)
+                else effects[name](payload)end
+            end
+            end)
+            if not ok and current()and self.epoch==epoch then report(message)end
+        end)
+    end
+    local function restoreHidden()
+        Preview.restoreAppearance(self.hidden)
+    end
+    local function destroyRender()
+        restoreHidden()
+        if self.contactCleanup then self.contactCleanup();self.contactCleanup=nil end
+        for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
+        table.clear(self.tracks)
+        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil;self.aimGoal=nil;self.aimTrackUntil=nil
+        if self.render then
+            if self.borrowed then
+                self.render:SetAttribute("BloxCatalogCombatPose",nil)
+                self.render:SetAttribute("BloxCatalogCombatFrame",nil)
+            else self.render:Destroy()end
+            self.render=nil
+        end
+        self.borrowed=nil;self.renderRoot=nil
+        self.animator=nil
+    end
+    local function hideSource()
+        if self.borrowed then return end
+        local source,gear=sourceFor();source=source or player.Character
+        Preview.hideAppearance(source,self.hidden,self.transformed)
+        if self.transformed then
+            if player.Character~=source then Preview.hideAppearance(player.Character,self.hidden,true)end
+            Preview.hideAppearance(gear,self.hidden,true)
+        end
+    end
+    local function makeRender()
+        destroyRender()
+        local source=sourceFor()or player.Character
+        local model
+        if self.transformed then
+            model=driver and driver:transformedVisual()or self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
+        elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"then
+            model=source;self.borrowed=true;model:SetAttribute("BloxCatalogCombatPose",true)
+        else
+            local flag=source.Archivable;source.Archivable=true
+            model=source:Clone();source.Archivable=flag
+            AvatarWearables.stripFruitEffects(model)
+        end
+        if not self.borrowed then
+        model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
+        local collection=game:GetService("CollectionService")
+        local tagged=model:GetDescendants();table.insert(tagged,model)
+        for _,node in ipairs(tagged)do for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end
+        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
+        assert(root,"Kitsune visual has no root")
+        for _,node in ipairs(model:GetDescendants())do
+            if node:IsA("LuaSourceContainer")or node:IsA("Tool")or node:IsA("RemoteEvent")or node:IsA("UnreliableRemoteEvent")or node:IsA("RemoteFunction")
+                or node:IsA("Sound")or node:IsA("BillboardGui")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")then node:Destroy()
+            elseif node:IsA("JointInstance")or node:IsA("WeldConstraint")or node:IsA("NoCollisionConstraint")then
+                if not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(model)or not node.Part1:IsDescendantOf(model)then node:Destroy()end
+            elseif node:IsA("BasePart")then
+                node.Anchored=self.transformed or node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
+                node.Massless=true;node.LocalTransparencyModifier=0
+            end
+        end
+        end
+        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
+        assert(root,"Kitsune visual has no root")
+        local controller=model:FindFirstChildOfClass("Humanoid")or model:FindFirstChildOfClass("AnimationController")
+        if not controller then controller=Instance.new("AnimationController",model)end
+        if controller:IsA("Humanoid")then controller.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
+        local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
+        if not self.borrowed then
+            self.contactCleanup=Preview.noContacts(model,player.Character.HumanoidRootPart.CollisionGroup)
+            model.PrimaryPart=root;model.Parent=workspace.CurrentCamera
+            for _,part in ipairs(model:GetDescendants())do if part:IsA("BasePart")then part.CanCollide=false end end
+        end
+        self.render,self.renderRoot,self.animator=model,root,animator
+        if self.transformed then
+            model:SetAttribute("VisualFloorDistance",driver and driver.floorDistance or root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
+        end
+        local frame=Preview.displayFrame(player.Character,self.transformed and model or source)
+        if self.borrowed then model:SetAttribute("BloxCatalogCombatFrame",frame)else Preview.place(model,root,frame)end
+        if not self.transformed then
+            local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
+            local sourceAnimator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+            local count=0
+            for _,track in ipairs(sourceAnimator and sourceAnimator:GetPlayingAnimationTracks()or {})do
+                if track.Looped and track.Priority.Value<=Enum.AnimationPriority.Movement.Value then
+                    local animation=track.Animation:Clone();local copy=animator:LoadAnimation(animation)
+                    copy.Looped=true;copy.Priority=track.Priority;copy:Play(0,track.WeightCurrent,track.Speed)
+                    copy.TimePosition=track.TimePosition;count+=1
+                    self.tracks["base"..count]={animation=animation,track=copy}
+                end
+            end
+            if count==0 then
+                local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://15518774250"
+                local copy=animator:LoadAnimation(animation);copy.Looped=true;copy.Priority=Enum.AnimationPriority.Idle;copy:Play(0)
+                self.tracks.base={animation=animation,track=copy}
+            end
+        end
+        hideSource()
+    end
+    local function play(name,looped)
+        if driver then name=driver:animation(name,self.transformed)end
+        if self.skin and self.transformed then
+            local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",
+                KitsuneCCharge="RedKitsuneCChargeTransformed",KitsuneCFire="RedKitsuneCReleaseTransformed",
+                KitsuneXForward="RedFullKitsuneDashForward",KitsuneXUpward="RedKitsuneJump",KitsuneXLand="RedKitsuneGround",
+                KitsuneFDash="RedFullKitsuneDashForward",KitsuneFSlash="RedKitsuneM1_5"})[name]
+            if not red and name:match("^KitsuneM1_")then red="Red"..name end
+            if red then name=red end
+        end
+        if not self.render then makeRender()end
+        local entry=self.tracks[name]
+        if not entry then
+            local source=storage.Storage.Anims:FindFirstChild(name,true)
+            assert(source and source:IsA("Animation"),"Missing native animation "..name)
+            local animation=source:Clone()
+            local track=self.animator:LoadAnimation(animation)
+            entry={animation=animation,track=track};self.tracks[name]=entry
+        end
+        if self.activeTrack~=entry.track then
+            if self.activeTrack then self.activeTrack:Stop(.08)end
+            self.activeTrack=entry.track
+        end
+        entry.track.Looped=looped==true;entry.track.Priority=looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action4
+        if not looped then self.idleName=nil end
+        entry.track:Play(.08)
+        self.tool:SetAttribute("BloxCatalogCombatAnimation",name)
+        return entry.track
+    end
+    local function later(delay,callback)
+        local tool,epoch=self.tool,self.epoch
+        local thread
+        thread=task.delay(delay,function()
+            self.workers[coroutine.running()]=nil
+            if not current()or self.tool~=tool or self.epoch~=epoch then return end
+            local ok,message=pcall(callback);if not ok then report(message)end
+        end)
+        self.workers[thread]=true
+    end
+    local function makeProxy()
+        local model=Instance.new("Model");model.Name="BloxCatalogKitsuneDash";model:SetAttribute("BloxCatalogOwned",true)
+        local root=Instance.new("Part",model);root.Name="HumanoidRootPart";root.CFrame=self.renderRoot.CFrame
+        root.Anchored=true;root.Transparency=1;root.CanCollide=false;root.CanTouch=false;root.CanQuery=false
+        local humanoid=Instance.new("Humanoid",model);humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
+        model.Parent=workspace.CurrentCamera;self.proxies[model]=true;self.dashRoot=root
+        return model,root
+    end
+    local function finishProxy(model)
+        if self.dashRoot and self.dashRoot.Parent==model then self.dashRoot=nil end
+        self.proxies[model]=nil;model:Destroy()
+    end
+    local function dash(goal,duration)
+        local model,root=makeProxy()
+        game:GetService("TweenService"):Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{
+            CFrame=CFrame.lookAt(goal,goal+self.renderRoot.CFrame.LookVector)}):Play()
+        later(duration+.5,function()finishProxy(model)end)
+    end
+    function self:releaseCharge(key)
+        local charge=self.charge
+        if not charge or charge.key~=key then return false end
+        if self.renderRoot then self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)end
+        self.charge=nil
+        local now=os.clock();self.cooldowns[key]=now+self.durations[key]
+        self.busyUntil=now+.85;self.activeUntil=now+1.2
+        local ok,message=pcall(charge.release)
+        if not ok then report(message)end
+        return ok
+    end
+    local function charge(key,held,tapDelay,release)
+        local entry={key=key,release=release};self.charge=entry
+        self.cooldowns[key]=math.huge;self.busyUntil=math.huge;self.activeUntil=math.huge
+        later(held and self.inputHeld[key]and 12 or tapDelay,function()
+            if self.charge==entry then self:releaseCharge(key)end
+        end)
+    end
+    function self:visual()if not self.render then makeRender()end;return self.render,self.renderRoot end
+    function self:rebuildVisual()makeRender();return self.render,self.renderRoot end
+    function self:playVisual(name,looped)return play(name,looped)end
+    function self:deferVisual(delay,callback)return later(delay,callback)end
+    function self:workVisual(callback)return worker(callback)end
+    function self:dashVisual(goal,duration)return dash(goal,duration)end
+    function self:chargeVisual(key,held,tapDelay,release)return charge(key,held,tapDelay,release)end
+    function self:cast(key,held)
+        if not current()or not Preview.keys[key]then return false end
+        local now=os.clock()
+        if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
+        if key=="V"and not self.transformed and self.meter<100 then
+            if notify then notify("Kitsune: cần đầy thanh đuôi để biến hình")end;return false
+        end
+        local duration=Preview.cooldown(self.metadata,key,self.tool,player.Character,self.transformed)
+        self.durations[key]=duration;self.cooldowns[key]=now+duration
+        local locked=key=="M1"and .3 or key=="V"and 1 or key=="X"and self.transformed and 1.4 or .85
+        self.busyUntil=now+locked;self.activeUntil=now+(key=="M1"and .65 or locked+.35)
+        worker(function()
+            if not current()then return end
+            if key=="V"then
+                self.transformed=not self.transformed;makeRender()
+                if self.transformed then self.meter=math.max(0,self.meter-Preview.meterCost.V)end
+                emit(self.transformed and "V"or "Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
+                if self.transformed then play("KitsuneIdle",true)end
+            else
+                if not self.render then makeRender()end
+                local root=self.renderRoot
+                local planar=key=="F"or key=="X"or key=="M1"or key=="Z"and self.transformed
+                local range=key=="M1"and 12 or key=="F"and 40 or key=="X"and 36 or 90
+                self.aimRange=range;self.aimPlanar=planar;self.aimTrackUntil=key=="M1"and now+.3 or nil
+                local goal,hit=self:aimAt(player:GetMouse().Hit.Position,range,planar)
+                local payload=Preview.payload(player,root,goal,self.transformed==true)
+                payload.raycastHitSomething=hit~=nil
+                local target=hit and hit.Instance:FindFirstAncestorOfClass("Model")
+                local landed=target and target:FindFirstChildOfClass("Humanoid")~=nil
+                -- shortcut: local contact grants meter; server damage scaling is unavailable in a visual preview.
+                local cost=self.transformed and key=="C"and 25 or Preview.meterCost[key]or 0
+                self.meter=math.clamp(self.meter+(landed and 5 or -cost),0,100)
+                local prefix=self.transformed and "Kitsune"or "CharKitsune"
+                if key=="M1"then
+                    self.comboIndex=Preview.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
+                    payload.index=self.comboIndex;payload.playerOnGround=true
+                    play(prefix.."M1_"..self.comboIndex)
+                    later(.1,function()emit("M1Combo",payload)end)
+                elseif key=="Z"then
+                    if self.transformed then
+                        play("KitsuneZSpinMiss");emit("ZTransformed",payload);dash(payload.goalPos,payload.dashFor)
+                    else
+                        local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                        play("CharKitsuneZCharge");emit("ZCharge",{player=player,hrp=root,holding=hold})
+                        charge(key,held,.3,function()
+                            hold.Value=false;play("CharKitsuneZFire")
+                            payload=Preview.payload(player,root,self.aimGoal,false)
+                            for index=1,3 do local shot=table.clone(payload);shot.index=index;emit("Z",shot)end
+                            later(1,function()hold:Destroy()end)
+                        end)
+                    end
+                elseif key=="X"then
+                    if self.transformed then
+                        play("KitsuneXForward")
+                        local model,proxy=makeProxy()
+                        emit("XTransformed",{player=player,ID=2,Character=model,LookCF=proxy.CFrame,Distance=36,Duration=.4})
+                        later(.45,function()
+                            if not landed then finishProxy(model);return end
+                            play("KitsuneXUpward")
+                            local origin=proxy.Position
+                            emit("XTransformed",{player=player,ID=3,Character=model,
+                                RiseCF=CFrame.lookAt(origin,origin+Vector3.yAxis,Vector3.zAxis),
+                                FallCF=CFrame.lookAt(origin+Vector3.yAxis*12,origin,Vector3.zAxis),
+                                RiseDistance=12,FallDistance=12,RiseDuration=.25,FallDuration=.35,
+                                Timestamp=workspace:GetServerTimeNow(),Grounded=true})
+                            later(.65,function()
+                                play("KitsuneXLand");emit("XTransformed",{player=player,ID=4,CFrame=proxy.CFrame})
+                                finishProxy(model)
+                            end)
+                        end)
+                    else
+                        play("CharKitsuneXFire1")
+                        local delta=payload.goalPos-payload.originPos
+                        local direction=delta.Unit
+                        local points={}
+                        for index=0,3 do
+                            local position=payload.originPos+direction*delta.Magnitude*index/3
+                                +root.CFrame.RightVector*(index==1 and 3 or index==2 and -3 or 0)
+                            points[#points+1]=CFrame.lookAt(position,position+direction)
+                        end
+                        emit("X",{player=player,ID=2,DashPoints=points,DurationPer=.12})
+                        later(.5,function()emit("X",{player=player,ID=3,CFrame=points[#points]})end)
+                    end
+                elseif key=="C"then
+                    local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
+                    play(prefix.."CCharge")
+                    emit("CCharge",{player=player,hrp=root,holding=hold,transformed=self.transformed==true,cSkill=true,mutated=false})
+                    charge(key,held,.4,function()
+                        payload=Preview.payload(player,root,self.aimGoal,self.transformed==true)
+                        hold.Value=false;play(prefix.."CFire");emit("C",payload)
+                        later(1,function()hold:Destroy()end)
+                    end)
+                elseif key=="F"then
+                    play(self.transformed and "KitsuneFDash"or "CharKitsuneFLeap")
+                    emit(self.transformed and "FTransformed"or "F",payload)
+                    dash(payload.goalPos,payload.dashFor)
+                    later(.5,function()play(prefix.."FSlash")end)
+                end
+            end
+            if current()then
+                self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
+                self.tool:SetAttribute("BloxCatalogCombatError",nil)
+            end
+        end)
+        return true
+    end
+    function self:stopRender()
+        if driver then driver:stop(self)end
+        self.epoch+=1
+        self.charge=nil;self.busyUntil=0;table.clear(self.inputHeld)
+        for key,deadline in pairs(self.cooldowns)do if deadline==math.huge then self.cooldowns[key]=os.clock()+self.durations[key]end end
+        for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;table.clear(self.holds)
+        for thread in pairs(self.workers)do pcall(task.cancel,thread)end;table.clear(self.workers)
+        for model in pairs(self.proxies)do model:Destroy()end;table.clear(self.proxies);self.dashRoot=nil
+        self.transformed=false;self.activeTrack=nil;destroyRender()
+        restoreUI()
+    end
+    function self:detach()
+        self:stopRender();actions:UnbindAction(action)
+        for _,connection in ipairs(self.connections)do connection:Disconnect()end;table.clear(self.connections)
+        self.tool=nil;self.onStateChanged=nil;self.tailState=nil;self.meter=0;self.skin=nil
+    end
+    function self:attach(tool,metadata,skin)
+        self:detach();self.tool=tool;self.metadata=metadata;self.skin=skin;self.closed=false;self.busyUntil=0;self.meter=100;table.clear(self.cooldowns)
+        assert(tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("BloxCatalogOwned"),"Only local ability previews")
+        actions:BindActionAtPriority(action,function(_,state,key)
+            if not current()or input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+            if key.UserInputType==Enum.UserInputType.MouseButton1 then
+                local mouse=input:GetMouseLocation()
+                for _,gui in ipairs(player.PlayerGui:GetGuiObjectsAtPosition(mouse.X,mouse.Y))do
+                    if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return Enum.ContextActionResult.Pass end
+                end
+            end
+            local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
+            if state==Enum.UserInputState.Begin then self.inputHeld[name]=true;self:cast(name,true)
+            elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then self.inputHeld[name]=nil;self:releaseCharge(name)end
+            return Enum.ContextActionResult.Sink
+        end,false,10001,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
+        table.insert(self.connections,tool.Unequipped:Connect(function()self:stopRender()end))
+        table.insert(self.connections,run.RenderStepped:Connect(function(dt)
+            local now=os.clock();if not driver then self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)end
+            if not current()then
+                if driver then driver:update(self,dt)end
+                self:updateTailState();restoreUI();return
+            end
+            self:updateUI(now)
+            if not self.render then if driver then driver:update(self,dt)end;return end
+            local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
+            if not current()or not root then self:stopRender();return end
+            if self.charge or now<(self.aimTrackUntil or 0)then
+                self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)
+            end
+            local source=self.transformed and self.render or sourceFor()
+            if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
+            local frame=Preview.displayFrame(character,source)
+            if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
+            frame=self.dashRoot and self.dashRoot.Parent and self.dashRoot.CFrame or frame
+            if driver then frame=driver:frame(self,frame,dt)end
+            if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
+            else Preview.place(self.render,self.renderRoot,frame)end
+            hideSource()
+            if driver then driver:update(self,dt)end
+            if os.clock()>(self.activeUntil or 0)then
+                if self.transformed and self.meter<=0 then
+                    self.transformed=false;makeRender();emit("Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
+                end
+                if self.transformed then
+                    if driver then driver:locomotion(self,root,now)else
+                        local moving=root.AssemblyLinearVelocity.Magnitude>2
+                        local name=moving and "KitsuneRun"or "KitsuneIdle"
+                        if self.idleName~=name then self.idleName=name;play(name,true)end
+                    end
+                else self.activeTrack=nil;destroyRender()end
+            end
+        end))
+        tool:SetAttribute("BloxCatalogLocalCombat",true)
+    end
+    function self:close()self:detach();self.closed=true end
+    return self
+end
+return Preview
+
+end)()
+local MagnetPreview = (function()
+local KitsunePreview = KitsunePreview
+local AvatarWearables = AvatarWearables
+local Magnet={}
+-- Measured on the native Arcsteel preview after landing, with its idle animation active.
+local mechHeight=35
+Magnet.floorDistance=-1.58
+Magnet.icon={icon="rbxassetid://78342233451690",iconRectOffset={305,305},iconRectSize={150,150}}
+function Magnet.supports(item)
+    return item and item.id=="1525"and item.skinId=="1538"and item.baseFruitId=="1516"
+end
+function Magnet.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%4+1 end
+function Magnet.speed(previous,position,dt,velocity,moveSpeed)
+    local delta=previous and dt>0 and (position-previous)/dt or Vector3.zero
+    return math.min(200,math.max(Vector3.new(delta.X,0,delta.Z).Magnitude,
+        Vector3.new(velocity.X,0,velocity.Z).Magnitude,moveSpeed or 0))
+end
+function Magnet.gait(speed,air)return air and "Fall"or speed>24 and "Run"or speed>1.5 and "Walk"or "Idle"end
+local function cloneCharacter(source)
+    local flag=source.Archivable;source.Archivable=true;local model=source:Clone();source.Archivable=flag
+    AvatarWearables.stripFruitEffects(model)
+    for _,node in ipairs(model:GetDescendants())do
+        for _,tag in ipairs(game.CollectionService:GetTags(node))do game.CollectionService:RemoveTag(node,tag)end
+        if node:IsA("LuaSourceContainer")or node:IsA("Tool")or node:IsA("BillboardGui")then node:Destroy()
+        elseif node:IsA("BasePart")then
+            node.Anchored=true;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
+            node.Massless=true;node.Transparency=1;node.LocalTransparencyModifier=1
+        elseif node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light")then node.Enabled=false
+        elseif node:IsA("JointInstance")and (not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(model)or not node.Part1:IsDescendantOf(model))then node:Destroy()end
+    end
+    for _,tag in ipairs(game.CollectionService:GetTags(model))do game.CollectionService:RemoveTag(model,tag)end
+    model.Name="BloxCatalogArcsteel_"..game.HttpService:GenerateGUID(false)
+    model.Humanoid.AutomaticScalingEnabled=false
+    KitsunePreview.noContacts(model,source.HumanoidRootPart.CollisionGroup)
+    model:SetAttribute("BloxCatalogOwned",true);model.Parent=workspace.CurrentCamera
+    return model
+end
+function Magnet.new(player,sourceFor,notify)
+    local storage=game.ReplicatedStorage
+    local driver={label="Arcsteel Magnet",effects={},tier=3,floorDistance=Magnet.floorDistance}
+    local actor=KitsunePreview.new(player,sourceFor,notify,driver)
+    local baseAttach,baseDetach=actor.attach,actor.detach
+    task.spawn(function()
+        local path="blox-catalog-arcsteel-robot54.rbxm"
+        if storage:FindFirstChild("BloxCatalogMagnetTemplates")and storage.BloxCatalogMagnetTemplates:FindFirstChild("Arcsteel")then return end
+        if typeof(isfile)~="function"or typeof(getcustomasset)~="function"or not isfile(path)then return end
+        local objects
+        local ok,message=pcall(function()
+            objects=game:GetObjects(getcustomasset(path))
+            assert(#objects==1 and objects[1]:IsA("Model"),"Invalid saved Arcsteel rig")
+            local model=objects[1];local bones=0
+            assert(#model:GetDescendants()<=5000,"Saved Arcsteel rig is too large")
+            assert(model.PrimaryPart and model:FindFirstChildWhichIsA("AnimationController",true),"Incomplete saved Arcsteel rig")
+            for _,node in ipairs(model:GetDescendants())do
+                if node:IsA("LuaSourceContainer")then node:Destroy()elseif node:IsA("Bone")then bones+=1 end
+            end
+            assert(bones>20,"Saved Arcsteel rig has no skeleton")
+            local cache=storage:FindFirstChild("BloxCatalogMagnetTemplates")or Instance.new("Folder",storage)
+            cache.Name="BloxCatalogMagnetTemplates";cache:SetAttribute("BloxCatalogOwned",true)
+            if not cache:FindFirstChild("Arcsteel")then model.Name="Arcsteel";model:SetAttribute("BloxCatalogOwned",true);model.Parent=cache else model:Destroy()end
+        end)
+        if not ok then
+            for _,node in ipairs(objects or {})do node:Destroy()end
+            if notify then notify("Arcsteel rig: "..tostring(message))end
+        end
+    end)
+    function driver:template()
+        local cache=storage:FindFirstChild("BloxCatalogMagnetTemplates")
+        return cache and cache:FindFirstChild("Arcsteel")
+    end
+    function driver:transformedVisual()
+        local model=assert(self:template(),"Chưa tải rig robot Arcsteel từ Preview của Shop gốc"):Clone()
+        for _,part in ipairs(model:GetDescendants())do if part:IsA("MeshPart")then part.Transparency=0;part.LocalTransparencyModifier=0 end end
+        local root=model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart",true)
+        assert(root,"Arcsteel robot has no root");model.PrimaryPart=root
+        model:SetAttribute("Arcsteel",true)
+        return model
+    end
+    function driver:animation(name,transformed)
+        if transformed and name=="KitsuneIdle"then return "Arcsteel Transformed Magnet Mech Idle"end
+        if transformed and name=="KitsuneRun"then return "Arcsteel Transformed Magnet Mech Run"end
+        return name
+    end
+    function driver:stop(a)
+        if self.phase then
+            if self.phase.human then self.phase.human:Destroy()end
+            -- Native V keeps asynchronous bone callbacks alive through its landing.
+            for _,model in ipairs({a.render,self.phase.fake})do if model then
+                for _,node in ipairs(model:GetDescendants())do
+                    if node:IsA("BasePart")then node.LocalTransparencyModifier=1
+                    elseif node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")then node.Enabled=false end
+                end
+                model.Parent=storage;game.Debris:AddItem(model,12)
+            end end
+            a.render=nil;a.renderRoot=nil
+        end
+        self.phase=nil;self.previousPosition=nil;self.speed=0;self.jumpAt=nil;self.wasAir=nil;self.air=nil;self.dashAt=nil
+        if self.camera and self.camera.CameraSubject==self.cameraSubject then self.camera.CameraSubject=self.savedSubject end
+        self.camera=nil;self.cameraSubject=nil;self.savedSubject=nil
+    end
+    function driver:cameraTo(subject)
+        local camera=workspace.CurrentCamera
+        if not self.camera then self.camera=camera;self.savedSubject=camera.CameraSubject end
+        camera.CameraSubject=subject;self.cameraSubject=subject
+    end
+    function driver:frame(a,frame)
+        if self.phase then return self.phase.root.CFrame*CFrame.new(0,-mechHeight,0)end
+        if (self.speed or 0)>2 and os.clock()>(a.activeUntil or 0)then a.aimYaw=nil end
+        return frame
+    end
+    function driver:locomotion(a,root,now)
+        if self.phase then return end
+        local name="Arcsteel Transformed Magnet Mech "..Magnet.gait(self.speed or 0,self.air)
+        if a.idleName~=name or not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Animation.Name~=name then
+            a.idleName=name;a:playVisual(name,true)
+        end
+        if a.activeTrack and not self.air and (self.speed or 0)>1.5 then
+            a.activeTrack:AdjustSpeed(math.clamp(self.speed/(self.speed>24 and 36 or 18),.5,2))
+        end
+    end
+    function driver:boost(jump)
+        local signal=Instance.new("Folder");signal.Name="EnableBoost";signal:SetAttribute("Jump",jump)
+        signal.Parent=self.armProxy;game.Debris:AddItem(signal,.3)
+    end
+    function driver:jump(a,airJump)
+        local now=os.clock();if self.phase or now-(self.jumpAt or 0)<.2 then return end
+        self.jumpAt=now
+        if not a.transformed then self:boost(true);return end
+        local model,root=a:visual();self:update(a,0)
+        a.activeUntil=math.max(a.activeUntil or 0,now+.3)
+        a:playVisual("Arcsteel Transformed Magnet Mech "..(airJump and "Geppo"or "Jump L"))
+        a:workVisual(function()
+            if airJump then self:effect("Transformed.Dash",{Player=self.motionOwner,Stage=3,Direction=Vector3.zero})
+            else self:effect("Transformed.Jump",{Stage=1,StartCFrame=root.CFrame})end
+        end)
+    end
+    function driver:dash(a)
+        local now=os.clock();if self.phase or now<(a.busyUntil or 0)or now-(self.dashAt or 0)<.4 then return end
+        self.dashAt=now
+        if not a.transformed then self:boost(false);return end
+        local character=player.Character;local root=character.HumanoidRootPart
+        local direction=character.Humanoid.MoveDirection
+        local relative=root.CFrame:VectorToObjectSpace(direction)
+        local side=math.abs(relative.X)>.5 and (relative.X>0 and "R"or "L")or relative.Z>.5 and "B L"or "F L"
+        a.activeUntil=now+.4;a:playVisual("Arcsteel Transformed Magnet Mech Dash "..side)
+        a:workVisual(function()self:effect("Transformed.Dash",{Player=self.motionOwner,Stage=1,Direction=direction})end)
+    end
+    function driver:updateUI(a,now,save)
+        local main=player.PlayerGui:FindFirstChild("Main");local skills=main and main:FindFirstChild("Skills")
+        local meter=skills and skills:FindFirstChild("Rage")
+        if meter then
+            save(meter,"Text","Magnetic Power ["..self.tier.."/3]")
+            local bar=meter:FindFirstChild("Bar");if bar then save(bar,"Size",UDim2.new(1,0,.2,0))end
+        end
+    end
+    function driver:update(a,dt)
+        if not self.proxy or not self.proxy.Parent or not self.transformed then return end
+        local character=player.Character;local real=character and character:FindFirstChild("HumanoidRootPart")
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if real and humanoid and dt then
+            self.speed=Magnet.speed(self.previousPosition,real.Position,dt,real.AssemblyLinearVelocity,humanoid.MoveDirection.Magnitude*humanoid.WalkSpeed)
+            self.previousPosition=real.Position
+            local state=humanoid:GetState()
+            self.air=state==Enum.HumanoidStateType.Jumping or state==Enum.HumanoidStateType.Freefall
+            if self.wasAir and not self.air and a.transformed and a.render and not self.phase then
+                a:workVisual(function()self:effect("Transformed.Jump",{Stage=2,StartCFrame=a.renderRoot.CFrame})end)
+                if os.clock()>=(a.busyUntil or 0)then a.activeUntil=os.clock()+.35;a:playVisual("Arcsteel Transformed Magnet Mech Land")end
+            end
+            self.wasAir=self.air
+        end
+        if self.phase then
+            local phase=self.phase
+            if phase.human then KitsunePreview.place(phase.human,phase.human.PrimaryPart,phase.root.CFrame)end
+            if not phase.root.Anchored and os.clock()-phase.started>1 then
+                self.phase=nil;self:cameraTo(self.proxy.Humanoid)
+                local remaining=.2
+                for _,track in ipairs(a.animator:GetPlayingAnimationTracks())do
+                    if track.Animation.AnimationId=="rbxassetid://86957409984012"then remaining=math.max(remaining,track.Length-track.TimePosition)end
+                end
+                a.activeUntil=os.clock()+remaining;a.busyUntil=a.activeUntil
+            end
+            return
+        end
+        local target=a.render or sourceFor()or player.Character
+        local root=target and (target:FindFirstChild("HumanoidRootPart")or target:FindFirstChild("RootPart"))
+        if not root then return end
+        for _,part in ipairs(self.proxy:GetChildren())do if part:IsA("BasePart")then
+            local body=target:FindFirstChild(part.Name)
+            part.CFrame=a.transformed and root.CFrame*CFrame.new(0,mechHeight,0)
+                or body and body:IsA("BasePart")and body.CFrame or root.CFrame
+        end end
+        self.proxy.Humanoid.HipHeight=a.transformed and mechHeight-self.proxy.HumanoidRootPart.Size.Y/2 or self.hipHeight
+        if a.transformed and a.render and a.render.Parent~=self.motionRig then a.render.Parent=self.motionRig end
+        if a.transformed and a.render and self.transformed.Value~=a.render then
+            self.transformed.Value=a.render
+        elseif not a.transformed and self.transformed.Value then self.transformed.Value=nil end
+    end
+    function driver:effect(name,payload)
+        payload=table.clone(payload);payload.Player=payload.Player or self.proxy;payload.Root=payload.Root or self.proxy.HumanoidRootPart
+        payload.Origin=payload.Root.Position;payload.CurrentTier=self.tier;payload.Scale=1
+        if not self.effects[name]then
+            local node=storage.EffectContainer.Magnet
+            for part in name:gmatch("[^.]+")do node=assert(node:FindFirstChild(part),"Missing Magnet FX "..name)end
+            self.effects[name]=require(node)
+        end
+        self.effects[name](payload)
+    end
+    function driver:setup(a)
+        local fx=require(storage.FX):WaitForChild("Magnet")
+        self.auraFixes={}
+        -- Some native aura templates omit Boost although their emitter loop indexes it.
+        for _,phase in ipairs(fx.PassiveAura:GetChildren())do for _,name in ipairs({"ArmAura","ArmSideAura"})do
+            local part=phase:FindFirstChild(name)
+            if part and not part:FindFirstChild("Boost")then
+                local folder=Instance.new("Folder",part);folder.Name="Boost";table.insert(self.auraFixes,folder)
+            end
+        end end
+        self.proxy=cloneCharacter(player.Character)
+        self.hipHeight=self.proxy.Humanoid.HipHeight
+        local root=self.proxy.HumanoidRootPart;root:SetAttribute("MagnetSkin","MAGNETSKINarksteel")
+        local palette=Instance.new("Folder",self.proxy);palette.Name="MagnetFruitVFXColor"
+        Instance.new("Folder",palette).Name="Default";Instance.new("Folder",palette).Name="Shifted"
+        require(storage.Util.SkinVFX).updateVFXFolder(palette,1538)
+        self.motionOwner=Instance.new("Folder",workspace.CurrentCamera);self.motionOwner.Name=self.proxy.Name.."_Motion"
+        palette:Clone().Parent=self.motionOwner
+        local shadow=Instance.new("Folder",self.motionOwner);shadow.Name="Character"
+        self.motionRig=Instance.new("Folder",shadow);self.motionRig.Name="MagnetRig"
+        local mode=Instance.new("StringValue",self.proxy);mode.Name="MagnetModeProxy";mode.Value="Attract"
+        self.armProxy=Instance.new("Folder",self.proxy);self.armProxy.Name="MagnetArmFunctions"
+        self.armProxy:SetAttribute("CurrentTier",self.tier)
+        self.transformed=Instance.new("ObjectValue",self.proxy);self.transformed.Name="MagnetTransformedPreview"
+        -- Omitting Player prevents native Passive from pulling the real local character toward this proxy.
+        require(storage.EffectContainer.Magnet.Passive)({Character=self.proxy,Proxy=self.armProxy,TransformedProxy=self.transformed})
+        local input=game.UserInputService
+        local function active()return a.tool and a.tool.Parent==player.Character and not input:GetFocusedTextBox()end
+        table.insert(a.connections,input.InputBegan:Connect(function(key,processed)
+            if not active()or game.GuiService.MenuIsOpen then return end
+            if key.KeyCode==Enum.KeyCode.Q then self:dash(a)
+            elseif key.KeyCode==Enum.KeyCode.Space and self.air then self:jump(a,true)end
+        end))
+        table.insert(a.connections,player.Character.Humanoid.StateChanged:Connect(function(_,state)
+            if active()and state==Enum.HumanoidStateType.Jumping then self:jump(a,false)end
+        end))
+        self:update(a)
+    end
+    function driver:close()
+        for _,folder in ipairs(self.auraFixes or {})do folder:Destroy()end;self.auraFixes=nil
+        if self.motionOwner then self.motionOwner:Destroy();self.motionOwner=nil;self.motionRig=nil end
+        if not self.proxy then return end
+        local name=self.proxy.Name
+        for _,node in ipairs(workspace._WorldOrigin:GetChildren())do
+            if node.Name=="MagnetCTap_"..name or node.Name=="MagnetFJetpack_"..name then node:Destroy()end
+        end
+        local pool=self.effects.C_Attract and require(storage.EffectContainer.Magnet.PreparedVfxClones)
+        if pool then pool.destroy(pool.claim(name,"CTapLanding"))end
+        self.proxy:Destroy();self.proxy=nil;self.armProxy=nil;self.transformed=nil
+    end
+    function actor:detach()
+        baseDetach(self);driver:close()
+    end
+    function actor:attach(tool,metadata)
+        baseAttach(self,tool,metadata)
+        local ok,message=pcall(driver.setup,driver,self)
+        if not ok then self:detach();error(message)end
+    end
+    local function effect(a,name,payload)
+        a:workVisual(function()if driver.proxy then driver:effect(name,payload)end end)
+    end
+    local function hold(a,key,held,start,release)
+        local value=Instance.new("BoolValue",a.tool);value.Value=true;table.insert(a.holds,value)
+        if a.transformed then
+            if key~="F"then effect(a,"Transformed."..key.."_Attract",{Stage=1,Holding=value,Rig=a.render,Windup=.3})end
+        else effect(a,key=="F"and "F_Tap"or key.."_Attract",{Stage=1,Holding=value})end
+        a:playVisual(start)
+        a:chargeVisual(key,held,.3,function()
+            value.Value=false;release()
+            a:deferVisual(1,function()value:Destroy()end)
+        end)
+    end
+    function actor:cast(key,held)
+        if not self.tool or self.tool.Parent~=player.Character or not KitsunePreview.keys[key]or self.closed then return false end
+        local now=os.clock()
+        if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
+        if key=="V"and not self.transformed and not driver:template()then
+            if notify then notify("Arcsteel: cần tải mẫu robot V từ Preview của Shop gốc")end
+            return false
+        end
+        local duration=KitsunePreview.cooldown(self.metadata,key,self.tool,player.Character,false)
+        self.cooldowns[key]=now+duration;self.durations[key]=duration
+        self.busyUntil=now+(key=="M1"and .3 or key=="V"and 5 or 1)
+        self.activeUntil=now+(key=="M1"and .8 or key=="V"and 6 or 2.5)
+        self:workVisual(function()
+            if key=="V"then
+                if self.transformed then
+                    local old=self.render:Clone();local oldFrame=old:GetPivot()
+                    old.Parent=workspace.CurrentCamera;game.Debris:AddItem(old,10)
+                    driver:stop(self);self.transformed=false
+                    self:rebuildVisual();driver:update(self)
+                    effect(self,"Transformed.Untransform",{Rig=old,MechCF=oldFrame})
+                    return
+                end
+                local human,humanRoot=self:visual();local launchFrame=humanRoot.CFrame
+                local copy=human:Clone()
+                for _,part in ipairs(copy:GetChildren())do if part:IsA("BasePart")then part.Anchored=part==copy.PrimaryPart end end
+                KitsunePreview.noContacts(copy,player.Character.HumanoidRootPart.CollisionGroup);copy.Parent=workspace.CurrentCamera
+                local animation=storage.Storage.Anims:FindFirstChild("Magnet Transformation R15",true):Clone()
+                animation.Parent=copy
+                local track=copy.Humanoid.Animator:LoadAnimation(animation);track.Priority=Enum.AnimationPriority.Action4;track:Play(0)
+                self.transformed=true;self.meter=100
+                local model,mechRoot=self:rebuildVisual();local targetFrame=mechRoot.CFrame
+                driver:update(self)
+                local launch=cloneCharacter(player.Character)
+                driver.proxy.MagnetFruitVFXColor:Clone().Parent=launch
+                local launchRoot=launch.HumanoidRootPart;launchRoot.CFrame=launchFrame
+                launch.Humanoid.HipHeight=mechHeight-launchRoot.Size.Y/2
+                game.Debris:AddItem(launch,12)
+                driver.phase={root=launchRoot,human=copy,started=os.clock()}
+                driver:cameraTo(launch.Humanoid)
+                self.activeUntil=math.huge;self.busyUntil=math.huge
+                local fake=model:Clone();fake.Parent=workspace.CurrentCamera;game.Debris:AddItem(fake,12)
+                driver.phase.fake=fake
+                for _,part in ipairs(model:GetDescendants())do if part:IsA("MeshPart")then part.Transparency=1 end end
+                effect(self,"Transformed.V",{Player=launch,Root=launchRoot,Rig=model,FakeRig=fake,
+                    UpDist=100,DownDist=100+launchFrame.Y-targetFrame.Y,Scene=true})
+                self:deferVisual(.4,function()
+                    copy:Destroy();if driver.phase then driver.phase.human=nil end
+                end)
+                self:deferVisual(8,function()
+                    if driver.phase then
+                        driver.phase=nil;driver:cameraTo(driver.proxy.Humanoid)
+                        self.activeUntil=0;self.busyUntil=0;error("Arcsteel V did not finish its landing")
+                    end
+                end)
+                return
+            end
+            local model,root=self:visual()
+            local planar=key=="M1"or key=="F"
+            self.aimRange=key=="M1"and 12 or key=="F"and 40 or 90;self.aimPlanar=planar
+            self.aimTrackUntil=key=="M1"and now+.3 or nil
+            local goal=self:aimAt(player:GetMouse().Hit.Position,self.aimRange,planar)
+            driver:update(self)
+            if key=="M1"then
+                self.comboIndex=Magnet.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
+                local index=self.comboIndex
+                self:playVisual(self.transformed and "Arcsteel Magnet Mech M1_"..index or "MagnetM"..index.."DefaultR15")
+                effect(self,self.transformed and "Transformed.M1"or "M1",{Rig=model,Stage=index,Slam=false,
+                    TieredPrefix=index==1 and "MagnetM1Tier3"or "MagnetM"..index.."Default"})
+            elseif self.transformed then
+                local start=({Z="Arcsteel Magnet Mech Z + V Tap Start",X="Arcsteel Transformed Magnet Mech X Tap Start",
+                    C="Arcsteel Magnet Mech C Tap Start",F="Arcsteel Transformed Magnet Mech F Hold Charge"})[key]
+                hold(self,key,held,start,function()
+                    driver:update(self)
+                    local frame=driver.proxy.HumanoidRootPart.CFrame
+                    if key=="Z"then
+                        self:playVisual("Arcsteel Magnet Mech Z + V Tap Release")
+                        local mouse=Instance.new("Vector3Value",self.tool);mouse.Value=self.aimGoal;game.Debris:AddItem(mouse,8)
+                        effect(self,"Transformed.Z_Attract",{Stage=2,Rig=model,MousePos=mouse,Range=90,Speed=100,Seed=math.random(1,1000000)})
+                    elseif key=="X"then
+                        self:playVisual("Arcsteel Transformed Magnet Mech X Tap Release")
+                        effect(self,"Transformed.X_Attract",{Stage=2,Rig=model,StartCFrame=frame,TargetPosition=self.aimGoal,TravelTime=.5,ExplosionWindup=.5})
+                    elseif key=="C"then
+                        self:playVisual("Arcsteel Magnet Mech C Tap Release")
+                        effect(self,"Transformed.C_Attract",{Stage=2,Rig=model,StartCFrame=frame,Seed=math.random(1,1000000)})
+                    elseif key=="F"then
+                        self:playVisual("Arcsteel Transformed Magnet Mech F Hold Release")
+                        effect(self,"Transformed.F_Repel",{Stage=2,Rig=model,StartCFrame=frame,EndPos=self.aimGoal,
+                            DashDist=(Vector3.new(self.aimGoal.X,frame.Y,self.aimGoal.Z)-frame.Position).Magnitude,DashSpeed=.5})
+                        self:dashVisual(self.aimGoal,.5)
+                    end
+                end)
+            elseif key=="Z"then
+                hold(self,key,held,"Untr_ R15 Z Tap Start",function()
+                    self:playVisual("Untr_ R15 Z Tap Release");driver:update(self)
+                    local frame=driver.proxy.HumanoidRootPart.CFrame
+                    local mouse=Instance.new("Vector3Value",self.tool);mouse.Value=self.aimGoal
+                    effect(self,"Z_Attract",{Stage=2,MousePos=mouse,StartCFrame={frame*CFrame.new(-4,1,-3),frame*CFrame.new(4,1,-3),frame*CFrame.new(-4,1,-3),frame*CFrame.new(4,1,-3)}})
+                    game.Debris:AddItem(mouse,5)
+                end)
+            elseif key=="X"then
+                hold(self,key,held,"Untr_ X Held Loop R15",function()
+                    self:playVisual("Untr_ X Held End R15");driver:update(self)
+                    effect(self,"X_Attract",{Stage=2,StartCFrame=driver.proxy.HumanoidRootPart.CFrame,
+                        TargetPosition=self.aimGoal,MaxRange=90,TravelTime=.5})
+                end)
+            elseif key=="C"then
+                hold(self,key,held,"Untr_ R15 C Tap Start",function()
+                    self:playVisual("Untr_ R15 C Tap Release");driver:update(self)
+                    local frame=driver.proxy.HumanoidRootPart.CFrame
+                    local target=Vector3.new(self.aimGoal.X,frame.Y,self.aimGoal.Z)
+                    local finish=CFrame.new(target)*frame.Rotation
+                    effect(self,"C_Attract",{Stage=2,StartCFrame=frame,UpCFrame=frame+Vector3.yAxis*20,EndCFrame=finish})
+                    self:dashVisual(frame.Position+Vector3.yAxis*20,.4)
+                    self:deferVisual(.5,function()self:dashVisual(finish.Position,.4)end)
+                end)
+            elseif key=="F"then
+                hold(self,key,held,"UnTr_ Magnet F Forward R15",function()
+                    self:playVisual("Untr_Magnet R15 Magnet F Dash");driver:update(self)
+                    local frame=driver.proxy.HumanoidRootPart.CFrame
+                    effect(self,"F_Tap",{Stage=2,StartCFrame=frame,DashDist=(self.aimGoal-frame.Position).Magnitude,DashSpeed=.5,HitTarget=false})
+                    self:dashVisual(self.aimGoal,.5)
+                end)
+            end
+            if self.tool then self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)end
+        end)
+        return true
+    end
+    return actor
+end
+return Magnet
+
+end)()
 local NativeAbilities = (function()
 local KitsuneSkin = KitsuneSkin
+local MagnetPreview = MagnetPreview
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -1415,6 +2644,10 @@ function NativeAbilities.new(state,player,connector)
         local entry=self.slots[2]
         return entry and entry.skinId==item.id or false
     end
+    function binding:activeSkin(item)
+        local entry=self.slots[2]
+        return entry and entry.id==item.id and entry.skin
+    end
     function binding:removeSkin(id)
         local entry=self.slots[2]
         if entry and entry.skinId==id then return self:remove(entry.id)end
@@ -1444,9 +2677,9 @@ function NativeAbilities.new(state,player,connector)
     end
     function binding:equip(item,variant,skin)
         if skin then
-            if item.id~="374"or not KitsuneSkin.supports(skin)then return false,"Unsupported Permanent skin"end
+            if not (item.id=="374"and KitsuneSkin.supports(skin)or item.id=="1517"and MagnetPreview.supports(skin))then return false,"Unsupported Permanent skin"end
             local stock=state.items[skin.id]
-            if not stock or stock.count<=0 then return false,"Add Galaxy to the inventory first"end
+            if not stock or stock.count<=0 then return false,"Add the skin to the inventory first"end
         end
         local hotbarOnly,mode
         local ok,message=pcall(function()
@@ -1507,13 +2740,13 @@ function NativeAbilities.new(state,player,connector)
             local level=Instance.new("IntValue",tool);level.Name="Level";level.Value=metadata.mastery
             local exp=Instance.new("IntValue",tool);exp.Name="Exp";exp.Value=metadata.exp
             if skin then
-                tool:SetAttribute("BloxCatalogSkinId",1046)
-                tool:SetAttribute("BloxCatalogDisplayName","Permanent Galaxy Kitsune")
-                for _,name in ipairs({"IsGalaxy","IsRedMutant"})do
+                tool:SetAttribute("BloxCatalogSkinId",tonumber(skin.skinId))
+                tool:SetAttribute("BloxCatalogDisplayName",KitsuneSkin.supports(skin)and "Permanent Galaxy Kitsune"or "Permanent Arcsteel Magnet")
+                for _,name in ipairs(KitsuneSkin.supports(skin)and {"IsGalaxy","IsRedMutant"}or {})do
                     local value=Instance.new("BoolValue",tool);value.Name=name;value.Value=true
                 end
             end
-            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id}
+            local entry={id=item.id,item=item,tool=tool,originals={},skinId=skin and skin.id,skin=skin}
             self.slots[slot]=entry;api.data[tool]=metadata.combat;row.tool=tool;row.ability=true
             for _,root in ipairs({backpack,character})do for _,real in ipairs(root:GetChildren())do
                 if real:IsA("Tool")and real.ToolTip==metadata.tooltip and not real:GetAttribute("BloxCatalogOwned")then
@@ -1524,7 +2757,7 @@ function NativeAbilities.new(state,player,connector)
             tool.Parent=backpack
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
-            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Galaxy hotbar unavailable"))end
+            if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or KitsuneSkin.icon)end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
             if state.native and state.native.equipPreview then
@@ -4423,50 +5656,6 @@ end
 return MotionPacks
 
 end)()
-local AvatarBody = (function()
-local AvatarBody={}
-
-local feet={LeftFoot=true,RightFoot=true,["Left Leg"]=true,["Right Leg"]=true}
-function AvatarBody.lowest(model,feetOnly)
-    local lowest
-    for _,part in ipairs(model:GetChildren())do
-        if part:IsA("BasePart")and part.Transparency<.99 and (not feetOnly or feet[part.Name])then
-            local cf,size=part.CFrame,part.Size
-            local extent=(math.abs(cf.RightVector.Y)*size.X+math.abs(cf.UpVector.Y)*size.Y+math.abs(cf.LookVector.Y)*size.Z)/2
-            local y=part.Position.Y-extent;lowest=lowest and math.min(lowest,y)or y
-        end
-    end
-    return lowest
-end
-function AvatarBody.plant(model,groundY)
-    local bottom=AvatarBody.lowest(model,true)
-    if bottom then model:PivotTo(model:GetPivot()+Vector3.new(0,groundY-bottom,0))end
-end
-
-function AvatarBody.combatTransform(childName,transform)
-    if childName=="Torso"or childName=="LowerTorso"or childName=="UpperTorso"then return transform.Rotation end
-    return transform
-end
-
-function AvatarBody.configure(description,humanoid)
-    local native=humanoid:GetAppliedDescription()
-    for _,key in ipairs({"HeightScale","WidthScale","DepthScale","HeadScale","BodyTypeScale","ProportionScale"})do
-        description[key]=native[key]
-    end
-    native:Destroy()
-    return humanoid.RigType
-end
-
-function AvatarBody.fit(model,character)
-    local root=assert(model:FindFirstChild("HumanoidRootPart"),"Avatar root missing")
-    local native=assert(character:FindFirstChild("HumanoidRootPart"),"Native root missing")
-    -- The game can apply an additional uniform size change after its description.
-    model:ScaleTo(model:GetScale()*native.Size.X/root.Size.X)
-end
-
-return AvatarBody
-
-end)()
 local AvatarTitles = (function()
 local function createDeveloperNameplate(api)
 	assert(type(api) == "table", "createDeveloperNameplate requires an api table")
@@ -6805,147 +7994,6 @@ end
 
 
 return {new=createWeaponPickerLocal,thumbnail=renderWeaponThumbnail,picker=createWeaponPickerUI}
-
-end)()
-local AvatarWearables = (function()
-local Wearables={}
-local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true}
-function Wearables.isRaceAccessory(item)return races[item.Name]==true end
-function Wearables.isFruitTool(item)
-    return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
-end
-function Wearables.isFruitEffect(item)
-    return item:IsA("Model")and (item.Name:match("^KitsuneTail[123]$")or item.Name:match("^RefreshingKitsuneTail[123]$"))~=nil
-end
-function Wearables.stripFruitEffects(model)
-    for _,item in ipairs(model:GetDescendants())do
-        if Wearables.isFruitEffect(item)then item:Destroy()end
-    end
-end
-local bodyNames={HumanoidRootPart=true,Head=true,Torso=true,UpperTorso=true,LowerTorso=true,
-    ["Left Arm"]=true,["Right Arm"]=true,["Left Leg"]=true,["Right Leg"]=true,
-    LeftUpperArm=true,LeftLowerArm=true,LeftHand=true,RightUpperArm=true,RightLowerArm=true,RightHand=true,
-    LeftUpperLeg=true,LeftLowerLeg=true,LeftFoot=true,RightUpperLeg=true,RightLowerLeg=true,RightFoot=true}
-local aliases={UpperTorso="Torso",LowerTorso="Torso",LeftHand="Left Arm",RightHand="Right Arm",
-    LeftUpperArm="Left Arm",LeftLowerArm="Left Arm",RightUpperArm="Right Arm",RightLowerArm="Right Arm",
-    LeftUpperLeg="Left Leg",LeftLowerLeg="Left Leg",LeftFoot="Left Leg",
-    RightUpperLeg="Right Leg",RightLowerLeg="Right Leg",RightFoot="Right Leg"}
-local function copy(source)
-    local flags={}
-    local all=source:GetDescendants();table.insert(all,source)
-    for _,v in ipairs(all)do if not v.Archivable then flags[#flags+1]=v;v.Archivable=true end end
-    local ok,result=pcall(source.Clone,source)
-    for _,v in ipairs(flags)do v.Archivable=false end
-    assert(ok and result,result or "Unable to copy worn item")
-    for _,v in ipairs(result:GetDescendants())do
-        if v:IsA("LuaSourceContainer")or v:IsA("RemoteEvent")or v:IsA("RemoteFunction")or v:IsA("Tool")
-            or v:IsA("Sound")or v:IsA("ProximityPrompt")or v:IsA("ClickDetector")or v:IsA("BillboardGui")
-            or v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("Constraint")or v:IsA("AnimationConstraint")then v:Destroy()end
-    end
-    local parts=result:GetDescendants();if result:IsA("BasePart")then table.insert(parts,result)end
-    for _,v in ipairs(parts)do if v:IsA("BasePart")then
-        v.Anchored=true;v.CanCollide=false;v.CanTouch=false;v.CanQuery=false;v.LocalTransparencyModifier=0
-    end end
-    return result
-end
-local function signature(model)
-    local values,parts={},{}
-    local all=model:GetDescendants();if model:IsA("BasePart")then table.insert(all,model)end
-    for _,v in ipairs(all)do
-        if v:IsA("BasePart")then
-            parts[v]=true
-            table.insert(values,v.ClassName..":"..v.Name..(v:IsA("MeshPart")and (":"..v.MeshId..":"..v.TextureID)or ""))
-        elseif v:IsA("SpecialMesh")then table.insert(values,v.MeshId..":"..v.TextureId)
-        elseif v:IsA("Decal")then table.insert(values,v.Texture)
-        elseif v:IsA("SurfaceAppearance")then table.insert(values,v.ColorMap..":"..v.NormalMap..":"..v.MetalnessMap..":"..v.RoughnessMap)end
-    end
-    return table.concat(values,"|"),parts
-end
-function Wearables.new(character,source,target,gameOnly)
-    local self={entries={}}
-    local folder=Instance.new("Folder",target);folder.Name="WornItems"
-    function self:refresh()
-        if source==character then return end
-        local attached,queue,edges={},{},{}
-        for _,v in ipairs(character:GetChildren())do
-            if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
-        end
-        for _,v in ipairs(character:GetDescendants())do
-            if v:IsA("JointInstance")or v:IsA("WeldConstraint")or v:IsA("AnimationConstraint")then
-                local a,b=v.Part0,v.Part1
-                if a and b then
-                    edges[a]=edges[a]or {};edges[b]=edges[b]or {}
-                    table.insert(edges[a],b);table.insert(edges[b],a)
-                end
-            end
-        end
-        local index=1
-        while index<=#queue do
-            local part=queue[index];index+=1
-            for _,other in ipairs(edges[part]or {})do
-                if not attached[other]then attached[other]=attached[part];table.insert(queue,other)end
-            end
-        end
-        local seen={}
-        for _,item in ipairs(character:GetChildren())do
-            if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
-                and not item:FindFirstChildOfClass("Humanoid")and not Wearables.isFruitEffect(item)
-                and not(gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item))then
-                local stamp,parts=signature(item)
-                local anchor
-                for part in pairs(parts)do if attached[part]then anchor=attached[part];break end end
-                if anchor then
-                    seen[item]=true
-                    local entry=self.entries[item]
-                    local changed=not entry or entry.stamp~=stamp or not entry.copy.Parent
-                    if not changed then
-                        for part in pairs(parts)do if not entry.sourceParts[part]then changed=true;break end end
-                        for part in pairs(entry.sourceParts)do if not parts[part]then changed=true;break end end
-                    end
-                    if changed then
-                        if entry then entry.copy:Destroy()end
-                        entry={copy=copy(item),parts={},bones={},stamp=stamp,sourceParts=parts}
-                        local function match(a,b)
-                            if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
-                            elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})end
-                            local buckets={}
-                            for _,c in ipairs(b:GetChildren())do
-                                local key=c.ClassName..":"..c.Name;buckets[key]=buckets[key]or {};table.insert(buckets[key],c)
-                            end
-                            for _,c in ipairs(a:GetChildren())do
-                                local bucket=buckets[c.ClassName..":"..c.Name]
-                                if bucket and #bucket>0 then match(c,table.remove(bucket,1))end
-                            end
-                        end
-                        match(item,entry.copy);entry.copy.Parent=folder;self.entries[item]=entry
-                    end
-                    for _,pair in ipairs(entry.parts)do
-                        pair.body=attached[pair.source]or anchor
-                        pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
-                    end
-                end
-            end
-        end
-        for item,entry in pairs(self.entries)do if not seen[item]then entry.copy:Destroy();self.entries[item]=nil end end
-    end
-    function self:sync()
-        for _,entry in pairs(self.entries)do
-            for _,pair in ipairs(entry.parts)do
-                if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
-                    pair.copy.CFrame=pair.target.CFrame*pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
-                    pair.copy.Transparency=pair.source.Transparency
-                    pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
-                end
-            end
-            for _,pair in ipairs(entry.bones)do if pair.source.Parent and pair.copy.Parent then pair.copy.Transform=pair.source.Transform end end
-        end
-    end
-    function self:close()
-        folder:Destroy();table.clear(self.entries)
-    end
-    return self
-end
-return Wearables
 
 end)()
 local CloneMovement = (function()
@@ -9933,527 +10981,6 @@ end
 return AvatarClones
 
 end)()
-local KitsunePreview = (function()
-local AvatarWearables = AvatarWearables
-local AvatarBody = AvatarBody
-local Preview={}
-Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
-function Preview.hideAppearance(model,saved,transformed)
-    if not model then return end
-    for _,node in ipairs(model:GetDescendants())do
-        local property,value
-        if node:IsA("BasePart")and (transformed or not node:FindFirstAncestorWhichIsA("Tool"))then
-            local fruit=false;local parent=node.Parent
-            while parent and parent~=model do
-                if AvatarWearables.isFruitEffect(parent)then fruit=true;break end
-                parent=parent.Parent
-            end
-            if transformed or not fruit then property,value="LocalTransparencyModifier",1 end
-        elseif transformed and (node:IsA("ParticleEmitter")or node:IsA("Beam")or node:IsA("Trail")or node:IsA("Light"))then
-            property,value="Enabled",false
-        end
-        if property then
-            if not saved[node]then saved[node]={property,node[property]}end
-            node[property]=value
-        end
-    end
-end
-function Preview.restoreAppearance(saved)
-    for node,entry in pairs(saved)do if node.Parent then node[entry[1]]=entry[2]end end
-    table.clear(saved)
-end
-function Preview.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%5+1 end
-function Preview.place(model,root,frame)
-    model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
-end
-function Preview.displayFrame(character,source)
-    local root=character.HumanoidRootPart
-    local floor=source and source:GetAttribute("VisualFloorDistance")
-    if type(floor)=="number"then
-        local humanoid=character:FindFirstChildOfClass("Humanoid")
-        local distance=humanoid.HipHeight+root.Size.Y/2
-        if humanoid.RigType==Enum.HumanoidRigType.R6 then
-            local leg=character:FindFirstChild("Left Leg");distance+=leg and leg.Size.Y or 2
-        end
-        return root.CFrame*CFrame.new(0,floor-distance,0)
-    end
-    local shown=source and source:FindFirstChild("HumanoidRootPart")
-    return shown and shown.CFrame or root.CFrame
-end
-function Preview.aim(frame,goal,distance,planar)
-    local delta=goal-frame.Position
-    if planar then delta=Vector3.new(delta.X,0,delta.Z)end
-    if delta.Magnitude<1 or delta.Magnitude~=delta.Magnitude then delta=frame.LookVector*distance
-        if planar then delta=Vector3.new(delta.X,0,delta.Z)end
-    end
-    if delta.Magnitude<.01 then delta=Vector3.new(0,0,-1)end
-    return frame.Position+delta.Unit*math.min(math.max(delta.Magnitude,1),distance)
-end
-function Preview.gauge(value)
-    local stage=value>200/3 and 2 or value>100/3 and 1 or 0
-    return stage+1,math.clamp((value-stage*100/3)/(100/3),0,1),stage
-end
-function Preview.advanceMeter(value,elapsed,transformed)
-    return math.clamp(value+(transformed and 0 or elapsed/3),0,100)
-end
-Preview.meterCost={M1=1.5,Z=10,X=12.5,C=15,F=10,V=30}
-function Preview.cooldown(metadata,key,tool,character,transformed)
-    if key=="M1"then return .3 end
-    local base=metadata and metadata.Cooldown and metadata.Cooldown[key]
-    if type(base)=="function"then base=base(tool)end
-    assert(type(base)=="number"and base>=0,"Missing native Kitsune cooldown: "..key)
-    local reduction=(character:GetAttribute("FruitCooldown")or 0)+(character:GetAttribute("AllCooldown")or 0)
-        +(character:GetAttribute("Fruit"..key.."Cooldown")or 0)
-    return base*1.5*(tool:GetAttribute("Cooldown"..key)or 1)*math.clamp(1-reduction,0,1)
-        *(transformed and key~="V"and .75 or 1)
-end
-function Preview.payload(player,root,goal,transformed)
-    local origin=root.Position
-    if (goal-origin).Magnitude<.0001 then goal=origin+root.CFrame.LookVector*40 end
-    local direction=(goal-origin).Unit
-    goal=origin+direction*math.min((goal-origin).Magnitude,90)
-    return {player=player,hrp=root,originPos=origin,goalPos=goal,transformed=transformed,
-        index=1,raycastHitSomething=false,timeUntilImpact=.35,victimDetonateDelay=.6,
-        fireDamageFor=2,delayUntilExplosion=.6,dashFor=.5,dashOriginPos=origin,dashTargetPos=goal}
-end
-function Preview.new(player,sourceFor,notify)
-    local self={tracks={},workers={},holds={},proxies={},connections={},hidden={},cooldowns={},durations={},uiSaved={},inputHeld={},epoch=0,comboIndex=0,lastM1=-math.huge,meter=0}
-    local storage=game:GetService("ReplicatedStorage")
-    local input=game:GetService("UserInputService")
-    local actions=game:GetService("ContextActionService")
-    local run=game:GetService("RunService")
-    local action="BloxCatalogKitsunePreview_"..game:GetService("HttpService"):GenerateGUID(false)
-    local effects={}
-    function self:displayCharacter()return self.render or sourceFor()or player.Character end
-    local function saveUI(node,property,value)
-        local saved=self.uiSaved[node]
-        if not saved then saved={};self.uiSaved[node]=saved end
-        if saved[property]==nil then saved[property]=node[property]end
-        node[property]=value
-    end
-    local function restoreUI()
-        for node,properties in pairs(self.uiSaved)do if node.Parent then for key,value in pairs(properties)do node[key]=value end end end
-        table.clear(self.uiSaved)
-    end
-    function self:updateTailState()
-        local state=tostring(self.transformed==true)
-        if state~=self.tailState and self.onStateChanged then
-            self.tailState=state;self.onStateChanged(3,true,self.transformed==true)
-        end
-    end
-    function self:updateUI(now)
-        if not self.tool then return end
-        self.tool:SetAttribute("BloxCatalogTailMeter",self.meter)
-        local pg=player:FindFirstChildOfClass("PlayerGui");local main=pg and pg:FindFirstChild("Main")
-        local skills=main and main:FindFirstChild("Skills");local rows=skills and skills:FindFirstChild(self.tool.Name)
-        if rows then for key,deadline in pairs(self.cooldowns)do
-            local row=rows:FindFirstChild(key);local charging=deadline==math.huge
-            local remaining=charging and self.durations[key]or math.max(0,deadline-now)
-            local fill=row and row:FindFirstChild("Cooldown")
-            if fill then saveUI(fill,"Size",UDim2.new(remaining/math.max(.001,self.durations[key]),0,1,-1))end
-            local label=row and row:FindFirstChild("Key")
-            if label and label:IsA("TextLabel")then
-                saveUI(label,"TextScaled",true)
-                saveUI(label,"Text",charging and "["..key.."] Giữ"or remaining>0 and ("["..key.."] %.1fs"):format(remaining)or "["..key.."]")
-            end
-        end end
-        local tails,fraction,stage=Preview.gauge(self.meter)
-        local meter=skills and skills:FindFirstChild("Rage")
-        if meter then
-            saveUI(meter,"Text",tails==1 and "1 Tail"or tails.." Tails")
-            if meter:FindFirstChild("Bar")then
-                saveUI(meter.Bar,"Size",UDim2.new(fraction,0,.2,0))
-                saveUI(meter.Bar,"BackgroundColor3",self.meter>=100 and not self.transformed and Color3.fromHSV(now%3/3,1,1)or Color3.new(0,stage/2,1))
-            end
-            if meter:FindFirstChild("Black")then
-                saveUI(meter.Black,"BackgroundColor3",stage>0 and Color3.new(0,(stage-1)/2,1)or Color3.fromRGB(47,47,47))
-            end
-        end
-        self:updateTailState()
-    end
-    local function current()
-        return self.tool and self.tool.Parent==player.Character and not self.closed
-    end
-    local function report(message)
-        if self.tool then self.tool:SetAttribute("BloxCatalogCombatError",tostring(message))end
-        if notify then notify("Kitsune preview: "..tostring(message))end
-    end
-    local function worker(callback)
-        local thread
-        thread=task.defer(function()
-            local ok,message=pcall(callback)
-            self.workers[coroutine.running()]=nil
-            if not ok and not self.closed then report(message)end
-        end)
-        self.workers[thread]=true
-        return thread
-    end
-    local function emit(name,payload)
-        if self.skin then
-            payload=self.skin:payload(payload,self.tool)
-            if name=="M1Combo"then name="RedM1Combo";payload.damageDir=payload.hrp.CFrame.LookVector end
-        end
-        local epoch=self.epoch
-        task.defer(function()
-            local ok,message=pcall(function()
-            if not current()or self.epoch~=epoch then return end
-            if not effects[name]then
-                local kit=storage:FindFirstChild("EffectContainer")
-                kit=kit and kit:FindFirstChild("Kitsune")
-                effects[name]=require(assert(kit and kit:FindFirstChild(name),"Missing native FX "..name))
-            end
-            if current()and self.epoch==epoch then
-                if self.skin and name=="Untransform"then self.skin:untransform(effects[name],payload)
-                else effects[name](payload)end
-            end
-            end)
-            if not ok and current()and self.epoch==epoch then report(message)end
-        end)
-    end
-    local function restoreHidden()
-        Preview.restoreAppearance(self.hidden)
-    end
-    local function destroyRender()
-        restoreHidden()
-        for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
-        table.clear(self.tracks)
-        self.activeTrack=nil;self.idleName=nil;self.aimYaw=nil
-        if self.render then
-            if self.borrowed then
-                self.render:SetAttribute("BloxCatalogCombatPose",nil)
-                self.render:SetAttribute("BloxCatalogCombatFrame",nil)
-            else self.render:Destroy()end
-            self.render=nil
-        end
-        self.borrowed=nil;self.renderRoot=nil
-        self.animator=nil
-    end
-    local function hideSource()
-        if self.borrowed then return end
-        local source,gear=sourceFor();source=source or player.Character
-        Preview.hideAppearance(source,self.hidden,self.transformed)
-        if self.transformed then
-            if player.Character~=source then Preview.hideAppearance(player.Character,self.hidden,true)end
-            Preview.hideAppearance(gear,self.hidden,true)
-        end
-    end
-    local function makeRender()
-        destroyRender()
-        local source=sourceFor()or player.Character
-        local model
-        if self.transformed then
-            model=self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
-        elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"then
-            model=source;self.borrowed=true;model:SetAttribute("BloxCatalogCombatPose",true)
-        else
-            local flag=source.Archivable;source.Archivable=true
-            model=source:Clone();source.Archivable=flag
-            AvatarWearables.stripFruitEffects(model)
-        end
-        if not self.borrowed then
-        model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
-        local collection=game:GetService("CollectionService")
-        local tagged=model:GetDescendants();table.insert(tagged,model)
-        for _,node in ipairs(tagged)do for _,tag in ipairs(collection:GetTags(node))do collection:RemoveTag(node,tag)end end
-        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
-        assert(root,"Kitsune visual has no root")
-        for _,node in ipairs(model:GetDescendants())do
-            if node:IsA("LuaSourceContainer")or node:IsA("Tool")or node:IsA("RemoteEvent")or node:IsA("UnreliableRemoteEvent")or node:IsA("RemoteFunction")
-                or node:IsA("Sound")or node:IsA("BillboardGui")or node:IsA("ProximityPrompt")or node:IsA("ClickDetector")then node:Destroy()
-            elseif node:IsA("JointInstance")or node:IsA("WeldConstraint")or node:IsA("NoCollisionConstraint")then
-                if not node.Part0 or not node.Part1 or not node.Part0:IsDescendantOf(model)or not node.Part1:IsDescendantOf(model)then node:Destroy()end
-            elseif node:IsA("BasePart")then
-                node.Anchored=self.transformed or node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
-                node.Massless=true;node.LocalTransparencyModifier=0
-            end
-        end
-        end
-        local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
-        assert(root,"Kitsune visual has no root")
-        local controller=model:FindFirstChildOfClass("Humanoid")or model:FindFirstChildOfClass("AnimationController")
-        if not controller then controller=Instance.new("AnimationController",model)end
-        if controller:IsA("Humanoid")then controller.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None end
-        local animator=controller:FindFirstChildOfClass("Animator")or Instance.new("Animator",controller)
-        if not self.borrowed then model.PrimaryPart=root;model.Parent=workspace.CurrentCamera end
-        self.render,self.renderRoot,self.animator=model,root,animator
-        if self.transformed then
-            model:SetAttribute("VisualFloorDistance",root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
-        end
-        local frame=Preview.displayFrame(player.Character,self.transformed and model or source)
-        if self.borrowed then model:SetAttribute("BloxCatalogCombatFrame",frame)else Preview.place(model,root,frame)end
-        if not self.transformed then
-            local humanoid=player.Character:FindFirstChildOfClass("Humanoid")
-            local sourceAnimator=humanoid and humanoid:FindFirstChildOfClass("Animator")
-            local count=0
-            for _,track in ipairs(sourceAnimator and sourceAnimator:GetPlayingAnimationTracks()or {})do
-                if track.Looped and track.Priority.Value<=Enum.AnimationPriority.Movement.Value then
-                    local animation=track.Animation:Clone();local copy=animator:LoadAnimation(animation)
-                    copy.Looped=true;copy.Priority=track.Priority;copy:Play(0,track.WeightCurrent,track.Speed)
-                    copy.TimePosition=track.TimePosition;count+=1
-                    self.tracks["base"..count]={animation=animation,track=copy}
-                end
-            end
-            if count==0 then
-                local animation=Instance.new("Animation");animation.AnimationId="rbxassetid://15518774250"
-                local copy=animator:LoadAnimation(animation);copy.Looped=true;copy.Priority=Enum.AnimationPriority.Idle;copy:Play(0)
-                self.tracks.base={animation=animation,track=copy}
-            end
-        end
-        hideSource()
-    end
-    local function play(name,looped)
-        if self.skin and self.transformed then
-            local red=({KitsuneIdle="RedKitsuneIdle",KitsuneRun="RedKitsuneRun",KitsuneZSpinMiss="RedKitsuneZGrab",
-                KitsuneCCharge="RedKitsuneCChargeTransformed",KitsuneCFire="RedKitsuneCReleaseTransformed",
-                KitsuneXForward="RedFullKitsuneDashForward",KitsuneXUpward="RedKitsuneJump",KitsuneXLand="RedKitsuneGround",
-                KitsuneFDash="RedFullKitsuneDashForward",KitsuneFSlash="RedKitsuneM1_5"})[name]
-            if not red and name:match("^KitsuneM1_")then red="Red"..name end
-            if red then name=red end
-        end
-        if not self.render then makeRender()end
-        local entry=self.tracks[name]
-        if not entry then
-            local source=storage.Storage.Anims:FindFirstChild(name,true)
-            assert(source and source:IsA("Animation"),"Missing native animation "..name)
-            local animation=source:Clone()
-            local track=self.animator:LoadAnimation(animation)
-            entry={animation=animation,track=track};self.tracks[name]=entry
-        end
-        if self.activeTrack~=entry.track then
-            if self.activeTrack then self.activeTrack:Stop(.08)end
-            self.activeTrack=entry.track
-        end
-        entry.track.Looped=looped==true;entry.track.Priority=looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action4
-        if not looped then self.idleName=nil end
-        entry.track:Play(.08)
-        self.tool:SetAttribute("BloxCatalogCombatAnimation",name)
-        return entry.track
-    end
-    local function later(delay,callback)
-        local tool,epoch=self.tool,self.epoch
-        local thread
-        thread=task.delay(delay,function()
-            self.workers[coroutine.running()]=nil
-            if not current()or self.tool~=tool or self.epoch~=epoch then return end
-            local ok,message=pcall(callback);if not ok then report(message)end
-        end)
-        self.workers[thread]=true
-    end
-    local function makeProxy()
-        local model=Instance.new("Model");model.Name="BloxCatalogKitsuneDash";model:SetAttribute("BloxCatalogOwned",true)
-        local root=Instance.new("Part",model);root.Name="HumanoidRootPart";root.CFrame=self.renderRoot.CFrame
-        root.Anchored=true;root.Transparency=1;root.CanCollide=false;root.CanTouch=false;root.CanQuery=false
-        local humanoid=Instance.new("Humanoid",model);humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
-        model.Parent=workspace.CurrentCamera;self.proxies[model]=true;self.dashRoot=root
-        return model,root
-    end
-    local function finishProxy(model)
-        if self.dashRoot and self.dashRoot.Parent==model then self.dashRoot=nil end
-        self.proxies[model]=nil;model:Destroy()
-    end
-    local function dash(goal,duration)
-        local model,root=makeProxy()
-        game:GetService("TweenService"):Create(root,TweenInfo.new(duration,Enum.EasingStyle.Linear),{
-            CFrame=CFrame.lookAt(goal,goal+self.renderRoot.CFrame.LookVector)}):Play()
-        later(duration+.5,function()finishProxy(model)end)
-    end
-    function self:releaseCharge(key)
-        local charge=self.charge
-        if not charge or charge.key~=key then return false end
-        self.charge=nil
-        local now=os.clock();self.cooldowns[key]=now+self.durations[key]
-        self.busyUntil=now+.85;self.activeUntil=now+1.2
-        local ok,message=pcall(charge.release)
-        if not ok then report(message)end
-        return ok
-    end
-    local function charge(key,held,tapDelay,release)
-        local entry={key=key,release=release};self.charge=entry
-        self.cooldowns[key]=math.huge;self.busyUntil=math.huge;self.activeUntil=math.huge
-        later(held and self.inputHeld[key]and 12 or tapDelay,function()
-            if self.charge==entry then self:releaseCharge(key)end
-        end)
-    end
-    function self:cast(key,held)
-        if not current()or not Preview.keys[key]then return false end
-        local now=os.clock()
-        if now<(self.cooldowns[key]or 0)or now<(self.busyUntil or 0)then return false end
-        if key=="V"and not self.transformed and self.meter<100 then
-            if notify then notify("Kitsune: cần đầy thanh đuôi để biến hình")end;return false
-        end
-        local duration=Preview.cooldown(self.metadata,key,self.tool,player.Character,self.transformed)
-        self.durations[key]=duration;self.cooldowns[key]=now+duration
-        local locked=key=="M1"and .3 or key=="V"and 1 or key=="X"and self.transformed and 1.4 or .85
-        self.busyUntil=now+locked;self.activeUntil=now+(key=="M1"and .65 or locked+.35)
-        worker(function()
-            if not current()then return end
-            if key=="V"then
-                self.transformed=not self.transformed;makeRender()
-                if self.transformed then self.meter=math.max(0,self.meter-Preview.meterCost.V)end
-                emit(self.transformed and "V"or "Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
-                if self.transformed then play("KitsuneIdle",true)end
-            else
-                if not self.render then makeRender()end
-                local root=self.renderRoot
-                local planar=key=="F"or key=="X"or key=="M1"or key=="Z"and self.transformed
-                local range=key=="M1"and 12 or key=="F"and 40 or key=="X"and 36 or 90
-                local goal=Preview.aim(root.CFrame,player:GetMouse().Hit.Position,range,planar)
-                local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
-                params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
-                local hit=workspace:Raycast(root.Position,goal-root.Position,params)
-                if hit then goal=root.Position+(goal-root.Position).Unit*math.max(.001,hit.Distance-2)end
-                local flat=Vector3.new(goal.X-root.Position.X,0,goal.Z-root.Position.Z)
-                if flat.Magnitude>.01 then
-                    self.aimYaw=CFrame.lookAt(Vector3.zero,flat).Rotation
-                    Preview.place(self.render,root,CFrame.new(root.Position)*self.aimYaw)
-                end
-                local payload=Preview.payload(player,root,goal,self.transformed==true)
-                payload.raycastHitSomething=hit~=nil
-                local target=hit and hit.Instance:FindFirstAncestorOfClass("Model")
-                local landed=target and target:FindFirstChildOfClass("Humanoid")~=nil
-                -- shortcut: local contact grants meter; server damage scaling is unavailable in a visual preview.
-                local cost=self.transformed and key=="C"and 25 or Preview.meterCost[key]or 0
-                self.meter=math.clamp(self.meter+(landed and 5 or -cost),0,100)
-                local prefix=self.transformed and "Kitsune"or "CharKitsune"
-                if key=="M1"then
-                    self.comboIndex=Preview.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
-                    payload.index=self.comboIndex;payload.playerOnGround=true
-                    play(prefix.."M1_"..self.comboIndex)
-                    later(.1,function()emit("M1Combo",payload)end)
-                elseif key=="Z"then
-                    if self.transformed then
-                        play("KitsuneZSpinMiss");emit("ZTransformed",payload);dash(payload.goalPos,payload.dashFor)
-                    else
-                        local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
-                        play("CharKitsuneZCharge");emit("ZCharge",{player=player,hrp=root,holding=hold})
-                        charge(key,held,.3,function()
-                            hold.Value=false;play("CharKitsuneZFire")
-                            payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),false)
-                            for index=1,3 do local shot=table.clone(payload);shot.index=index;emit("Z",shot)end
-                            later(1,function()hold:Destroy()end)
-                        end)
-                    end
-                elseif key=="X"then
-                    if self.transformed then
-                        play("KitsuneXForward")
-                        local model,proxy=makeProxy()
-                        emit("XTransformed",{player=player,ID=2,Character=model,LookCF=proxy.CFrame,Distance=36,Duration=.4})
-                        later(.45,function()
-                            if not landed then finishProxy(model);return end
-                            play("KitsuneXUpward")
-                            local origin=proxy.Position
-                            emit("XTransformed",{player=player,ID=3,Character=model,
-                                RiseCF=CFrame.lookAt(origin,origin+Vector3.yAxis,Vector3.zAxis),
-                                FallCF=CFrame.lookAt(origin+Vector3.yAxis*12,origin,Vector3.zAxis),
-                                RiseDistance=12,FallDistance=12,RiseDuration=.25,FallDuration=.35,
-                                Timestamp=workspace:GetServerTimeNow(),Grounded=true})
-                            later(.65,function()
-                                play("KitsuneXLand");emit("XTransformed",{player=player,ID=4,CFrame=proxy.CFrame})
-                                finishProxy(model)
-                            end)
-                        end)
-                    else
-                        play("CharKitsuneXFire1")
-                        local delta=payload.goalPos-payload.originPos
-                        local direction=delta.Unit
-                        local points={}
-                        for index=0,3 do
-                            local position=payload.originPos+direction*delta.Magnitude*index/3
-                                +root.CFrame.RightVector*(index==1 and 3 or index==2 and -3 or 0)
-                            points[#points+1]=CFrame.lookAt(position,position+direction)
-                        end
-                        emit("X",{player=player,ID=2,DashPoints=points,DurationPer=.12})
-                        later(.5,function()emit("X",{player=player,ID=3,CFrame=points[#points]})end)
-                    end
-                elseif key=="C"then
-                    local hold=Instance.new("BoolValue",self.tool);hold.Value=true;table.insert(self.holds,hold)
-                    play(prefix.."CCharge")
-                    emit("CCharge",{player=player,hrp=root,holding=hold,transformed=self.transformed==true,cSkill=true,mutated=false})
-                    charge(key,held,.4,function()
-                        payload=Preview.payload(player,root,Preview.aim(root.CFrame,player:GetMouse().Hit.Position,90,false),self.transformed==true)
-                        hold.Value=false;play(prefix.."CFire");emit("C",payload)
-                        later(1,function()hold:Destroy()end)
-                    end)
-                elseif key=="F"then
-                    play(self.transformed and "KitsuneFDash"or "CharKitsuneFLeap")
-                    emit(self.transformed and "FTransformed"or "F",payload)
-                    dash(payload.goalPos,payload.dashFor)
-                    later(.5,function()play(prefix.."FSlash")end)
-                end
-            end
-            if current()then
-                self.tool:SetAttribute("BloxCatalogLastLocalSkill",key)
-                self.tool:SetAttribute("BloxCatalogCombatError",nil)
-            end
-        end)
-        return true
-    end
-    function self:stopRender()
-        self.epoch+=1
-        self.charge=nil;self.busyUntil=0;table.clear(self.inputHeld)
-        for key,deadline in pairs(self.cooldowns)do if deadline==math.huge then self.cooldowns[key]=os.clock()+self.durations[key]end end
-        for _,hold in ipairs(self.holds)do hold.Value=false;hold:Destroy()end;table.clear(self.holds)
-        for thread in pairs(self.workers)do pcall(task.cancel,thread)end;table.clear(self.workers)
-        for model in pairs(self.proxies)do model:Destroy()end;table.clear(self.proxies);self.dashRoot=nil
-        self.transformed=false;self.activeTrack=nil;destroyRender()
-        restoreUI()
-    end
-    function self:detach()
-        self:stopRender();actions:UnbindAction(action)
-        for _,connection in ipairs(self.connections)do connection:Disconnect()end;table.clear(self.connections)
-        self.tool=nil;self.onStateChanged=nil;self.tailState=nil;self.meter=0;self.skin=nil
-    end
-    function self:attach(tool,metadata,skin)
-        self:detach();self.tool=tool;self.metadata=metadata;self.skin=skin;self.closed=false;self.busyUntil=0;self.meter=100;table.clear(self.cooldowns)
-        assert(tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("BloxCatalogOwned"),"Only local ability previews")
-        actions:BindActionAtPriority(action,function(_,state,key)
-            if not current()or input:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
-            if key.UserInputType==Enum.UserInputType.MouseButton1 then
-                local mouse=input:GetMouseLocation()
-                for _,gui in ipairs(player.PlayerGui:GetGuiObjectsAtPosition(mouse.X,mouse.Y))do
-                    if gui:IsA("GuiButton")or gui:IsA("TextBox")or gui.Active then return Enum.ContextActionResult.Pass end
-                end
-            end
-            local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
-            if state==Enum.UserInputState.Begin then self.inputHeld[name]=true;self:cast(name,true)
-            elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then self.inputHeld[name]=nil;self:releaseCharge(name)end
-            return Enum.ContextActionResult.Sink
-        end,false,10001,Enum.UserInputType.MouseButton1,Enum.KeyCode.Z,Enum.KeyCode.X,Enum.KeyCode.C,Enum.KeyCode.V,Enum.KeyCode.F)
-        table.insert(self.connections,tool.Unequipped:Connect(function()self:stopRender()end))
-        table.insert(self.connections,run.RenderStepped:Connect(function(dt)
-            local now=os.clock();self.meter=Preview.advanceMeter(self.meter,dt,self.transformed)
-            if not current()then self:updateTailState();restoreUI();return end
-            self:updateUI(now)
-            if not self.render then return end
-            local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
-            if not current()or not root then self:stopRender();return end
-            local source=self.transformed and self.render or sourceFor()
-            if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
-            local frame=Preview.displayFrame(character,source)
-            if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
-            frame=self.dashRoot and self.dashRoot.Parent and self.dashRoot.CFrame or frame
-            if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
-            else Preview.place(self.render,self.renderRoot,frame)end
-            hideSource()
-            if os.clock()>(self.activeUntil or 0)then
-                if self.transformed and self.meter<=0 then
-                    self.transformed=false;makeRender();emit("Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
-                end
-                if self.transformed then
-                    local moving=root.AssemblyLinearVelocity.Magnitude>2
-                    local name=moving and "KitsuneRun"or "KitsuneIdle"
-                    if self.idleName~=name then self.idleName=name;play(name,true)end
-                else self.activeTrack=nil;destroyRender()end
-            end
-        end))
-        tool:SetAttribute("BloxCatalogLocalCombat",true)
-    end
-    function self:close()self:detach();self.closed=true end
-    return self
-end
-return Preview
-
-end)()
 local CharacterStates = (function()
 local KitsuneSkin = KitsuneSkin
 local States={}
@@ -10761,12 +11288,16 @@ function States.new(player)
     function self:clearPermanent()
         if self.tailSync then self.tailSync:Disconnect();self.tailSync=nil end
         if self.combat then self.combat:detach()end
+        if self.magnetCombat then self.magnetCombat:detach()end
         if self.embers then self.embers:close();self.embers=nil end
         for _,item in ipairs(self.tails or {})do item:Destroy()end;self.tails=nil
         if self.skin then self.skin:close();self.skin=nil end
     end
     function self:permanent(name,tool,metadata)
         self:clearPermanent()
+        if name=="Magnet-Magnet"and tool and tool:GetAttribute("BloxCatalogSkinId")==1538 then
+            assert(self.magnetCombat,"Arcsteel preview unavailable"):attach(tool,metadata);return
+        end
         if name~="Kitsune-Kitsune"then return end
         if tool and tool:GetAttribute("BloxCatalogSkinId")==1046 then self.skin=KitsuneSkin.new(storage)end
         if self.combat and tool then self.combat:attach(tool,metadata,self.skin)end
@@ -10850,6 +11381,7 @@ local AvatarTitles = AvatarTitles
 local VisualWeapons = VisualWeapons
 local AvatarClones = AvatarClones
 local CharacterStates = CharacterStates
+local AvatarWearables = AvatarWearables
 local AvatarVisualizer={}
 function AvatarVisualizer.start(options)
 options=options or {}
@@ -12363,6 +12895,7 @@ local function createV8BodyDisplay(api)
         for _, connection in ipairs(body.connections) do connection:Disconnect() end
         if body.cloneDriver then body.cloneDriver:Destroy() end
         if body.r6Driver then body.r6Driver:Destroy() end
+        if body.worn then body.worn:close()end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
             pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
@@ -12481,6 +13014,7 @@ local function createV8BodyDisplay(api)
                 freeParts[#freeParts+1] = {part, rootRest:ToObjectSpace(part.CFrame)}
             end
         end
+        local wornAt=0
         local function sync(restPose)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
@@ -12514,7 +13048,7 @@ local function createV8BodyDisplay(api)
             local nativeClone = body.cloneDriver and body.cloneDriver:Step(cloneMotion)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
-                    and entry.real.Transform.Rotation or identity
+                    and entry.real.Transform or identity
                 if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
                     transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
                 elseif nativeClone and entry.joint:IsA("Motor6D") then
@@ -12551,7 +13085,12 @@ local function createV8BodyDisplay(api)
                 entry[1].CFrame = root.CFrame * entry[2]
             end
             if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
-                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                if cloneMotion then AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                else AvatarBody.plantPose(model,snapshot.character,realRoot.Position.Y-driverDistance)end
+            end
+            if body.worn then
+                if os.clock()-wornAt>.2 then body.worn:refresh();wornAt=os.clock()end
+                body.worn:sync()
             end
         end
         body.sync = sync
@@ -12583,6 +13122,7 @@ local function createV8BodyDisplay(api)
             end
         end
         model.Parent = camera
+        if game.GameId==994732206 then body.worn=AvatarWearables.new(snapshot.character,source,model,true,true);body.worn:refresh();body.worn:sync()end
         if rig == "R6" and api.createR6Driver then
             body.r6Driver = api.createR6Driver(model, snapshot.humanoid, snapshot.character, function()
                 return snapshot.bodyDisplay == body
@@ -12723,6 +13263,7 @@ local function createRoomBodyDisplay(api)
         for _, connection in ipairs(body.connections) do connection:Disconnect() end
         if body.cloneDriver then body.cloneDriver:Destroy() end
         if body.r6Driver then body.r6Driver:Destroy() end
+        if body.worn then body.worn:close()end
         body.model:Destroy()
         for _, entry in ipairs(body.saved) do
             pcall(function() entry[1].LocalTransparencyModifier = entry[2] end)
@@ -12851,6 +13392,7 @@ local function createRoomBodyDisplay(api)
                 freeParts[#freeParts+1] = {part, rootRest:ToObjectSpace(part.CFrame)}
             end
         end
+        local wornAt=0
         local function sync(restPose)
             local realRoot = snapshot.character:FindFirstChild("HumanoidRootPart")
             local humanoid = snapshot.humanoid
@@ -12882,7 +13424,7 @@ local function createRoomBodyDisplay(api)
             local nativeClone = body.cloneDriver and body.cloneDriver:Step(cloneMotion)
             for _, entry in ipairs(links) do
                 local transform = not restPose and not retargetR15 and entry.real
-                    and entry.real.Transform.Rotation or identity
+                    and entry.real.Transform or identity
                 if model:GetAttribute("BloxCatalogCombatPose")and entry.joint:IsA("Motor6D")then
                     transform=AvatarBody.combatTransform(entry.childName,entry.joint.Transform)
                 elseif nativeClone and entry.joint:IsA("Motor6D") then
@@ -12917,7 +13459,12 @@ local function createRoomBodyDisplay(api)
                 entry[1].CFrame = root.CFrame * entry[2]
             end
             if not restPose and humanoid.FloorMaterial~=api.Enum.Material.Air then
-                AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                if cloneMotion then AvatarBody.plant(model,realRoot.Position.Y-driverDistance)
+                else AvatarBody.plantPose(model,snapshot.character,realRoot.Position.Y-driverDistance)end
+            end
+            if body.worn then
+                if os.clock()-wornAt>.2 then body.worn:refresh();wornAt=os.clock()end
+                body.worn:sync()
             end
         end
         body.sync = sync
@@ -12961,6 +13508,7 @@ local function createRoomBodyDisplay(api)
             end
         end
         model.Parent = camera
+        if game.GameId==994732206 then body.worn=AvatarWearables.new(snapshot.character,source,model,true,true);body.worn:refresh();body.worn:sync()end
         disablePhysicalContacts()
         if rig == "R6" and api.createR6Driver then
             body.r6Driver = api.createR6Driver(model, snapshot.humanoid, snapshot.character, function()
@@ -13799,6 +14347,7 @@ local AvatarVisualizer = AvatarVisualizer
 local CharacterStates = CharacterStates
 local KitsunePreview = KitsunePreview
 local KitsuneSkin = KitsuneSkin
+local MagnetPreview = MagnetPreview
 local UI = {}
 
 function UI.start()
@@ -13876,8 +14425,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.53", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.53");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.57", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.57");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -13940,11 +14489,13 @@ function UI.start()
             or (item.physicalId and models[tostring(item.physicalId)]) or fruitModels.models[item.id]
     end
     state.previewStates=CharacterStates.new(player)
-    state.previewStates.combat=KitsunePreview.new(player,function()
+    local function sourceForBody()
         local snapshot=visualizer and visualizer.originalAppearance
         local weapon=visualizer and visualizer.Weapon and visualizer.Weapon.prepared
         return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model
-    end,tell)
+    end
+    state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
+    state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
     local abilities=NativeAbilities.new(state,player)
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
@@ -13955,10 +14506,10 @@ function UI.start()
         if item.category == "Fruits" or item.isPhysicalFruit then return fruitModels:load(item) end
     end, tell, function(item,tool) if showFruitMenu then showFruitMenu(item,tool) end end,abilities)
     state.removeEquipment = function(id) abilities:removeSkin(id);equipment:remove(id) end
-    local function applyKitsuneSkin(item)
-        local permanent=Catalog.byId["374"]
+    local function applyFruitSkin(item)
+        local permanent=assert(Catalog.permanentFor(item),"Missing skin Permanent")
         local ok,why=abilities:equip(permanent,nil,item)
-        tell(ok and "Galaxy Kitsune: M1 / Z X C V F · local preview"or "Galaxy: "..tostring(why))
+        tell(ok and item.name..": M1 / Z X C V F · local preview"or item.name..": "..tostring(why))
         render()
     end
     local function equip(item,unequip,variant)
@@ -14576,17 +15127,17 @@ function UI.start()
             local card = make("Frame", content, {Name = "Item_" .. item.id, LayoutOrder = index,
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
-            local galaxyPermanent=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
-            if flags.Icons then image(card, galaxyPermanent and KitsuneSkin.icon or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            local activeSkin=abilities:activeSkin(item)
+            if flags.Icons then image(card, activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", galaxyPermanent and "Permanent Galaxy Kitsune"or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
+            text(card, "Name", activeSkin and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
-                local galaxy=KitsuneSkin.supports(item)
-                local skinnedBase=item.id=="374"and abilities:skinEquipped(Catalog.byId["1042"])
+                local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)
+                local skinnedBase=activeSkin~=nil and activeSkin~=false
                 if galaxy then
                     card.Metadata.Text..=" • ×"..stock.count
-                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyKitsuneSkin(item)end)
+                    button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end

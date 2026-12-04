@@ -31,3 +31,7 @@ Bản cục bộ 12.52 thêm nút Skin cho Galaxy + Permanent Kitsune, ngoại h
 Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo sprite khi trang bị, giữ riêng icon trái physical. [Chi tiết](../docs/RELEASE-v12.53.md).
 
 Phiên bản GitHub hiện tại: **12.53**. Link `load.lua` ở trên tải bản này.
+
+Bản cục bộ 12.54 thêm Permanent Arcsteel Magnet, M1/skill local và ngắm bằng chuột. Robot tiếp đất được căn lại theo rig gốc. [Cách dùng, kiểm chứng và giới hạn](../docs/RELEASE-v12.54.md). Chưa phát hành lên GitHub.
+
+Bản 12.57 giữ khớp mesh/xương áo choàng, loại tag điều khiển trên bản copy và sửa độ nảy thân khi đi/chạy sau Apply. [Chi tiết](../docs/RELEASE-v12.57.md). Phiên bản GitHub: 12.57.

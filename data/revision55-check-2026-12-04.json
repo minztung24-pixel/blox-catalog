@@ -1,0 +1,57 @@
+{
+  "version": "12.55",
+  "date": "2026-12-04",
+  "published": false,
+  "pythonTestsPassed": 9,
+  "luauSuitesPassed": [
+    "NativeAbilities",
+    "KitsuneSkin",
+    "KitsunePreview",
+    "MagnetPreview"
+  ],
+  "finalRepeatedSuites": [
+    "MagnetPreview",
+    "KitsunePreview"
+  ],
+  "runtime": {
+    "complete": true,
+    "errors": [],
+    "normalJumpBoostEmitters": 78,
+    "normalQBoostEmitters": 78,
+    "vRise": 100,
+    "vLandingSeen": true,
+    "sourceMoved": 0.000030517578125
+  },
+  "locomotion": {
+    "motion": {
+      "Idle": {
+        "length": 1.6666666269302368,
+        "delta": 0.0391509011387825,
+        "clip": "rbxassetid://139171465456868"
+      },
+      "Run": {
+        "length": 0.8333333134651184,
+        "delta": 17.54723358154297,
+        "clip": "rbxassetid://90082491580875"
+      },
+      "Walk": {
+        "length": 1,
+        "delta": 10.410906791687012,
+        "clip": "rbxassetid://103877179627221"
+      }
+    },
+    "idleHeightDifference": 0.022308349609375
+  },
+  "interruptedV": {
+    "sourceMoved": 0,
+    "stages": [],
+    "errors": [],
+    "complete": true
+  },
+  "limits": [
+    "Local animation/VFX only",
+    "Not every avatar or slope tested",
+    "Separate charged move variants and continuous flight not implemented",
+    "Not published to GitHub"
+  ]
+}
