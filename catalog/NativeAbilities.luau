@@ -1,5 +1,6 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
+local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -11,6 +12,11 @@ end
 
 function NativeAbilities.supports(item)
     return item.category=="Skills"or item.category=="Permanent"or (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"
+end
+function NativeAbilities.previewSkin(tool,skin)
+    if tool:GetAttribute("BloxCatalogOwned")and tool:GetAttribute("BloxCatalogAbility")and tool:GetAttribute("ItemId")==1250
+        and tool:GetAttribute("BloxCatalogDarkBladeStage")==3 then return 1438 end
+    return skin
 end
 local slots={Skills=1,Permanent=2,Swords=3,Guns=4}
 local function realTool(player,metadata)
@@ -52,6 +58,8 @@ local function connect(player)
     local config=cached(storage:FindFirstChild("ItemConfig"))
     local service=cached(storage:FindFirstChild("ItemReplicationService"))
     local skills=cached(storage:FindFirstChild("FruitSkills"))
+    local imageUtil=cached(storage.Modules.Asset.ImageUtil)
+    local imageTarget=assert(imageUtil.getImageForToolInstance,"Native hotbar image resolver unavailable")
     local pg=player:FindFirstChildOfClass("PlayerGui")
     local main=pg and pg:FindFirstChild("Main")
     local ui=main and main:FindFirstChild("UIController")
@@ -70,6 +78,13 @@ local function connect(player)
         return original(gui,tool)
     end)
     assert(type(original)=="function","Native skill-data hook failed")
+    local imageOriginal
+    local hooked,imageError=pcall(function()
+        imageOriginal=hookfunction(imageTarget,function(tool,skin)
+            return imageOriginal(tool,not api.closed and api.data[tool]and NativeAbilities.previewSkin(tool,skin)or skin)
+        end)
+    end)
+    if not hooked then hookfunction(target,original);error(imageError)end
     local function rowFor(tool)
         local root=pg:FindFirstChild("Backpack")
         if not root then return nil end
@@ -141,16 +156,23 @@ local function connect(player)
         assert(tooltip and (weapon or skills[name]and skills[name][1]),"Native skill list unavailable: "..name)
         local id=moveset.Index.ItemId
         local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)
+        if id==1250 then
+            local streamed=pg:FindFirstChild("MovesetModules")
+            streamed=streamed and streamed:FindFirstChild(name)
+            streamed=streamed and streamed:FindFirstChild("LegacyDataAggregate")
+            if not combat and streamed then combat=cached(streamed)end
+            combat=DarkBladePreview.combat(combat)
+        end
         local validCombat=type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
             and type(combat.Cost)=="table"and type(combat.Cap)=="number"
         assert(weapon or validCombat,"Native combat data unavailable: "..name)
         local mastery=service:ReadItem(service.KEYS.MASTERY,id,nil)or 1
         assert(type(mastery)=="number"and mastery>=1 and mastery<=600 and mastery%1==0,"Invalid native mastery")
-        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon,dragonType=dragonType}
+        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon and id~=1250,dragonType=dragonType}
     end
     function api:close()
         if self.closed then return end
-        self.closed=true;hookfunction(target,original);table.clear(self.data)
+        self.closed=true;hookfunction(target,original);hookfunction(imageTarget,imageOriginal);table.clear(self.data)
     end
     return api
 end
@@ -239,6 +261,7 @@ function NativeAbilities.new(state,player,connector)
             end
             self.slots[slot]=nil
             if entry.item.category=="Permanent"and state.previewStates then state.previewStates:clearPermanent()end
+            if id=="1250"and state.previewStates and state.previewStates.swordCombat then state.previewStates.swordCombat:detach()end
             if entry.hotbarCleanup then entry.hotbarCleanup()end
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
@@ -292,7 +315,7 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
-            if (item.category=="Permanent"or row.unlockAll)and not metadata.hotbarOnly then
+            if (item.category=="Permanent"or item.id=="1250"or row.unlockAll)and not metadata.hotbarOnly then
                 metadata=table.clone(metadata)
                 metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
             end
@@ -313,6 +336,10 @@ function NativeAbilities.new(state,player,connector)
             tool.Name=metadata.name;tool.ToolTip=metadata.tooltip;tool.RequiresHandle=false
             tool.CanBeDropped=false;tool.Enabled=false;tool.ManualActivationOnly=true
             tool:SetAttribute("ItemId",metadata.id);tool:SetAttribute("BloxCatalogOwned",true);tool:SetAttribute("BloxCatalogAbility",true)
+            if item.id=="1250"then
+                assert(variant==nil or variant=="V1"or variant=="V3","Unknown Dark Blade variant")
+                tool:SetAttribute("BloxCatalogDarkBladeStage",variant=="V3"and 3 or 1)
+            end
             if metadata.hotbarOnly then tool:SetAttribute("BloxCatalogHotbarOnly",true)end
             if metadata.dragonType then tool:SetAttribute("DragonType",metadata.dragonType)end
             tool:SetAttribute("Level",metadata.mastery);tool:SetAttribute("Exp",metadata.exp)
@@ -337,6 +364,9 @@ function NativeAbilities.new(state,player,connector)
             local placed,why=api:place(tool,slot)
             assert(placed,why or "Native slot placement failed")
             if skin then entry.hotbarCleanup=KitsuneSkin.hotbar(assert(api:frame(tool),"Skin hotbar unavailable"),MagnetPreview.supports(skin)and MagnetPreview.icon or KitsuneSkin.icon)end
+            if item.id=="1250"and variant=="V3"then
+                tool:SetAttribute("BloxCatalogDisplayName","Dark Blade V3")
+            end
             humanoid:EquipTool(tool)
             assert(tool.Parent==character,"Ability preview did not equip")
             if state.native and state.native.equipPreview then
@@ -347,6 +377,9 @@ function NativeAbilities.new(state,player,connector)
                 local rendered,why=pcall(state.previewStates.permanent,state.previewStates,metadata.name,tool,metadata.combat)
                 if not rendered then tool:SetAttribute("BloxCatalogStateError",tostring(why))end
                 if skin then assert(rendered,why)end
+            end
+            if item.id=="1250"then
+                assert(state.previewStates and state.previewStates.swordCombat,"Dark Blade preview unavailable"):attach(tool,metadata.combat,entry.originals)
             end
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end

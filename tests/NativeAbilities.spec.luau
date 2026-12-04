@@ -10,13 +10,16 @@ return function(Abilities)
     local backpack=player:FindFirstChildOfClass("Backpack")
     local state={items={}}
     local shown
-    state.previewStates={permanent=function(_,name)shown=name end,clearPermanent=function()shown=nil end}
+    local swordAttached,swordDetached
+    state.previewStates={permanent=function(_,name)shown=name end,clearPermanent=function()shown=nil end,
+        swordCombat={attach=function(_,tool,metadata)swordAttached={tool=tool,metadata=metadata}end,detach=function()swordDetached=true end}}
     local original=Instance.new("Tool",backpack);original.Name="Real melee";original.ToolTip="Melee";original.RequiresHandle=false
     local fruit=Instance.new("Tool",backpack);fruit.Name="Real fruit";fruit.ToolTip="Blox Fruit";fruit.RequiresHandle=false
     local calls,closed={},0
     local data={Lvl={Z=1},Cost={Z=10},Cooldown={Z=5},Cap=100}
     local api={data={}}
     function api:resolve(item,variant)
+        if item.id=="1250"then return {id=1250,name="Dark Blade",tooltip="Sword",mastery=1,exp=0,combat={Lvl={Z=1,X=50},Cooldown={Z=6,X=10},Cost={},Cap=600}}end
         local fallback=Abilities.hotbarFallback(item)
         if fallback then return fallback end
         if item.id=="missing"then error("Native moveset data unavailable")end
@@ -85,6 +88,16 @@ return function(Abilities)
             assert(state.items[case.id].tool:GetAttribute("BloxCatalogHotbarOnly"),"Missing models must remain explicit")
             assert(binding:remove(case.id))
         end
+        local sword={id="1250",name="Dark Blade",category="Swords"}
+        state.items[sword.id]={item=sword,count=1}
+        assert(binding:equip(sword))
+        assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==600 and calls[#calls].slot==3,"Dark Blade attaches only the owned local proxy, with both skills unlocked in slot 3")
+        assert(binding:equip(sword,"V3")and state.items[sword.id].tool:GetAttribute("BloxCatalogDarkBladeStage")==3,"V3 survives replacement of the local sword proxy")
+        assert(Abilities.previewSkin(state.items[sword.id].tool,1437)==1438,"Owned V3 previews request the native Slayer skin from the game's image resolver")
+        local genuine=Instance.new("Tool");genuine:SetAttribute("ItemId",1250);genuine:SetAttribute("BloxCatalogDarkBladeStage",3)
+        assert(Abilities.previewSkin(genuine,1437)==1437,"Never replace the image for a genuine Tool")
+        genuine:Destroy()
+        assert(binding:remove(sword.id)and swordDetached,"Removing Dark Blade stops its input and visuals")
         local dragon={id="399",name="Permanent Dragon",category="Permanent"}
         state.items[dragon.id]={item=dragon,count=1}
         for _,variant in ipairs({"East","West"})do

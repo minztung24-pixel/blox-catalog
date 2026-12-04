@@ -1,5 +1,5 @@
 local Wearables={}
-local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true}
+local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true,WingV2=true}
 function Wearables.isRaceAccessory(item)return races[item.Name]==true end
 function Wearables.isFruitTool(item)
     return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
@@ -20,6 +20,16 @@ local aliases={UpperTorso="Torso",LowerTorso="Torso",LeftHand="Left Arm",RightHa
     LeftUpperArm="Left Arm",LeftLowerArm="Left Arm",RightUpperArm="Right Arm",RightLowerArm="Right Arm",
     LeftUpperLeg="Left Leg",LeftLowerLeg="Left Leg",LeftFoot="Left Leg",
     RightUpperLeg="Right Leg",RightLowerLeg="Right Leg",RightFoot="Right Leg"}
+function Wearables.auraBody(part,character)
+    if not part:IsA("BasePart")then return end
+    local name=part.Name:match("^(.*)_BusoLayer[12]$")
+    local body=name and bodyNames[name]and character:FindFirstChild(name)
+    if not body then return end
+    if part:IsDescendantOf(character)then return body end
+    for _,joint in ipairs(part:GetChildren())do
+        if joint:IsA("JointInstance")and (joint.Part0==body or joint.Part1==body)then return body end
+    end
+end
 local function copy(source)
     local flags={}
     local all=source:GetDescendants();table.insert(all,source)
@@ -69,7 +79,7 @@ local function jointOffset(path)
     end
     return jointOffset(path.parent)*(path.forward and step or step:Inverse())
 end
-function Wearables.new(character,source,target,gameOnly,hideSource)
+function Wearables.new(character,source,target,gameOnly,hideSource,auraOnly)
     local self={entries={}}
     local folder=Instance.new("Folder",target);folder.Name="WornItems"
     local function restore(entry)
@@ -80,6 +90,16 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
     function self:refresh()
         if source==character then return end
         local attached,queue,edges,paths={},{},{},{}
+        local roots=auraOnly and {}or character:GetChildren()
+        local auraBodies={}
+        local candidates=character:GetDescendants()
+        local world=workspace:FindFirstChild("_WorldOrigin")
+        if world then for _,part in ipairs(world:GetChildren())do table.insert(candidates,part)end end
+        for _,part in ipairs(candidates)do
+            if not auraOnly and Wearables.isRaceAccessory(part)and part.Parent~=character then table.insert(roots,part)end
+            local body=Wearables.auraBody(part,character)
+            if body then auraBodies[part]=body;table.insert(roots,part);attached[part]=body end
+        end
         for _,v in ipairs(character:GetChildren())do
             if v:IsA("BasePart")and bodyNames[v.Name]then attached[v]=v;table.insert(queue,v)end
         end
@@ -106,7 +126,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
             end
         end
         local seen={}
-        for _,item in ipairs(character:GetChildren())do
+        for _,item in ipairs(roots)do
             if (item:IsA("Model")or item:IsA("Folder")or item:IsA("Accoutrement")or item:IsA("BasePart")and not bodyNames[item.Name])
                 and not item:FindFirstChildOfClass("Humanoid")and not Wearables.isFruitEffect(item)
                 and not(gameOnly and item:IsA("Accoutrement")and not Wearables.isRaceAccessory(item))then
@@ -123,10 +143,12 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
                     end
                     if changed then
                         if entry then restore(entry);entry.copy:Destroy()end
-                        entry={copy=copy(item),parts={},bones={},joints={},fx={},hidden={},stamp=stamp,sourceParts=parts}
+                        entry={copy=copy(item),parts={},bones={},joints={},meshes={},surfaces={},fx={},hidden={},stamp=stamp,sourceParts=parts}
                         local function match(a,b)
                             if a:IsA("BasePart")then table.insert(entry.parts,{source=a,copy=b})
                             elseif a:IsA("Bone")then table.insert(entry.bones,{source=a,copy=b})
+                            elseif a:IsA("SpecialMesh")then table.insert(entry.meshes,{source=a,copy=b})
+                            elseif a:IsA("SurfaceAppearance")then table.insert(entry.surfaces,{source=a,copy=b})
                             elseif a:IsA("JointInstance")or a:IsA("AnimationConstraint")then table.insert(entry.joints,{source=a,copy=b})
                             elseif a:IsA("ParticleEmitter")or a:IsA("Beam")or a:IsA("Trail")or a:IsA("Light")then table.insert(entry.fx,{source=a,copy=b})end
                             local buckets={}
@@ -142,6 +164,7 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
                     end
                     for _,pair in ipairs(entry.parts)do
                         pair.body=attached[pair.source]or anchor
+                        pair.aura=auraBodies[item]~=nil
                         pair.path=paths[pair.source]
                         pair.target=target:FindFirstChild(pair.body.Name)or target:FindFirstChild(aliases[pair.body.Name]or "")
                     end
@@ -152,11 +175,12 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
     end
     function self:sync()
         local head=target:FindFirstChild("Head")
-        local hidden=hideSource and head and head.LocalTransparencyModifier>=.99
-        for _,entry in pairs(self.entries)do
+        local bodyHidden=hideSource and head and head.LocalTransparencyModifier>=.99
+        for item,entry in pairs(self.entries)do
+            local hidden=bodyHidden or item:GetAttribute("BloxCatalogVisualHidden")==true
             for _,pair in ipairs(entry.parts)do
                 if pair.source.Parent and pair.target and pair.target.Parent and pair.copy.Parent then
-                    local offset=hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
+                    local offset=not pair.aura and hideSource and pair.path and jointOffset(pair.path)or pair.body.CFrame:ToObjectSpace(pair.source.CFrame)
                     pair.copy.CFrame=pair.target.CFrame*offset
                     pair.copy.Transparency=pair.source.Transparency
                     pair.copy.Color=pair.source.Color;pair.copy.Size=pair.source.Size;pair.copy.Material=pair.source.Material
@@ -167,6 +191,10 @@ function Wearables.new(character,source,target,gameOnly,hideSource)
                 end
             end
             for _,pair in ipairs(entry.bones)do if pair.source.Parent and pair.copy.Parent then pair.copy.Transform=pair.source.Transform end end
+            for _,pair in ipairs(entry.meshes)do if pair.source.Parent and pair.copy.Parent then
+                pair.copy.Scale=pair.source.Scale;pair.copy.Offset=pair.source.Offset;pair.copy.VertexColor=pair.source.VertexColor
+            end end
+            for _,pair in ipairs(entry.surfaces)do if pair.source.Parent and pair.copy.Parent then pair.copy.Color=pair.source.Color end end
             for _,pair in ipairs(entry.joints)do if pair.source.Parent and pair.copy.Parent then
                 pair.copy.C0=pair.source.C0;pair.copy.C1=pair.source.C1
                 if pair.source:IsA("Motor6D")or pair.source:IsA("AnimationConstraint")then pair.copy.Transform=pair.source.Transform end

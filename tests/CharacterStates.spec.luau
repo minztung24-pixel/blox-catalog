@@ -19,7 +19,30 @@ return function(States)
     weld.Part0=head;weld.Part1=handle
     body,c0,c1=States.attachment(weld,character)
     assert(body=="Head"and c0==weld.C0 and c1==weld.C1)
-    assert(States.isRaceAccessory(accessory));character:Destroy()
+    assert(States.isRaceAccessory(accessory))
+    handle.Size=Vector3.new(2,3,4)
+    local hat=Instance.new("Attachment",handle);hat.Name="HatAttachment";hat.Position=Vector3.new(0,-.4,-.3)
+    local anchor=Instance.new("Attachment",head);anchor.Name="HatAttachment";anchor.CFrame=CFrame.new(0,.5,0)
+    local hat0,hat1=States.hornAttachment(accessory,head,.5)
+    assert(handle.Size==Vector3.new(1,1.5,2)and hat0==anchor.CFrame and (hat1.Position-Vector3.new(0,-.2,-.15)).Magnitude<.0001,"Horn dimensions and their attachment scale together, using the target head's own hat anchor")
+    assert(#States.dracoColors==2 and States.dracoColors[1].id=="Black"and States.dracoColors[2].id=="Green")
+    weld.Part0=nil
+    local restored=assert(States.savedDracoEntry(accessory))
+    assert(restored.body=="Head"and restored.handle=="Handle"and restored.c0==weld.C0 and restored.c1==weld.C1,"Recover a saved horn attachment after attributes and the external body reference were omitted")
+    local wing=Instance.new("Model");wing.Name="WingV2"
+    local wingRoot=Instance.new("Part",wing);wingRoot.Name="RootPart"
+    local wingWeld=Instance.new("Weld",wingRoot);wingWeld.Part1=wingRoot;wingWeld.C1=CFrame.new(0,-.8,-.8)
+    local savedWing=assert(States.savedDracoEntry(wing,{version=4}))
+    assert(savedWing.body=="UpperTorso"and savedWing.handle=="RootPart"and savedWing.c1==wingWeld.C1 and savedWing.version==4,"Use the saved wing root rather than requiring an accessory Handle")
+    wingWeld:Destroy();assert(not States.savedDracoEntry(wing),"Reject saved geometry without a recoverable attachment")
+    assert(States.savedDracoEntry(wing,{body="UpperTorso",handle="RootPart",c0={CFrame.identity:GetComponents()},c1={CFrame.new(0,-.8,-.8):GetComponents()}}),"JSON attachment metadata restores captures without attributes or welds")
+    assert(not States.savedDracoEntry(wing,{body="Head",handle="RootPart",c0={},c1={}}),"Reject mismatched saved attachment metadata")
+    wing:Destroy();character:Destroy()
+    local colored=Instance.new("Model");local plate=Instance.new("MeshPart",colored);plate.Name="Cube.007"
+    local surface=Instance.new("SurfaceAppearance",plate)
+    States.colorDraco(colored,{["Cube.007"]={Properties={Color=Color3.fromRGB(163,162,165)},Children={SurfaceAppearance={Properties={Color=Color3.fromRGB(234,205,90)}}}}})
+    assert(plate.Color~=surface.Color and surface.Color==Color3.fromRGB(234,205,90),"Restore the gold surface tint rather than recoloring the gray base mesh")
+    colored:Destroy()
     local world=Instance.new("Folder")
     local original=Instance.new("Folder",world)
     local root=Instance.new("Part")
@@ -74,6 +97,23 @@ return function(States)
             controller:selectRace("Human")
             assert(race.Value=="Human"and controller.stateSlots[6].Name=="Last Resort","Race in native Items/Build and the selected hotbar ability follow the body")
             assert(tool.Parent==controller.stateStash,"Keep a different genuine race ability safely stashed during preview")
+            local oldRace=Instance.new("Accessory",player.Character);oldRace.Name="FishmanAccessory"
+            local fin=Instance.new("Part",oldRace);fin.Name="Handle"
+            controller:restoreRace(true);controller:selectRace("Human")
+            assert(oldRace:GetAttribute("BloxCatalogVisualHidden")==true and fin.LocalTransparencyModifier==1,"A selected race suppresses the old race for both native and applied-body rendering")
+            controller:restoreRace(true)
+            assert(oldRace:GetAttribute("BloxCatalogVisualHidden")==nil and fin.LocalTransparencyModifier==0,"Restore the real race after preview")
+            oldRace:Destroy()
+            controller:selectRace("Human")
+            local lateWing=Instance.new("Model",player.Character.Head);lateWing.Name="WingV2"
+            local lateRoot=Instance.new("Part",lateWing);lateRoot.Name="RootPart"
+            local deadline=os.clock()+1
+            repeat task.wait()until lateRoot.LocalTransparencyModifier==1 or os.clock()>deadline
+            assert(lateWing:GetAttribute("BloxCatalogVisualHidden")==true and lateRoot.LocalTransparencyModifier==1,"Suppress native wings created after selecting a race, including children added later")
+            controller:restoreRace(true)
+            assert(lateWing.Parent==player.Character.Head and lateWing:GetAttribute("BloxCatalogVisualHidden")==nil and lateRoot.LocalTransparencyModifier==0,"Restore preserves genuine nested wings and their prior visibility")
+            assert(not pcall(controller.setDracoColor,controller,"Red"),"Only the two requested Draco palettes are selectable")
+            lateWing:Destroy()
             local tail=Instance.new("Model",player.Character);tail.Name="KitsuneTail1"
             controller:permanent("Kitsune-Kitsune");controller:clearPermanent()
             assert(tail.Parent==player.Character and not tail:GetAttribute("BloxCatalogOwned"),"A real partial Kitsune state must never become Catalog-owned or be removed")

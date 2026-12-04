@@ -63,6 +63,12 @@ return function(Equipment)
         assert(not sword.Enabled and sword.ManualActivationOnly,"Cosmetic weapons must not activate")
         sword:Destroy()
         assert(Equipment.clone(nil, {id = "1", name = "Missing", category = "Fruits"}) == nil, "An icon must not be passed off as a model")
+        local character=Instance.new("Model",root);Instance.new("Humanoid",character)
+        local forwarded
+        local controller=Equipment.new({items={}}, {Character=character,FindFirstChildOfClass=function()return root end},function()end,function()end,nil,
+            {equip=function(_,item,variant)forwarded=variant;return item.id=="1250"end,close=function()end})
+        assert(controller:equip({id="1250",name="Dark Blade",category="Swords",idType="Moveset"},"V3")and forwarded=="V3","Equipment must forward sword variants to the ability renderer")
+        controller:close(true)
     end)
     root:Destroy()
     assert(ok, err)

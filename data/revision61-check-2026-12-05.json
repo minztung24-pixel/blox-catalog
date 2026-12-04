@@ -1,0 +1,381 @@
+{
+  "version": "12.61",
+  "date": "2026-12-05",
+  "published": false,
+  "clientSha256": "83277d64c0ce47c0a1b97b3cf5e8cc22dcf46b0b5544b2ee2b0c6952663ebcf6",
+  "walking": {
+    "before": [
+      {
+        "maxPositionError": 1.0460315942764282,
+        "label": "native",
+        "movingFrames": 28,
+        "maxAngleError": 11.46643645560713,
+        "frames": 122
+      },
+      {
+        "maxPositionError": 0,
+        "label": "applied",
+        "movingFrames": 26,
+        "maxAngleError": 0.0484566426433015,
+        "frames": 122
+      }
+    ],
+    "after": [
+      {
+        "maxPositionError": 0,
+        "label": "native",
+        "movingFrames": 28,
+        "maxAngleError": 0.03426402009603798,
+        "frames": 122
+      },
+      {
+        "maxPositionError": 0,
+        "label": "applied",
+        "movingFrames": 28,
+        "maxAngleError": 0.05595291190411356,
+        "frames": 123
+      }
+    ],
+    "fix": "Final render alignment after character updates",
+    "shape": "Dark Blade native wrapped model; image-calibrated stowed offset retained"
+  },
+  "combat": {
+    "combos": [
+      {
+        "attacks": [
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 1,
+            "animation": "rbxassetid://10445052532"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 2,
+            "animation": "rbxassetid://10445053449"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 3,
+            "animation": "rbxassetid://10445054431"
+          },
+          {
+            "speed": 1,
+            "duration": 0.7199999809265137,
+            "index": 4,
+            "animation": "rbxassetid://10445055507"
+          }
+        ],
+        "stage": 1,
+        "label": "applied"
+      },
+      {
+        "attacks": [
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 1,
+            "animation": "rbxassetid://10445052532"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 2,
+            "animation": "rbxassetid://10445053449"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 3,
+            "animation": "rbxassetid://10445054431"
+          },
+          {
+            "speed": 1,
+            "duration": 0.7199999809265137,
+            "index": 4,
+            "animation": "rbxassetid://10445055507"
+          }
+        ],
+        "stage": 3,
+        "label": "applied"
+      },
+      {
+        "attacks": [
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 1,
+            "animation": "rbxassetid://10445052532"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 2,
+            "animation": "rbxassetid://10445053449"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 3,
+            "animation": "rbxassetid://10445054431"
+          },
+          {
+            "speed": 1,
+            "duration": 0.7199999809265137,
+            "index": 4,
+            "animation": "rbxassetid://10445055507"
+          }
+        ],
+        "stage": 1,
+        "label": "native"
+      },
+      {
+        "attacks": [
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 1,
+            "animation": "rbxassetid://10445052532"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 2,
+            "animation": "rbxassetid://10445053449"
+          },
+          {
+            "speed": 1,
+            "duration": 0.2933333396911621,
+            "index": 3,
+            "animation": "rbxassetid://10445054431"
+          },
+          {
+            "speed": 1,
+            "duration": 0.7199999809265137,
+            "index": 4,
+            "animation": "rbxassetid://10445055507"
+          }
+        ],
+        "stage": 3,
+        "label": "native"
+      }
+    ],
+    "zDash": {
+      "hasProxy": false,
+      "distance": 6.549106121063232
+    },
+    "errors": [],
+    "effects": [
+      {
+        "stage": 3,
+        "path": "WeaponReworks.DarkBladeDash"
+      },
+      {
+        "ahead": 0,
+        "path": "Yoru2.SphereSlicesV3",
+        "stage": 3,
+        "distance": 6.668886661529541
+      },
+      {
+        "stage": 3,
+        "path": "WeaponReworks.DarkBladeHeld"
+      },
+      {
+        "straight": 1.0000001192092896,
+        "path": "Yoru2.InitialSlash",
+        "stage": 3,
+        "special": true
+      },
+      {
+        "straight": 1.0000001192092896,
+        "path": "Yoru2.SlashV3",
+        "stage": 3,
+        "special": true
+      }
+    ],
+    "detachCallbacks": 0,
+    "complete": true
+  },
+  "haki": {
+    "nativeBodyVisible": true,
+    "phases": [
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "applied-V1",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": true
+      },
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "applied-V3",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": true
+      },
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "native-V1",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": false
+      },
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "native-V3",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": false
+      }
+    ],
+    "complete": true
+  },
+  "input": {
+    "mouseM1": true,
+    "keyboardZObserved": true,
+    "keyboardXObserved": true,
+    "lastSkillObserved": "X",
+    "userConfirmation": "Z and X both work, confirmed by user"
+  },
+  "client": {
+    "complete": true,
+    "errors": [],
+    "stages": [
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "native",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "native",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "native",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "applied",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "applied",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "applied",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "V3",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "V3",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      }
+    ],
+    "m1Camera": {
+      "restored": true,
+      "following": true,
+      "combo": 4
+    },
+    "wrapVisible": true,
+    "visibleOtherSwords": 0,
+    "hotbar": {
+      "offset": [
+        153,
+        457
+      ],
+      "image": true,
+      "size": [
+        150,
+        150
+      ]
+    }
+  },
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    },
+    "python": {
+      "passed": 9
+    }
+  },
+  "limitations": [
+    "No native Dark Blade attachment dummy; stowed position calibrated to supplied image",
+    "Z/X maximum range and fallback cooldown tuning are local preview values; no verified server moveset",
+    "No damage remotes sent; GitHub remains 12.57",
+    "Final build additionally unbinds render callback in attach failure cleanup; successful runtime scenarios tested before that cleanup-only change"
+  ]
+}

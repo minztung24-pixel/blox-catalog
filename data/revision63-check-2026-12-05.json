@@ -1,0 +1,234 @@
+{
+  "version": "12.63",
+  "date": "2026-12-05",
+  "avatar": {
+    "ok": true,
+    "result": [
+      {
+        "visible": true,
+        "name": "fresh",
+        "height": 504,
+        "tabs": 5,
+        "pages": 5,
+        "username": true
+      },
+      {
+        "visible": true,
+        "name": "saved-collapsed",
+        "height": 504,
+        "tabs": 5,
+        "pages": 5,
+        "username": true
+      },
+      {
+        "visible": false,
+        "name": "standalone-collapsed",
+        "height": 44,
+        "tabs": 5,
+        "pages": 5,
+        "username": true
+      }
+    ]
+  },
+  "motion": {
+    "phases": [
+      {
+        "applied": false,
+        "held": true,
+        "label": "native held",
+        "rootLag": 0.002013235120102763,
+        "error": 0,
+        "frames": 156
+      },
+      {
+        "applied": false,
+        "held": false,
+        "label": "native stowed",
+        "rootLag": 0,
+        "error": 0,
+        "frames": 156
+      },
+      {
+        "applied": true,
+        "held": true,
+        "label": "applied held",
+        "rootLag": 0,
+        "error": 0,
+        "frames": 151
+      },
+      {
+        "applied": true,
+        "held": false,
+        "label": "applied stowed",
+        "rootLag": 0,
+        "error": 0,
+        "frames": 153
+      }
+    ],
+    "complete": true
+  },
+  "horns": {
+    "before": {
+      "expected": [
+        2.1547937393188477,
+        1.5154966115951538,
+        1.5134215354919434
+      ],
+      "size": [
+        2.1547937393188477,
+        1.5154966115951538,
+        1.5134215354919434
+      ]
+    },
+    "templates": [
+      {
+        "scale": 1.0189214944839478,
+        "version": 1,
+        "size": [
+          2.1645348072052,
+          1.5223476886749268,
+          1.5202631950378418
+        ]
+      }
+    ],
+    "applied": {
+      "expected": [
+        2.1547937393188477,
+        1.5154966115951538,
+        1.5134215354919434
+      ],
+      "size": [
+        2.1547937393188477,
+        1.5154966115951538,
+        1.5134215354919434
+      ]
+    },
+    "native": [
+      {
+        "scale": 7.340684413909912,
+        "size": [
+          15.594101905822754,
+          10.967552185058594,
+          10.952533721923828
+        ]
+      },
+      {
+        "scale": 1.0189214944839478,
+        "size": [
+          2.1645348072052,
+          1.5223476886749268,
+          1.5202631950378418
+        ]
+      }
+    ],
+    "complete": true
+  },
+  "race": {
+    "clear": {
+      "visuals": 0,
+      "selected": false,
+      "hidden": false,
+      "race": "Fishman"
+    },
+    "errors": [],
+    "complete": true,
+    "nativeColorVisible": 1,
+    "colors": [
+      {
+        "visible": 1,
+        "label": "applied",
+        "color": "Black",
+        "projected": true
+      },
+      {
+        "visible": 1,
+        "label": "applied",
+        "color": "Green",
+        "projected": true
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Black",
+        "projected": true
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Green",
+        "projected": true
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Black",
+        "projected": true
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Green",
+        "projected": true
+      }
+    ],
+    "original": {
+      "wings": 0,
+      "race": "Fishman"
+    },
+    "restore": {
+      "owned": 0,
+      "selected": false,
+      "nativeBodyVisible": true,
+      "race": "Fishman"
+    }
+  },
+  "tests": {
+    "python": {
+      "passed": 9
+    },
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    }
+  },
+  "clientSha256": "9dbc472c7ddaa32cbd18e7ea7bc6d1f583e3647005320a2ec59c0f88f6637133",
+  "limitations": [
+    "Fresh and collapsed settings checked in memory; no second physical computer was used.",
+    "Legacy horn captures without RaceScale retain their size until a native Draco source is scanned.",
+    "Dark Blade attachment fallback is based on reference images; exact native dummy and server moveset remain unavailable.",
+    "Local animation and VFX preview only."
+  ]
+}

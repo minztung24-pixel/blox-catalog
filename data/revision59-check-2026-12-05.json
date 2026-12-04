@@ -1,0 +1,211 @@
+{
+  "version": "12.59",
+  "date": "2026-12-05",
+  "published": false,
+  "clientSha256": "db36315cea87e83fdc591c82a9e871eaf953e8db3ff65c44000911caded31770",
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    },
+    "python": {
+      "passed": true,
+      "count": 9
+    }
+  },
+  "client": {
+    "poseReference": "Shark Saw",
+    "m1Camera": {
+      "restored": true,
+      "following": true,
+      "combo": 4
+    },
+    "errors": [],
+    "visibleOtherSwords": 0,
+    "complete": true,
+    "wrapVisible": true,
+    "stages": [
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "native",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "native",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "native",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "applied",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "applied",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "applied",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "V3",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "V3",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      }
+    ],
+    "holstered": true,
+    "m1Trails": [
+      {
+        "color": "0 1 1 1 0 1 1 1 1 0 ",
+        "name": "Trail",
+        "on": false
+      },
+      {
+        "color": "0 1 1 1 0 1 1 1 1 0 ",
+        "name": "TrailTop",
+        "on": false
+      }
+    ],
+    "nativePoseReady": false,
+    "hidden": 10,
+    "restored": [
+      {
+        "handle": "RootPart",
+        "version": 1,
+        "name": "WingV2",
+        "body": "UpperTorso"
+      },
+      {
+        "handle": "Handle",
+        "version": 1,
+        "name": "DracoAccessory",
+        "body": "Head"
+      }
+    ],
+    "haki": {
+      "native": false,
+      "active": false
+    },
+    "joints": 8,
+    "draco": {
+      "wing": true,
+      "gold": true,
+      "frameMatches": true,
+      "visibleOldRace": 0,
+      "horn": true
+    },
+    "m1TrailReady": true,
+    "nativeRace": "Fishman",
+    "hotbar": {
+      "offset": [
+        153,
+        457
+      ],
+      "image": true,
+      "size": [
+        150,
+        150
+      ]
+    }
+  },
+  "aura": {
+    "nativeBodyVisible": true,
+    "phases": [
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "applied",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": true
+      },
+      {
+        "positionError": 0,
+        "count": 8,
+        "label": "native",
+        "visibleOriginal": 0,
+        "remaining": 0,
+        "borrowed": false
+      }
+    ],
+    "complete": true
+  },
+  "visualCheck": {
+    "holstered": true,
+    "nativeWrap": true,
+    "diagonalAcrossBack": true,
+    "bodyVisible": true
+  },
+  "reference": "User-authorized Shark Saw holster pose; native Dark Blade sheath assets and animation",
+  "limits": [
+    "Not checked on every avatar rig.",
+    "Exact Dark Blade dummy was unavailable; holster placement uses the authorized Shark Saw reference."
+  ]
+}

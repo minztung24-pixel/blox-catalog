@@ -360,7 +360,7 @@ for index,entry in ipairs({{"avatar","AVATAR"},{"weapons","VŨ KHÍ"},{"effects"
     elseif id=="clone"or id=="states" then
         page.BorderSizePixel=0; page.ScrollBarThickness=4
         page.ScrollBarImageColor3=Color3.fromRGB(124,103,199)
-        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 710 or 820)
+        page.CanvasSize=UDim2.fromOffset(0,id=="states"and 804 or 820)
         page.ScrollingDirection=Enum.ScrollingDirection.Y
     end
     on(tab.MouseButton1Click,function()
@@ -392,7 +392,7 @@ if options.states then
     local addControls=makeButton(page,"Add các ô còn thiếu",0,72,340,32,theme.purple)
     local refresh=makeButton(page,"Quét lại",0,112,340,30,theme.card)
     local result=makeText(page,"",0,150,340,50,11,theme.muted);result.TextWrapped=true
-    local stateLabels,stateButtons={},{}
+    local stateLabels,stateButtons,colorButtons={},{},{}
     local function update()
         local keys={};for _,def in ipairs(controller:missing())do table.insert(keys,def.key)end
         suggestion.Text=#keys==0 and "Đã đủ T → J → E → R"or "Đề xuất Add: "..table.concat(keys," → ")
@@ -403,6 +403,9 @@ if options.states then
             label.Text=slot.." · "..names[index]
             local tool=controller.stateSlots[slot]
             stateButtons[index].Text=tool and tool.Parent and tool.Name==names[index]and "Đã thêm"or "Add"
+        end
+        for color,button in pairs(colorButtons)do
+            button.BackgroundColor3=controller.selected and controller.selected.name=="Draco"and controller.dracoColor==color and theme.purple or theme.card
         end
     end
     local function perform(callback)
@@ -417,10 +420,21 @@ if options.states then
         on(button.MouseButton1Click,function()perform(function()controller:selectRace(race.name);return "Tộc hiển thị: "..race.name end)end)
     end
     local restore=makeButton(page,"Khôi phục tộc gốc",172,357,166,32,theme.card)
+    restore.Name="RestoreRace"
     on(restore.MouseButton1Click,function()perform(function()controller:restoreRace();return "Đã khôi phục tộc gốc"end)end)
-    section(page,"TỰ ADD Ô HIỂN THỊ HOTBAR",416)
+    section(page,"MÀU CÁNH DRACO",407)
+    for index,color in ipairs(CharacterStates.dracoColors)do
+        local button=makeButton(page,color.name,(index-1)*172,437,166,32,theme.card)
+        button.Name="DracoColor_"..color.id;colorButtons[color.id]=button
+        on(button.MouseButton1Click,function()perform(function()
+            controller:setDracoColor(color.id)
+            if not controller.selected or controller.selected.name~="Draco"then controller:selectRace("Draco")end
+            return "Cánh Draco: "..color.name
+        end)end)
+    end
+    section(page,"TỰ ADD Ô HIỂN THỊ HOTBAR",510)
     for index,hint in ipairs({"Race V4","Kỹ năng tộc V3","10 triệu Bounty / Honor"})do
-        local y=446+(index-1)*57
+        local y=540+(index-1)*57
         stateLabels[index]=makeText(page,"",0,y,246,23,12,theme.text)
         makeText(page,hint,0,y+24,246,18,10,theme.muted)
         local button=makeButton(page,"Add",256,y,80,34,theme.purple);stateButtons[index]=button
@@ -428,8 +442,9 @@ if options.states then
             return controller:addState(index+4)and "Đã hiển thị ô "..(index+4)or "Ô này đã có"
         end)end)
     end
-    makeText(page,"Chỉ hiển thị; chọn tộc không tự Add các ô.",0,621,340,22,11,theme.muted)
-    local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,654,340,32,theme.card)
+    makeText(page,"Chỉ hiển thị; chọn tộc không tự Add các ô.",0,715,340,22,11,theme.muted)
+    local clear=makeButton(page,"Gỡ các ô và tộc đã thêm",0,748,340,32,theme.card)
+    clear.Name="ClearRaceStates"
     on(clear.MouseButton1Click,function()perform(function()controller:reset();return "Đã gỡ phần hiển thị đã thêm"end)end)
     on(tabs.states.MouseButton1Click,update);update()
 end
@@ -925,7 +940,7 @@ on(collapseButton.MouseButton1Click, function()
     collapseButton.Text = body.Visible and "-" or "+"
     settings.collapsed=not body.Visible; persistSettings()
 end)
-if settings.collapsed then
+if ownUI and settings.collapsed then
     body.Visible=false
     panel.Size=UDim2.fromOffset(360,44)
     collapseButton.Text="+"
@@ -1742,7 +1757,8 @@ local function createV8BodyDisplay(api)
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
                 -- Native race cosmetics follow Transparency; hide only the local body.
-                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                local base=part:GetAttribute("BloxCatalogBaseTransparency")
+                body.saved[#body.saved+1] = {part, type(base)=="number"and base or part.LocalTransparencyModifier}
                 part.LocalTransparencyModifier = 1
             end
         end
@@ -2116,7 +2132,8 @@ local function createRoomBodyDisplay(api)
         for _, part in ipairs(snapshot.character:GetChildren()) do
             if groups[part.Name] and part:IsA("BasePart") then
                 -- Native race cosmetics follow Transparency; hide only the local body.
-                body.saved[#body.saved+1] = {part, part.LocalTransparencyModifier}
+                local base=part:GetAttribute("BloxCatalogBaseTransparency")
+                body.saved[#body.saved+1] = {part, type(base)=="number"and base or part.LocalTransparencyModifier}
                 part.LocalTransparencyModifier = 1
             end
         end

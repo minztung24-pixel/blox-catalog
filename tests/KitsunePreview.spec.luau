@@ -21,7 +21,9 @@ return function(Preview)
     local flame=Instance.new("ParticleEmitter",handle);flame.Enabled=false
     local saved={};Preview.hideAppearance(appearance,saved,false)
     assert(torso.LocalTransparencyModifier==1 and handle.LocalTransparencyModifier==0 and trail.Enabled,"Human skill rendering keeps held gear")
+    assert(math.abs(torso:GetAttribute("BloxCatalogBaseTransparency")-.4)<.0001,"Apply must save the body's visibility before the combat preview hides it")
     Preview.restoreAppearance(saved)
+    assert(torso:GetAttribute("BloxCatalogBaseTransparency")==nil,"Closing combat clears its temporary visibility baseline")
     Preview.hideAppearance(appearance,saved,true);Preview.hideAppearance(appearance,saved,true)
     assert(torso.LocalTransparencyModifier==1 and handle.LocalTransparencyModifier==1 and not trail.Enabled,"Fox form hides the human body, held items and their FX")
     Preview.restoreAppearance(saved)
@@ -87,6 +89,18 @@ return function(Preview)
         local before=countBindings();local other=Preview.new(player,function()return player.Character end)
         other:attach(t,metadata);assert(countBindings()==before+1,"Separate previews need separate input bindings")
         other:close();assert(countBindings()==before,"Closing another preview cannot disable this one")
+        local source=Instance.new("Model")
+        local root=Instance.new("Part",source);root.Name="HumanoidRootPart";root.Transparency=1
+        Instance.new("Humanoid",source)
+        local oldRace=Instance.new("Model",source);oldRace.Name="FishmanAccessory";oldRace:SetAttribute("BloxCatalogVisualHidden",true)
+        local fin=Instance.new("Part",oldRace);fin.Name="Handle"
+        Instance.new("ParticleEmitter",fin)
+        local currentSource=source
+        local display=Preview.new(player,function()return currentSource end)
+        local visual=display:visual()
+        assert(visual.FishmanAccessory.Handle.LocalTransparencyModifier==1 and not visual.FishmanAccessory.Handle.ParticleEmitter.Enabled,"Combat copies cannot reveal a replaced race or its effects")
+        assert(display.renderSource==source,"Remember which appearance the combat clone was built from")
+        display:close();source:Destroy()
         local appearances=0
         actor.onStateChanged=function(tails,full)assert(tails==3 and full,"Skills preserve the user's full Kitsune appearance");appearances+=1 end
         actor:updateTailState();actor.meter=1;actor:updateTailState()

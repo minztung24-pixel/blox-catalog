@@ -1,0 +1,190 @@
+{
+  "version": "12.60",
+  "date": "2026-12-05",
+  "published": false,
+  "clientSha256": "f4850e6be08aaecf90b65cf1e90e3345679a18931afcf74c886a1f88466c04f7",
+  "changes": {
+    "holster": "Dark Blade native wrapped model with image-calibrated placement; Shark Saw dependency removed",
+    "face": "Native curved tip reversed around its long axis; checked from front and rear",
+    "movement": "Native BodyMover on local character; no render dash proxy or return teleport",
+    "effects": "Native Dark Blade M1 trails, Z sphere ahead, X straight core"
+  },
+  "client": {
+    "complete": true,
+    "errors": [],
+    "poseReference": "Dark Blade reference image",
+    "nativePoseReady": false,
+    "wrapVisible": true,
+    "visibleOtherSwords": 0,
+    "stages": [
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "native",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "native",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "native",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "applied",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "applied",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "applied",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "V3",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "V3",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      }
+    ],
+    "hotbar": {
+      "offset": [
+        153,
+        457
+      ],
+      "image": true,
+      "size": [
+        150,
+        150
+      ]
+    },
+    "m1Camera": {
+      "restored": true,
+      "following": true,
+      "combo": 4
+    },
+    "m1Movement": {
+      "distanceAtPush": 12.247839260273073,
+      "distanceAfter": 26.775016321805936,
+      "hasProxy": false
+    },
+    "draco": {
+      "wing": true,
+      "gold": true,
+      "frameMatches": true,
+      "visibleOldRace": 0,
+      "horn": true
+    }
+  },
+  "trajectory": {
+    "zDistance": 20.427932739257812,
+    "xCollinear": 1,
+    "xDistance": 11.945141792297363,
+    "zForward": true,
+    "payloads": [],
+    "positions": [
+      {
+        "error": 0,
+        "along": 0
+      },
+      {
+        "error": 0,
+        "along": 0
+      },
+      {
+        "error": 0,
+        "along": 0
+      },
+      {
+        "error": 0,
+        "along": 0
+      },
+      {
+        "error": 0.00011797727347584441,
+        "along": 6.291139125823975
+      }
+    ],
+    "complete": true
+  },
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    },
+    "python": {
+      "passed": 9
+    }
+  },
+  "limitations": [
+    "Exact native Dark Blade attachment dummy unavailable; placement is calibrated against supplied image",
+    "Other movement scripts can override native BodyMover; user disabled position holding before final M1 check",
+    "Local preview; no damage remotes; GitHub remains 12.57"
+  ]
+}

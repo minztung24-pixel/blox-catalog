@@ -514,7 +514,7 @@ function Equipment.new(state, player, getSource, notify, onFruitActivated, abili
             if not ok or existing.Parent ~= character then return false, tostring(message or "Existing Tool did not equip") end
             return true, nil, "existing"
         end
-        if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item)end
+        if abilities and (item.category=="Swords"or item.category=="Guns")and item.idType~="Tool"then return abilities:equip(item,variant)end
         if not row or row.count < 1 then return false, "Add the item first" end
         local tool = row.tool
         local created=false

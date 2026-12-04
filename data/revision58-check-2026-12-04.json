@@ -1,0 +1,220 @@
+{
+  "version": "12.58",
+  "date": "2026-12-04",
+  "status": "draft_missing_native_pose",
+  "objectiveComplete": false,
+  "published": false,
+  "clientSha256": "a8db583648730118d39aae99b03f7a26a6b5a04e3cf06af7b7cc6b241752ef8a",
+  "client": {
+    "haki": {
+      "native": false,
+      "active": false
+    },
+    "m1Camera": {
+      "restored": true,
+      "following": true,
+      "combo": 4
+    },
+    "errors": [],
+    "visibleOtherSwords": 0,
+    "complete": true,
+    "stages": [
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "native",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "native",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "native",
+        "animation": "NPC_Idle_darkblade",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "M1",
+        "label": "applied",
+        "animation": "rbxassetid://10445052532",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "applied",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "applied",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "Z",
+        "label": "V3",
+        "animation": "DarkBladeZ",
+        "rootDelta": 0,
+        "borrowed": true
+      },
+      {
+        "parts": 11,
+        "key": "X",
+        "label": "V3",
+        "animation": "DarkBladeX",
+        "rootDelta": 0,
+        "borrowed": true
+      }
+    ],
+    "holstered": false,
+    "m1Trails": [
+      {
+        "color": "0 1 1 1 0 1 1 1 1 0 ",
+        "name": "Trail",
+        "on": false
+      },
+      {
+        "color": "0 1 1 1 0 1 1 1 1 0 ",
+        "name": "TrailTop",
+        "on": false
+      }
+    ],
+    "nativePoseReady": false,
+    "restored": [
+      {
+        "handle": "RootPart",
+        "version": 1,
+        "name": "WingV2",
+        "body": "UpperTorso"
+      },
+      {
+        "handle": "Handle",
+        "version": 1,
+        "name": "DracoAccessory",
+        "body": "Head"
+      }
+    ],
+    "joints": 8,
+    "hidden": 10,
+    "draco": {
+      "wing": true,
+      "gold": true,
+      "frameMatches": true,
+      "visibleOldRace": 0,
+      "horn": true
+    },
+    "m1TrailReady": true,
+    "hotbar": {
+      "offset": [
+        153,
+        457
+      ],
+      "image": true,
+      "size": [
+        150,
+        150
+      ]
+    },
+    "nativeRace": "Fishman"
+  },
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    },
+    "python": {
+      "tests": 9,
+      "passed": true
+    }
+  },
+  "aura": {
+    "complete": true,
+    "samples": [
+      {
+        "before": false,
+        "active": true,
+        "color": "1, 1, 1",
+        "stage": 3,
+        "on": true
+      },
+      {
+        "before": true,
+        "active": false,
+        "color": "1, 1, 1",
+        "stage": 3,
+        "on": false
+      },
+      {
+        "before": false,
+        "active": true,
+        "color": "0.00392157, 0.00392157, 0.00392157",
+        "stage": 1,
+        "on": true
+      },
+      {
+        "before": true,
+        "active": false,
+        "color": "0.00392157, 0.00392157, 0.00392157",
+        "stage": 1,
+        "on": false
+      }
+    ],
+    "method": "Native Buso invocation; physical J key not established"
+  },
+  "limits": [
+    "Exact Dark Blade grip/holster dummy is not streamed.",
+    "View uses the body grip provisionally; holster is unavailable without native pose.",
+    "M1 visual fidelity has not been fully matched to real gameplay."
+  ],
+  "scope": "Local animation/VFX preview; no damage remotes."
+}

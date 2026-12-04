@@ -1,0 +1,173 @@
+{
+  "version": "12.62",
+  "date": "2026-12-05",
+  "published": false,
+  "clientSha256": "90e56a73ea3a0503e225a78c2b07a728ec9eca704a23501e5ed5a7bb4aafaccd",
+  "changes": {
+    "nativeNestedWingProjection": true,
+    "lateNativeRaceSuppression": true,
+    "palettes": [
+      "Black",
+      "Green"
+    ],
+    "surfaceTintSync": true,
+    "restoreRetainsGenuineModels": true
+  },
+  "client": {
+    "clear": {
+      "visuals": 0,
+      "selected": false,
+      "hidden": false,
+      "race": "Fishman"
+    },
+    "errors": [],
+    "complete": true,
+    "nativeColorVisible": 1,
+    "colors": [
+      {
+        "visible": 1,
+        "label": "applied",
+        "color": "Black",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      },
+      {
+        "visible": 1,
+        "label": "applied",
+        "color": "Green",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Black",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Green",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Black",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      },
+      {
+        "visible": 1,
+        "label": "repeat",
+        "color": "Green",
+        "projected": true,
+        "paths": [
+          "Workspace.Camera.BloxCatalogVisualBodyDisplay.WornItems.WingV2"
+        ]
+      }
+    ],
+    "original": {
+      "wings": 1,
+      "race": "Fishman"
+    },
+    "restore": {
+      "owned": 0,
+      "selected": false,
+      "nativeBodyVisible": true,
+      "race": "Fishman"
+    },
+    "lateWing": {
+      "hidden": true,
+      "visible": 1
+    }
+  },
+  "combined": {
+    "complete": true,
+    "phases": [
+      {
+        "visibleWings": 1,
+        "label": "Galaxy idle"
+      },
+      {
+        "visibleWings": 1,
+        "label": "Galaxy M1"
+      },
+      {
+        "visibleWings": 1,
+        "label": "Galaxy green"
+      },
+      {
+        "visibleWings": 1,
+        "label": "Dark Blade + Galaxy"
+      },
+      {
+        "visibleWings": 1,
+        "label": "Dark Blade M1 + Galaxy"
+      },
+      {
+        "visibleWings": 1,
+        "label": "Dark Blade V3 + Galaxy"
+      }
+    ]
+  },
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      }
+    },
+    "python": {
+      "passed": 9
+    }
+  },
+  "limitations": [
+    "Local display preview; no change to race ownership",
+    "Actual respawn and server changes not exercised",
+    "Native palette data and saved models are read locally and not packaged"
+  ]
+}

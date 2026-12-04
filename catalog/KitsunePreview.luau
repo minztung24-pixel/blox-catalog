@@ -35,13 +35,20 @@ function Preview.hideAppearance(model,saved,transformed)
             property,value="Enabled",false
         end
         if property then
-            if not saved[node]then saved[node]={property,node[property]}end
+            if not saved[node]then
+                local baseline=property=="LocalTransparencyModifier"and node:GetAttribute("BloxCatalogBaseTransparency")==nil
+                saved[node]={property,node[property],baseline}
+                if baseline then node:SetAttribute("BloxCatalogBaseTransparency",node[property])end
+            end
             node[property]=value
         end
     end
 end
 function Preview.restoreAppearance(saved)
-    for node,entry in pairs(saved)do if node.Parent then node[entry[1]]=entry[2]end end
+    for node,entry in pairs(saved)do if node.Parent then
+        node[entry[1]]=entry[2]
+        if entry[3]then node:SetAttribute("BloxCatalogBaseTransparency",nil)end
+    end end
     table.clear(saved)
 end
 function Preview.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%5+1 end
@@ -218,6 +225,7 @@ function Preview.new(player,sourceFor,notify,driver)
     end
     local function destroyRender()
         restoreHidden()
+        if self.auraDisplay then self.auraDisplay:close();self.auraDisplay=nil end
         if self.contactCleanup then self.contactCleanup();self.contactCleanup=nil end
         for _,entry in pairs(self.tracks)do pcall(entry.track.Destroy,entry.track);entry.animation:Destroy()end
         table.clear(self.tracks)
@@ -229,7 +237,7 @@ function Preview.new(player,sourceFor,notify,driver)
             else self.render:Destroy()end
             self.render=nil
         end
-        self.borrowed=nil;self.renderRoot=nil
+        self.borrowed=nil;self.renderRoot=nil;self.renderSource=nil
         self.animator=nil
     end
     local function hideSource()
@@ -253,6 +261,9 @@ function Preview.new(player,sourceFor,notify,driver)
             local flag=source.Archivable;source.Archivable=true
             model=source:Clone();source.Archivable=flag
             AvatarWearables.stripFruitEffects(model)
+            for _,part in ipairs(model:GetDescendants())do
+                if part:IsA("BasePart")and part.Name:match("_BusoLayer[12]$")then part:Destroy()end
+            end
         end
         if not self.borrowed then
         model.Name="BloxCatalogKitsuneCombatVisual";model:SetAttribute("BloxCatalogOwned",true)
@@ -270,6 +281,15 @@ function Preview.new(player,sourceFor,notify,driver)
                 node.Anchored=self.transformed or node==root;node.CanCollide=false;node.CanTouch=false;node.CanQuery=false
                 node.Massless=true;node.LocalTransparencyModifier=0
             end
+            local owner=node
+            while owner and owner~=model do
+                if owner:GetAttribute("BloxCatalogVisualHidden")==true then
+                    if node:IsA("BasePart")then node.LocalTransparencyModifier=1
+                    elseif node:IsA("ParticleEmitter")or node:IsA("Trail")or node:IsA("Beam")or node:IsA("Light")then node.Enabled=false end
+                    break
+                end
+                owner=owner.Parent
+            end
         end
         end
         local root=model:FindFirstChild("HumanoidRootPart")or model:FindFirstChild("RootPart")
@@ -283,7 +303,11 @@ function Preview.new(player,sourceFor,notify,driver)
             model.PrimaryPart=root;model.Parent=workspace.CurrentCamera
             for _,part in ipairs(model:GetDescendants())do if part:IsA("BasePart")then part.CanCollide=false end end
         end
-        self.render,self.renderRoot,self.animator=model,root,animator
+        self.render,self.renderRoot,self.animator,self.renderSource=model,root,animator,source
+        if not self.borrowed and not self.transformed then
+            self.auraDisplay=AvatarWearables.new(player.Character,nil,model,true,true,true)
+            self.auraDisplay:refresh();self.auraDisplay:sync();self.auraRefreshAt=os.clock()
+        end
         if self.transformed then
             model:SetAttribute("VisualFloorDistance",driver and driver.floorDistance or root.Position.Y-assert(AvatarBody.lowest(model),"Kitsune visual has no visible body"))
         end
@@ -323,8 +347,9 @@ function Preview.new(player,sourceFor,notify,driver)
         local entry=self.tracks[name]
         if not entry then
             local source=storage.Storage.Anims:FindFirstChild(name,true)
-            assert(source and source:IsA("Animation"),"Missing native animation "..name)
-            local animation=source:Clone()
+            assert(name:match("^rbxassetid://%d+$")or source and source:IsA("Animation"),"Missing native animation "..name)
+            local animation=source and source:IsA("Animation")and source:Clone()or Instance.new("Animation")
+            if name:match("^rbxassetid://%d+$")then animation.AnimationId=name end
             local track=self.animator:LoadAnimation(animation)
             entry={animation=animation,track=track};self.tracks[name]=entry
         end
@@ -525,6 +550,7 @@ function Preview.new(player,sourceFor,notify,driver)
                 end
             end
             local name=key.UserInputType==Enum.UserInputType.MouseButton1 and "M1"or key.KeyCode.Name
+            if driver and driver.keys and not driver.keys[name]then return Enum.ContextActionResult.Pass end
             if state==Enum.UserInputState.Begin then self.inputHeld[name]=true;self:cast(name,true)
             elseif state==Enum.UserInputState.End or state==Enum.UserInputState.Cancel then self.inputHeld[name]=nil;self:releaseCharge(name)end
             return Enum.ContextActionResult.Sink
@@ -544,6 +570,7 @@ function Preview.new(player,sourceFor,notify,driver)
                 self:aimAt(player:GetMouse().Hit.Position,self.aimRange or 90,self.aimPlanar)
             end
             local source=self.transformed and self.render or sourceFor()
+            if not self.transformed and source~=self.renderSource then self:stopRender();return end
             if self.borrowed and (not self.render.Parent or source~=self.render)then self:stopRender();return end
             local frame=Preview.displayFrame(character,source)
             if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
@@ -552,6 +579,10 @@ function Preview.new(player,sourceFor,notify,driver)
             if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)
             else Preview.place(self.render,self.renderRoot,frame)end
             hideSource()
+            if self.auraDisplay then
+                if now-(self.auraRefreshAt or 0)>.1 then self.auraDisplay:refresh();self.auraRefreshAt=now end
+                self.auraDisplay:sync()
+            end
             if driver then driver:update(self,dt)end
             if os.clock()>(self.activeUntil or 0)then
                 if self.transformed and self.meter<=0 then

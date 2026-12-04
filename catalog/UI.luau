@@ -17,6 +17,7 @@ local CharacterStates = require(script.Parent.CharacterStates)
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
+local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local UI = {}
 
 function UI.start()
@@ -94,8 +95,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.57", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.57");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.63", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.63");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -165,6 +166,20 @@ function UI.start()
     end
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
+    state.previewStates.swordCombat=DarkBladePreview.new(player,sourceForBody,function()
+        local cache=playerGui:FindFirstChild("PreviewWeaponAssetCache")
+        if not cache or not cache:FindFirstChild("Dark Blade")then
+            -- The game's View request streams a display model; it does not equip or purchase the weapon.
+            require(game.ReplicatedStorage.Modules.Net):RemoteEvent("PrepareWeaponPreviewModel"):FireServer("Dark Blade")
+            cache=cache or playerGui:WaitForChild("PreviewWeaponAssetCache",5)
+            assert(cache and cache:WaitForChild("Dark Blade",5),"Game chưa tải mẫu xem Dark Blade")
+        end
+        return cache["Dark Blade"]
+    end,tell,function()
+        local snapshot=visualizer and visualizer.originalAppearance
+        local body=snapshot and snapshot.bodyDisplay
+        if body and body.sync then body.sync()end
+    end)
     local abilities=NativeAbilities.new(state,player)
     state.previewStates.placeTool=function(tool,slot)abilities:placeStateTool(tool,slot)end
     state.previewStates.snapshotSlots=function()abilities:snapshotStatePositions()end
@@ -797,9 +812,10 @@ function UI.start()
                 BackgroundColor3 = available and colors.available or colors.surface, BorderSizePixel = 0})
             card:SetAttribute("ItemId", item.id); round(card, false)
             local activeSkin=abilities:activeSkin(item)
-            if flags.Icons then image(card, activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
+            local darkV3=item.id=="1250"and stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")==3
+            if flags.Icons then image(card, darkV3 and DarkBladePreview.icon()or activeSkin and (MagnetPreview.supports(activeSkin)and MagnetPreview.icon or KitsuneSkin.icon)or item, UDim2.fromOffset(8, 8), UDim2.fromOffset(58, 58)) end
             local left = flags.Icons and 74 or 10
-            text(card, "Name", activeSkin and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
+            text(card, "Name", stock and stock.tool and stock.tool:GetAttribute("BloxCatalogDisplayName")or item.title ~= "" and item.title or item.name, UDim2.fromOffset(left, 6), UDim2.new(1, -left - 8, 0, 50), 13)
             text(card, "Metadata", item.rarity .. " • " .. item.id..(genuinePermanent and " • Real unlocked"or item.category=="Permanent"and " • Local copies"or ""), UDim2.fromOffset(10, 64), UDim2.new(1, -20, 0, 16), 10, true)
             if tab == "Added" then
                 local galaxy=KitsuneSkin.supports(item)or MagnetPreview.supports(item)
@@ -807,6 +823,9 @@ function UI.start()
                 if galaxy then
                     card.Metadata.Text..=" • ×"..stock.count
                     button(card,"Skin",abilities:skinEquipped(item)and "On"or "Skin",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()applyFruitSkin(item)end)
+                elseif item.id=="1250"then
+                    local stage=stock.tool and stock.tool:GetAttribute("BloxCatalogDarkBladeStage")or 1
+                    button(card,"Variant",stage==3 and "V1"or "V3",UDim2.fromOffset(8,84),UDim2.new(1,-184,0,42),function()equip(item,false,stage==3 and "V1"or "V3")end)
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end
