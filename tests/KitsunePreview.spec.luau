@@ -1,4 +1,8 @@
 return function(Preview)
+    local actor={transformed=false,cooldowns={V=9},busyUntil=8}
+    assert(not pcall(Preview.transform,actor,function()error("missing rig")end))
+    assert(not actor.transformed and actor.cooldowns.V==0 and actor.busyUntil==0,"A failed V must remain retryable without leaving the player transformed")
+    Preview.transform(actor,function()end);assert(actor.transformed)
     local contactModel=Instance.new("Model");local torso=Instance.new("Part",contactModel)
     local humanoid=Instance.new("Humanoid",contactModel)
     local contacts=Preview.noContacts(contactModel)

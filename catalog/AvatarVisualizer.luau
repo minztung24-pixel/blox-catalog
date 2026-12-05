@@ -2582,6 +2582,8 @@ local function cloneAccessory(source, sourceModel, character)
 end
 
 local function applyCosmetics(sourceModel, snapshot, displayName, faceHead, targetData)
+    -- The requested avatar supplies cosmetics; live race anatomy comes from the wearer.
+    AvatarWearables.stripRaceAccessories(sourceModel)
     local character = snapshot.character
     local humanoid = snapshot.humanoid
     local head = character:FindFirstChild("Head")

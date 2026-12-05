@@ -32,6 +32,8 @@ Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo spri
 
 Bản 12.57 bổ sung preview Permanent Arcsteel Magnet, sửa V bay/đáp và chuyển động robot; sửa dáng, áo choàng, item và độ nảy thân sau Apply avatar. [Chi tiết và giới hạn](docs/RELEASE-v12.57.md).
 
-Phiên bản GitHub hiện tại: **12.63**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.64**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](docs/RELEASE-v12.63.md).
+
+Bản 12.64 sửa Dark Blade và Kitsune sau Apply, chồng tộc, T/J/E/R; thêm Godhuman và Skull Guitar M1/skill local, nhận diện Tool thật và lưu model riêng. [Kiểm chứng và giới hạn](docs/RELEASE-v12.64.md).

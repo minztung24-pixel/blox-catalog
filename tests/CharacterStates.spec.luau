@@ -66,6 +66,8 @@ return function(States)
         local template=Instance.new("Frame",mobile);template.Name="UniversalContextButtonTemplate"
         local button=Instance.new("TextButton",template);button.Name="Button"
         Instance.new("ImageLabel",button).Name="Icon";Instance.new("TextLabel",button).Name="Label"
+        local key=Instance.new("TextLabel",template);key.Name="HotkeyLabel";key.Text="2"
+        local shadow=Instance.new("TextLabel",key);shadow.Name="TextLabel";shadow.Text="2"
         local player=assert(game.Players.LocalPlayer,"Run in a client playtest")
         local pg=player:FindFirstChildOfClass("PlayerGui")
         local main=Instance.new("Frame",pg);main.Name="Main"
@@ -75,6 +77,7 @@ return function(States)
         local data=Instance.new("Folder",player);data.Name="Data"
         local race=Instance.new("StringValue",data);race.Name="Race";race.Value="Fishman"
         local native=Instance.new("Frame",bar);native.Name="BoundActionKen"
+        local dodge=Instance.new("Frame",bar);dodge.Name="BoundActionDodge";dodge.Visible=true
         local tool=Instance.new("Tool",backpack);tool.Name="Water Body"
         local controller=States.new(player)
         local cached=Instance.new("Accessory",storage.BloxCatalogRaceTemplates);cached.Name="DracoAccessory"
@@ -90,6 +93,13 @@ return function(States)
             assert(native.Parent==bar and not controller.added.E,"Keep existing native context entry")
             assert(controller.added.T.LayoutOrder<controller.added.J.LayoutOrder and controller.added.J.LayoutOrder<controller.added.R.LayoutOrder)
             assert(controller.added.J.Button.Icon.ImageRectOffset==Vector2.new(107,107))
+            assert(controller.added.J.HotkeyLabel.Text=="J"and controller.added.J.HotkeyLabel.TextLabel.Text=="J","Both desktop key labels must replace the mobile template's slot number")
+            task.wait(.55);assert(not dodge.Visible,"Only T/J/E/R are shown; the Q context entry is hidden")
+            local aura=player.Character:FindFirstChild("HasBuso")
+            if not aura then
+                assert(controller:activateControl("J")and player.Character:FindFirstChild("HasBuso"),"Added J must activate native aura visuals")
+                assert(not controller:activateControl("J")and not player.Character:FindFirstChild("HasBuso"),"Added J must remove only its own aura state")
+            end
             assert(controller:addStateTools()==3 and controller:addStateTools()==0,"Individually place or reuse the three native numbered states")
             assert(controller.stateSlots[6]==tool and #controller.tools==2,"Reuse a real ability without cloning it")
             assert(controller.stateSlots[5]:GetAttribute("ItemId")==1237 and controller.stateSlots[7]:GetAttribute("ItemId")==1158,
@@ -122,7 +132,7 @@ return function(States)
             controller:reset()
             assert(detaches==beforeReset,"Clearing race/hotbar must not turn off Permanent combat preview")
             assert(race.Value=="Fishman","Restoring a race restores the native display value")
-            assert(#bar:GetChildren()==1 and native.Parent==bar and tool.Parent==backpack,"Cleanup removes only local additions")
+            assert(#bar:GetChildren()==2 and native.Parent==bar and dodge.Parent==bar and tool.Parent==backpack,"Cleanup removes only local additions")
         end)
         controller:close();main:Destroy();data:Destroy();tool:Destroy();controllers:Destroy();assert(ok,why)
     end

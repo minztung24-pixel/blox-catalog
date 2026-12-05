@@ -18,6 +18,8 @@ local KitsunePreview = require(script.Parent.KitsunePreview)
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
+local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local WeaponArchive = require(script.Parent.WeaponArchive)
 local UI = {}
 
 function UI.start()
@@ -95,8 +97,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.63", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.63");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.64", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.64");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -166,6 +168,13 @@ function UI.start()
     end
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
+    local function syncBody()
+        local snapshot=visualizer and visualizer.originalAppearance
+        local body=snapshot and snapshot.bodyDisplay
+        if body and body.sync then body.sync()end
+    end
+    state.previewStates.meleeCombat=FightingGunPreview.new(player,sourceForBody,tell,syncBody,WeaponArchive.new())
+    state.previewStates.gunCombat=FightingGunPreview.new(player,sourceForBody,tell,syncBody,WeaponArchive.new())
     state.previewStates.swordCombat=DarkBladePreview.new(player,sourceForBody,function()
         local cache=playerGui:FindFirstChild("PreviewWeaponAssetCache")
         if not cache or not cache:FindFirstChild("Dark Blade")then

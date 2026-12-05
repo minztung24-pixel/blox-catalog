@@ -1,6 +1,11 @@
 local Wearables={}
 local races={MinkAccessory=true,FishmanAccessory=true,SkypieaAccessory=true,GhoulAccessory=true,CyborgAccessory=true,DracoAccessory=true,WingV2=true}
 function Wearables.isRaceAccessory(item)return races[item.Name]==true end
+function Wearables.stripRaceAccessories(model)
+    for _,item in ipairs(model:GetDescendants())do
+        if Wearables.isRaceAccessory(item)then item:Destroy()end
+    end
+end
 function Wearables.isFruitTool(item)
     return item:IsA("Tool")and (item.ToolTip=="Fruits"or item.ToolTip=="Blox Fruit"or item.Name:match(" Fruit$")~=nil)
 end

@@ -20,6 +20,11 @@ function Preview.noContacts(model,collisionGroup)
     return close
 end
 Preview.keys={M1=true,Z=true,X=true,C=true,V=true,F=true}
+function Preview.activeVisual(fallback)
+    local camera=workspace.CurrentCamera
+    local visual=camera and camera:FindFirstChild("BloxCatalogKitsuneCombatVisual")
+    return visual and visual:GetAttribute("BloxCatalogOwned")and visual or fallback
+end
 function Preview.hideAppearance(model,saved,transformed)
     if not model then return end
     for _,node in ipairs(model:GetDescendants())do
@@ -52,6 +57,15 @@ function Preview.restoreAppearance(saved)
     table.clear(saved)
 end
 function Preview.combo(previous,elapsed)return elapsed>1.2 and 1 or previous%5+1 end
+function Preview.transform(actor,build)
+    local previous=actor.transformed
+    actor.transformed=not previous
+    local ok,message=pcall(build)
+    if not ok then
+        actor.transformed=previous;actor.cooldowns.V=0;actor.busyUntil=0
+        error(message)
+    end
+end
 function Preview.place(model,root,frame)
     model:PivotTo(frame*root.CFrame:Inverse()*model:GetPivot())
 end
@@ -255,11 +269,14 @@ function Preview.new(player,sourceFor,notify,driver)
         local model
         if self.transformed then
             model=driver and driver:transformedVisual()or self.skin and self.skin:fox()or require(storage.FX):WaitForChild("Kitsune").Kitsune:Clone()
-        elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"then
+        elseif source~=player.Character and type(source:GetAttribute("VisualFloorDistance"))=="number"and not(driver and driver.ownedRender)then
             model=source;self.borrowed=true;model:SetAttribute("BloxCatalogCombatPose",true)
         else
             local flag=source.Archivable;source.Archivable=true
             model=source:Clone();source.Archivable=flag
+            if driver and driver.ownedRender then
+                local worn=model:FindFirstChild("WornItems");if worn then worn:Destroy()end
+            end
             AvatarWearables.stripFruitEffects(model)
             for _,part in ipairs(model:GetDescendants())do
                 if part:IsA("BasePart")and part.Name:match("_BusoLayer[12]$")then part:Destroy()end
@@ -305,7 +322,7 @@ function Preview.new(player,sourceFor,notify,driver)
         end
         self.render,self.renderRoot,self.animator,self.renderSource=model,root,animator,source
         if not self.borrowed and not self.transformed then
-            self.auraDisplay=AvatarWearables.new(player.Character,nil,model,true,true,true)
+            self.auraDisplay=AvatarWearables.new(player.Character,nil,model,true,true,not(driver and driver.ownedRender and source~=player.Character))
             self.auraDisplay:refresh();self.auraDisplay:sync();self.auraRefreshAt=os.clock()
         end
         if self.transformed then
@@ -430,7 +447,7 @@ function Preview.new(player,sourceFor,notify,driver)
         worker(function()
             if not current()then return end
             if key=="V"then
-                self.transformed=not self.transformed;makeRender()
+                Preview.transform(self,makeRender)
                 if self.transformed then self.meter=math.max(0,self.meter-Preview.meterCost.V)end
                 emit(self.transformed and "V"or "Untransform",{Player=player,Root=self.renderRoot,Toggle=true})
                 if self.transformed then play("KitsuneIdle",true)end
@@ -451,9 +468,10 @@ function Preview.new(player,sourceFor,notify,driver)
                 local prefix=self.transformed and "Kitsune"or "CharKitsune"
                 if key=="M1"then
                     self.comboIndex=Preview.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
-                    payload.index=self.comboIndex;payload.playerOnGround=true
+                    payload.index=self.comboIndex;payload.playerOnGround=player.Character.Humanoid.FloorMaterial~=Enum.Material.Air
                     play(prefix.."M1_"..self.comboIndex)
-                    later(.1,function()emit("M1Combo",payload)end)
+                    if self.skin then later(.1,function()emit("M1Combo",payload)end)
+                    else emit("M1Combo",payload)end
                 elseif key=="Z"then
                     if self.transformed then
                         play("KitsuneZSpinMiss");emit("ZTransformed",payload);dash(payload.goalPos,payload.dashFor)

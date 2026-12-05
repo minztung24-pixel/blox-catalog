@@ -1,4 +1,5 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
+local CharacterControls = require(script.Parent.CharacterControls)
 local States={}
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
@@ -136,6 +137,7 @@ local function cached(node)
 end
 function States.new(player)
     local self={added={},tools={},stateSlots={},stateParents={},visuals={},hidden={},hiddenModels={},connections={},templates={},raceEpoch=0,dracoColor="Black"}
+    self.actionPrefix="BloxCatalogContext_"..game.HttpService:GenerateGUID(false).."_"
     local storage=game:GetService("ReplicatedStorage")
     local templateCache=storage:FindFirstChild("BloxCatalogRaceTemplates")
     if not templateCache then
@@ -209,7 +211,10 @@ function States.new(player)
     end
     function self:owns(def)
         local desktop,mobile=contextParents()
-        if desktop and desktop:FindFirstChild(def.action)or mobile and mobile:FindFirstChild(def.action)then return true end
+        for _,parent in pairs({desktop,mobile})do
+            local button=parent:FindFirstChild(def.action)
+            if button and not button:GetAttribute("BloxCatalogOwned")then return true end
+        end
         local serviceNode=storage:FindFirstChild("ItemReplicationService")
         local ok,service=pcall(cached,serviceNode)
         if ok then for _,id in ipairs(def.ids or {})do
@@ -231,16 +236,40 @@ function States.new(player)
         local icon=assert(button:FindFirstChild("Icon",true));icon.Image="rbxassetid://16930268184"
         icon.ImageRectSize=Vector2.new(107,107);icon.ImageRectOffset=def.offset;icon.Size=UDim2.fromScale(.65,.6)
         local label=assert(button:FindFirstChild("Label",true));label.Text=def.key
+        for _,node in ipairs(button:GetDescendants())do
+            if node:IsA("TextLabel")and (node.Name=="HotkeyLabel"or node.Parent.Name=="HotkeyLabel")then node.Text=def.key;node.Visible=true end
+            if node.Name=="HotkeyIcon"and node:IsA("GuiObject")then node.Visible=false end
+        end
         label.AnchorPoint=Vector2.new(.5,1);label.Position=UDim2.fromScale(.5,1)
         local target=button:IsA("GuiButton")and button or button:FindFirstChildWhichIsA("GuiButton",true)
         if target then table.insert(self.connections,target.Activated:Connect(function()
-            button:SetAttribute("Selected",not button:GetAttribute("Selected"))
+            local ok,selected=pcall(self.activateControl,self,def.key)
+            if not ok then button:SetAttribute("BloxCatalogControlError",tostring(selected));return end
+            button:SetAttribute("Selected",selected)
             local glow=button:FindFirstChild("SelectedGlow",true)
             if glow and glow:IsA("ImageLabel")then glow.ImageTransparency=button:GetAttribute("Selected")and 0 or 1 end
         end))end
         button.Visible=true;button.Parent=parent;self.added[def.key]=button
+        local action=self.actionPrefix..def.key
+        game.ContextActionService:BindActionAtPriority(action,function(_,state)
+            if state~=Enum.UserInputState.Begin or game.UserInputService:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+            if not self.added[def.key]then return Enum.ContextActionResult.Pass end
+            local ok,selected=pcall(self.activateControl,self,def.key)
+            if ok then button:SetAttribute("Selected",selected)else button:SetAttribute("BloxCatalogControlError",tostring(selected))end
+            return Enum.ContextActionResult.Sink
+        end,false,10002,Enum.KeyCode[def.key])
         return true
     end
+    function self:activateControl(key)
+        if not self.controlPreview then self.controlPreview=CharacterControls.new(player,function()return self:currentRace()end)end
+        return self.controlPreview:activate(key)
+    end
+    game.ContextActionService:BindActionAtPriority(self.actionPrefix.."Race",function(_,state)
+        if state~=Enum.UserInputState.Begin or not self.raceProjection or self.added.T or game.UserInputService:GetFocusedTextBox()then return Enum.ContextActionResult.Pass end
+        local ok,message=pcall(self.activateControl,self,"T")
+        if not ok and player.Character then player.Character:SetAttribute("BloxCatalogControlError",tostring(message))end
+        return Enum.ContextActionResult.Sink
+    end,false,10003,Enum.KeyCode.T,Enum.KeyCode.DPadUp)
     function self:addMissing()
         local count=0
         for _,def in ipairs(self:missing())do if self:addControl(def)then count+=1 end end
@@ -297,6 +326,7 @@ function States.new(player)
         return count
     end
     function self:restoreRace(internal)
+        if self.controlPreview then self.controlPreview:clearRace()end
         self.raceEpoch+=1
         self.selected=nil
         local projected=self.raceProjection
@@ -516,6 +546,8 @@ function States.new(player)
     end
     function self:reset()
         self:restoreRace(true)
+        if self.controlPreview then self.controlPreview:reset()end
+        for _,def in ipairs(States.controls)do game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         for key,button in pairs(self.added)do button:Destroy();self.added[key]=nil end
         for _,tool in ipairs(self.tools)do tool:Destroy()end;table.clear(self.tools)
         for tool,parent in pairs(self.stateParents)do
@@ -525,23 +557,37 @@ function States.new(player)
         if self.restoreSlots then self.restoreSlots()end
         if self.stateStash then self.stateStash:Destroy();self.stateStash=nil end
     end
-    table.insert(self.connections,player.CharacterRemoving:Connect(function()self:clearPermanent();self:reset()end))
+    table.insert(self.connections,player.CharacterRemoving:Connect(function()
+        self:clearPermanent();self:reset()
+        for _,combat in pairs({self.swordCombat,self.meleeCombat,self.gunCombat})do combat:detach()end
+    end))
     local elapsed=0
+    self.contextSaved={}
     table.insert(self.connections,game:GetService("RunService").Heartbeat:Connect(function(dt)
         elapsed+=dt;if elapsed<.5 then return end;elapsed=0
+        local desktop=contextParents()
+        local dodge=desktop and desktop:FindFirstChild("BoundActionDodge")
+        if dodge then
+            if not self.contextSaved[dodge]then self.contextSaved[dodge]={visible=dodge.Visible}end
+            dodge.Visible=false
+        end
         for _,def in ipairs(States.controls)do
             local button=self.added[def.key]
-            if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil end
+            if button and (not button.Parent or self:owns(def))then button:Destroy();self.added[def.key]=nil;game.ContextActionService:UnbindAction(self.actionPrefix..def.key)end
         end
         for part in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=1 end end
         if self.raceProjection and self.raceProjection.node.Value~=self.raceProjection.written then self:restoreRace()end
     end))
     function self:close()
         self.closed=true
+        game.ContextActionService:UnbindAction(self.actionPrefix.."Race")
         if self.raceWatcher then self.raceWatcher:Disconnect();self.raceWatcher=nil end
         if self.swordCombat then self.swordCombat:close()end
+        if self.meleeCombat then self.meleeCombat:close()end
+        if self.gunCombat then self.gunCombat:close()end
         self:clearPermanent()
         self:reset();for _,connection in ipairs(self.connections)do connection:Disconnect()end
+        for node,saved in pairs(self.contextSaved)do if node.Parent then node.Visible=saved.visible end end
         -- Keep captured anatomy across Catalog reloads; never replace V4 with a base sample.
     end
     return self

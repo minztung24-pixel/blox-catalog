@@ -1,0 +1,84 @@
+{
+  "version": "12.64",
+  "date": "2026-12-05",
+  "scope": "Local animation/VFX preview",
+  "clientSha256": "2d67a670bcfb825cf1d1744a65053086a8cedb2fa120e2902b0e5e6e3323c52e",
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      },
+      "8": {
+        "ok": true,
+        "suite": "FightingGunPreview",
+        "result": "true"
+      }
+    },
+    "python": {
+      "passed": 9
+    }
+  },
+  "runtime": {
+    "combat": {
+      "complete": true,
+      "steps": 18,
+      "errors": 0
+    },
+    "kitsune": {
+      "complete": true,
+      "steps": 13,
+      "errors": 0
+    },
+    "controls": {
+      "complete": true,
+      "errors": 0
+    },
+    "race": {
+      "complete": true,
+      "errors": 0
+    }
+  },
+  "userVerified": {
+    "darkBladeAppliedRun": "normal"
+  },
+  "darkBladeColors": "Native model and texture preserved; no wrap tint",
+  "limitations": [
+    "No second physical machine or fresh account; context controls use a fresh-account fixture",
+    "Preview timing fallback when native Godhuman metadata is unavailable",
+    "E is a local visual simulation",
+    "Dark Blade fallback attachment is calibrated from reference images"
+  ],
+  "privateAssetsPublished": false
+}

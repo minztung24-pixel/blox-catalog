@@ -10,10 +10,12 @@ return function(Sword)
     local trail=Instance.new("Trail",handle);trail.Enabled=false
     local auraTrail=Instance.new("Trail",blade);auraTrail.Enabled=false
     local hidden=Instance.new("Model",right);hidden.Name="Hidden"
-    Instance.new("Part",hidden).Name="Wrap"
+    local wrap=Instance.new("MeshPart",hidden);wrap.Name="Wrap"
+    local surface=Instance.new("SurfaceAppearance",wrap)
     local weapon=Sword.model(source)
     assert(#weapon.parts==3 and not weapon.model:FindFirstChildWhichIsA("RemoteEvent",true))
     Sword.setHeld(weapon,false)
+    assert(weapon.model.Right.Hidden.Wrap.SurfaceAppearance.Color==surface.Color and surface.Color==Color3.new(1,1,1),"Stowing preserves native wrap colors without tinting the white bandages")
     assert(weapon.model.Right.Hidden.Wrap.Transparency==0,"Casted sword shows its native wrap model")
     Sword.setHeld(weapon,true)
     assert(weapon.model.Right.Hidden.Wrap.Transparency==1 and weapon.model.Right.Blade.Transparency==0,"Drawn sword hides only the wrap, preserving the working blade")

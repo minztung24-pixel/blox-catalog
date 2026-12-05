@@ -1,4 +1,10 @@
 return function(Wearables)
+    local avatar=Instance.new("Model")
+    local race=Instance.new("Accessory",avatar);race.Name="FishmanAccessory"
+    local hair=Instance.new("Accessory",avatar);hair.Name="Hair"
+    Wearables.stripRaceAccessories(avatar)
+    assert(not avatar:FindFirstChild("FishmanAccessory")and hair.Parent==avatar,"Apply must not import another avatar's race over the wearer's race")
+    avatar:Destroy()
     local real=Instance.new("Model")
     local torso=Instance.new("Part",real);torso.Name="UpperTorso";torso.CFrame=CFrame.new(0,2,0)
     local source=Instance.new("Model")

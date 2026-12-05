@@ -39,7 +39,9 @@ function Sword.slicePath(stage,origin,goal)
 end
 function Sword.setHeld(weapon,held)
     for _,entry in ipairs(weapon.parts)do
-        if entry.hidden then entry.part.Transparency=held and 1 or 0 end
+        if entry.hidden then
+            entry.part.Transparency=held and 1 or 0
+        end
     end
     if not held then Sword.trails(weapon.model,false)end
 end
@@ -86,7 +88,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
     local storage=game.ReplicatedStorage
     local run=game:GetService("RunService")
     local renderName="BloxCatalogDarkBlade_"..game:GetService("HttpService"):GenerateGUID(false)
-    local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={}}
+    local driver={label="Dark Blade",keys=Sword.keys,effects={},hidden={},suppressed={},ownedRender=true}
     local actor=Preview.new(player,sourceFor,notify,driver)
     local attach,detach=actor.attach,actor.detach
     function driver:animation(name)return name end
@@ -145,13 +147,15 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             if not a.render then a:visual()end
             if not a.charge and os.clock()>=(a.busyUntil or 0)and (not a.activeTrack or not a.activeTrack.IsPlaying or a.activeTrack.Looped or os.clock()>(a.activeUntil or 0))then
                 local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-                local speed=root and root.AssemblyLinearVelocity.Magnitude or 0
+                local velocity=root and root.AssemblyLinearVelocity or Vector3.zero
+                local speed=Vector3.new(velocity.X,0,velocity.Z).Magnitude
                 local name=speed>24 and "NPC_Run_darkblade"or speed>2 and "NPC_Walk_darkblade"or "NPC_Idle_darkblade"
                 if a.idleName~=name then a.idleName=name;a:playVisual(name,true)end
                 a.activeUntil=math.huge
             end
         end
         local display=a.render or sourceFor()or player.Character
+        if not held then display=Preview.activeVisual(display)end
         local head=display and display:FindFirstChild("Head")
         if not held and head and head.LocalTransparencyModifier>=.99 then self.weapon.model.Parent=nil;return end
         local body=display and display:FindFirstChild(held and "RightHand"or "UpperTorso")
@@ -232,8 +236,7 @@ function Sword.new(player,sourceFor,prepare,notify,syncBody)
             -- Refresh the combat frame, then the applied rig, before attaching the sword.
             run:BindToRenderStep(renderName,Enum.RenderPriority.Last.Value+1,function()
                 if self.render and self.render.Parent and player.Character then
-                    local frame=Preview.displayFrame(player.Character,self.render)
-                    if not self.borrowed then frame=player.Character.HumanoidRootPart.CFrame end
+                    local frame=Preview.displayFrame(player.Character,self.renderSource or player.Character)
                     frame=driver:frame(self,frame)
                     if self.aimYaw then frame=CFrame.new(frame.Position)*self.aimYaw end
                     if self.borrowed then self.render:SetAttribute("BloxCatalogCombatFrame",frame)

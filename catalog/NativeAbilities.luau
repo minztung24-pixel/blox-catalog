@@ -1,6 +1,7 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
+local FightingGunPreview = require(script.Parent.FightingGunPreview)
 local NativeAbilities={}
 local hotbarFallback={ ["605"]={id=603,name="Celestial-Celestial"},["606"]={id=604,name="Oni-Oni"} }
 
@@ -156,19 +157,20 @@ local function connect(player)
         assert(tooltip and (weapon or skills[name]and skills[name][1]),"Native skill list unavailable: "..name)
         local id=moveset.Index.ItemId
         local combat=service:ReadItem(service.KEYS.COMBAT_DATA,id,nil)
-        if id==1250 then
+        if id==1250 or id==1238 then
             local streamed=pg:FindFirstChild("MovesetModules")
             streamed=streamed and streamed:FindFirstChild(name)
             streamed=streamed and streamed:FindFirstChild("LegacyDataAggregate")
             if not combat and streamed then combat=cached(streamed)end
-            combat=DarkBladePreview.combat(combat)
+            if id==1250 then combat=DarkBladePreview.combat(combat)end
         end
+        combat=FightingGunPreview.combat(id,combat)
         local validCombat=type(combat)=="table"and type(combat.Lvl)=="table"and type(combat.Cooldown)=="table"
             and type(combat.Cost)=="table"and type(combat.Cap)=="number"
         assert(weapon or validCombat,"Native combat data unavailable: "..name)
         local mastery=service:ReadItem(service.KEYS.MASTERY,id,nil)or 1
         assert(type(mastery)=="number"and mastery>=1 and mastery<=600 and mastery%1==0,"Invalid native mastery")
-        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon and id~=1250,dragonType=dragonType}
+        return {id=id,name=name,tooltip=tooltip,mastery=mastery,exp=0,combat=validCombat and combat or nil,hotbarOnly=weapon and id~=1250 and id~=1238,dragonType=dragonType}
     end
     function api:close()
         if self.closed then return end
@@ -262,6 +264,8 @@ function NativeAbilities.new(state,player,connector)
             self.slots[slot]=nil
             if entry.item.category=="Permanent"and state.previewStates then state.previewStates:clearPermanent()end
             if id=="1250"and state.previewStates and state.previewStates.swordCombat then state.previewStates.swordCombat:detach()end
+            local combat=state.previewStates and (id=="1240"and state.previewStates.meleeCombat or id=="1238"and state.previewStates.gunCombat)
+            if combat then combat:detach()end
             if entry.hotbarCleanup then entry.hotbarCleanup()end
             api.data[entry.tool]=nil;entry.tool:Destroy()
             local row=state.items[id]
@@ -315,7 +319,7 @@ function NativeAbilities.new(state,player,connector)
             assert(humanoid and humanoid.Health>0 and backpack,"Wait for your character to spawn")
             if not api then api=(connector or connect)(player)end
             local metadata=api:resolve(item,variant)
-            if (item.category=="Permanent"or item.id=="1250"or row.unlockAll)and not metadata.hotbarOnly then
+            if (item.category=="Permanent"or item.id=="1250"or FightingGunPreview.supports(metadata.id)or row.unlockAll)and not metadata.hotbarOnly then
                 metadata=table.clone(metadata)
                 metadata.mastery=assert(NativeAbilities.unlockedMastery(metadata),"Native skill requirements unavailable")
             end
@@ -380,6 +384,10 @@ function NativeAbilities.new(state,player,connector)
             end
             if item.id=="1250"then
                 assert(state.previewStates and state.previewStates.swordCombat,"Dark Blade preview unavailable"):attach(tool,metadata.combat,entry.originals)
+            end
+            if FightingGunPreview.supports(metadata.id)then
+                local combat=state.previewStates and (metadata.id==1240 and state.previewStates.meleeCombat or state.previewStates.gunCombat)
+                assert(combat,"Combat preview unavailable"):attach(tool,metadata.combat)
             end
         end)
         if not ok then self:remove(item.id);return false,tostring(message)end
