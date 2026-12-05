@@ -12,6 +12,13 @@ return function(Models)
         model:Destroy()
     end
     assert(not pcall(Models.load,"../unsafe",ops))
+    local identity=2
+    ops.getIdentity=function()return identity end
+    ops.setIdentity=function(value)identity=value end
+    ops.objects=function()assert(identity==8,"Local import must run outside native UI callback permissions");return {visual()}end
+    local scoped=Models.load("sword",ops);scoped:Destroy();assert(identity==2,"Restore the UI callback context after a successful import")
+    ops.objects=function()error("fixture import failure")end
+    assert(not pcall(Models.load,"sword",ops)and identity==2,"Restore the UI context even if local asset loading fails")
     local bad=visual();Instance.new("ModuleScript",bad)
     ops.objects=function()return {bad}end
     assert(not pcall(Models.load,"sword",ops)and not bad.Parent,"Bundled models cannot execute scripts")

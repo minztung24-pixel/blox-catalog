@@ -30,10 +30,12 @@ Bản cục bộ 12.52 thêm nút Skin cho Galaxy + Permanent Kitsune, ngoại h
 
 Bản phát hành 12.53 sửa đúng icon đầu cáo Permanent Galaxy theo sprite khi trang bị, giữ riêng icon trái physical. [Chi tiết](../docs/RELEASE-v12.53.md).
 
-Phiên bản GitHub hiện tại: **12.65**. Link `load.lua` ở trên tải bản này.
+Phiên bản GitHub hiện tại: **12.66**. Link `load.lua` ở trên tải bản này.
 
 Bản 12.63 sửa tab Avatar trống khi có cấu hình cũ, đồng bộ thân/kiếm Dark Blade sau Apply khi đi, nhảy và lướt; chuẩn hóa kích thước sừng Draco. Bao gồm Dark Blade V1/V3, M1/Z/X, haki, lớp bọc và hai màu cánh Draco của các bản 12.58–12.62. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.63.md).
 
 Bản 12.64 sửa Dark Blade và Kitsune sau Apply, chồng tộc, T/J/E/R; thêm Godhuman và Skull Guitar M1/skill local, nhận diện Tool thật và lưu model riêng. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.64.md).
 
 Bản 12.65 kèm model Draco/Skull Guitar/Dark Blade dùng độc lập, sửa Khôi phục tộc, chọn lại vũ khí và Apply; Dark Blade preview mastery 50. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.65.md).
+
+Bản 12.66 sửa Add/Hotbar Dark Blade và Skull Guitar trên tài khoản mới: tải model từ nút giao diện và bổ sung metadata Skull Guitar khi chưa stream. [Kiểm chứng và giới hạn](../docs/RELEASE-v12.66.md).

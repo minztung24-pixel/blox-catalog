@@ -1168,11 +1168,18 @@ local PortableModelData={draco=PortableDraco,guitar=PortableGuitar,sword=Portabl
 local Models={}
 function Models.load(key,ops)
     local xml=assert(PortableModelData[key],"Unknown bundled visual model")
-    ops=ops or {write=writefile,uri=getcustomasset,objects=function(uri)return game:GetObjects(uri)end}
+    ops=ops or {write=writefile,uri=getcustomasset,objects=function(uri)return game:GetObjects(uri)end,
+        getIdentity=getthreadidentity,setIdentity=setthreadidentity}
     assert(type(ops.write)=="function"and type(ops.uri)=="function","Executor cannot load bundled visual models")
     local path="blox-catalog-bundled-65-"..key..".rbxmx"
     ops.write(path,xml)
-    local nodes=ops.objects(ops.uri(path))
+    -- Native UI callbacks use identity 2; importing a local prefab needs the executor context.
+    local identity=type(ops.getIdentity)=="function"and ops.getIdentity()
+    local scoped=identity and type(ops.setIdentity)=="function"
+    if scoped then ops.setIdentity(8)end
+    local imported,nodes=pcall(function()return ops.objects(ops.uri(path))end)
+    if scoped then ops.setIdentity(identity)end
+    assert(imported,nodes)
     local model=type(nodes)=="table"and #nodes==1 and nodes[1]
     local ok,message=pcall(function()
         assert(model and model:IsA("Model")and #model:GetDescendants()&lt;=512,"Invalid bundled model")
@@ -1180,7 +1187,7 @@ function Models.load(key,ops)
             assert(not node:IsA("LuaSourceContainer")and not node:IsA("RemoteEvent")and not node:IsA("RemoteFunction"),"Executable bundled model rejected")
         end
     end)
-    if not ok then for _,node in ipairs(nodes or {})do node:Destroy()end;error(message)end
+    if not ok then for _,node in ipairs(type(nodes)=="table"and nodes or {})do node:Destroy()end;error(message)end
     if key=="draco"then
         -- The model exporter omits attributes, so retain the captured attachment frames explicitly.
         for name,entry in pairs({
@@ -2862,7 +2869,11 @@ local Preview,Sword=KitsunePreview,DarkBladePreview
 local Combat={}
 function Combat.supports(id)return id==1240 or id==1238 end
 function Combat.combat(id,native)
-    if type(native)=="table"and native.Lvl and native.Cooldown and native.Cost and native.Cap then return native end
+    if type(native)=="table"and type(native.Lvl)=="table"and type(native.Cooldown)=="table"and type(native.Cost)=="table"
+        and type(native.Cap)=="number"and type(native.Lvl.Z)=="number"and type(native.Lvl.X)=="number"
+        and (id~=1240 or type(native.Lvl.C)=="number")then return native end
+    -- Captured from the owned Skull Guitar's COMBAT_DATA; new accounts do not stream this table.
+    if id==1238 then return {Lvl={X=300,TAP=1,Z=150},Cap=300,Cooldown={X=9,TAP=1,Z=7},Cost={X=40,TAP=20,Z=20}}end
     -- shortcut: unloaded Godhuman uses preview timings until its native moveset is streamed.
     if id==1240 then return {Lvl={Z=125,X=250,C=350},Cooldown={Z=8/1.5,X=10/1.5,C=17/1.5},Cost={Z=30,X=40,C=50},Cap=600}end
     return native
@@ -15436,8 +15447,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.65", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.65");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.66", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.66");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize

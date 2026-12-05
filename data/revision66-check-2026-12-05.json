@@ -1,0 +1,162 @@
+{
+  "version": "12.66",
+  "date": "2026-12-05",
+  "scope": "Fix local model import from UI callbacks and missing Skull Guitar metadata",
+  "clientSha256": "a49735103e5628faa4ffebd1410d3abf7f3c26af185c88251f5b5edc1144b5a2",
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      },
+      "8": {
+        "ok": true,
+        "suite": "FightingGunPreview",
+        "result": "true"
+      },
+      "9": {
+        "ok": true,
+        "suite": "PortableModels",
+        "result": "true"
+      }
+    },
+    "python": {
+      "passed": 9
+    },
+    "mutation": {
+      "originalPassed": true,
+      "changedImportIdentityRejected": true
+    }
+  },
+  "runtime": {
+    "candidateLoaded": true,
+    "freshAccountEquip": {
+      "complete": true,
+      "errors": 0,
+      "imports": {
+        "sword": {
+          "ok": true,
+          "restored": 2
+        },
+        "draco": {
+          "ok": true,
+          "restored": 2
+        },
+        "guitar": {
+          "ok": true,
+          "restored": 2
+        }
+      },
+      "equips": [
+        {
+          "id": "1250",
+          "level": 50,
+          "slot": "Dark Blade",
+          "iteration": 1
+        },
+        {
+          "id": "1250",
+          "level": 50,
+          "slot": "Dark Blade",
+          "iteration": 2
+        },
+        {
+          "id": "1250",
+          "level": 50,
+          "slot": "Dark Blade",
+          "iteration": 3
+        },
+        {
+          "id": "1238",
+          "level": 600,
+          "slot": "Skull Guitar",
+          "iteration": 1
+        },
+        {
+          "id": "1238",
+          "level": 600,
+          "slot": "Skull Guitar",
+          "iteration": 2
+        },
+        {
+          "id": "1238",
+          "level": 600,
+          "slot": "Skull Guitar",
+          "iteration": 3
+        }
+      ]
+    },
+    "freshAccountCombat": {
+      "complete": true,
+      "errors": 0,
+      "steps": [
+        {
+          "id": "1250",
+          "key": "M1",
+          "weaponPresent": true
+        },
+        {
+          "id": "1250",
+          "key": "Z",
+          "weaponPresent": true
+        },
+        {
+          "id": "1250",
+          "key": "X",
+          "weaponPresent": true
+        },
+        {
+          "id": "1238",
+          "key": "M1",
+          "weaponPresent": true
+        },
+        {
+          "id": "1238",
+          "key": "Z",
+          "weaponPresent": true
+        },
+        {
+          "id": "1238",
+          "key": "X",
+          "weaponPresent": true
+        }
+      ],
+      "v3Reequip": true
+    }
+  },
+  "limits": [
+    "Not checked on a second physical machine",
+    "No animation, pose, camera, color or geometry changes in this release"
+  ]
+}

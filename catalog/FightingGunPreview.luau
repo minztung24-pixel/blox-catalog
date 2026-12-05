@@ -5,7 +5,11 @@ local Preview,Sword=KitsunePreview,DarkBladePreview
 local Combat={}
 function Combat.supports(id)return id==1240 or id==1238 end
 function Combat.combat(id,native)
-    if type(native)=="table"and native.Lvl and native.Cooldown and native.Cost and native.Cap then return native end
+    if type(native)=="table"and type(native.Lvl)=="table"and type(native.Cooldown)=="table"and type(native.Cost)=="table"
+        and type(native.Cap)=="number"and type(native.Lvl.Z)=="number"and type(native.Lvl.X)=="number"
+        and (id~=1240 or type(native.Lvl.C)=="number")then return native end
+    -- Captured from the owned Skull Guitar's COMBAT_DATA; new accounts do not stream this table.
+    if id==1238 then return {Lvl={X=300,TAP=1,Z=150},Cap=300,Cooldown={X=9,TAP=1,Z=7},Cost={X=40,TAP=20,Z=20}}end
     -- shortcut: unloaded Godhuman uses preview timings until its native moveset is streamed.
     if id==1240 then return {Lvl={Z=125,X=250,C=350},Cooldown={Z=8/1.5,X=10/1.5,C=17/1.5},Cost={Z=30,X=40,C=50},Cap=600}end
     return native
