@@ -19,6 +19,7 @@ local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local MagnetPreview = require(script.Parent.MagnetPreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
 local FightingGunPreview = require(script.Parent.FightingGunPreview)
+local PortableModels = require(script.Parent.PortableModels)
 local WeaponArchive = require(script.Parent.WeaponArchive)
 local UI = {}
 
@@ -97,8 +98,8 @@ function UI.start()
         Position = UDim2.new(1,-190,.5,0), BackgroundColor3 = colors.background,
         BorderSizePixel = 0, ClipsDescendants = true, Active = true})
     round(panel, true)
-    text(panel, "Title", "CATALOG v12.64", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
-    gui:SetAttribute("Version", "12.64");gui:SetAttribute("LayoutMode","Compact")
+    text(panel, "Title", "CATALOG v12.65", UDim2.fromOffset(12, 6), UDim2.new(1, -216, 0, 32), 14)
+    gui:SetAttribute("Version", "12.65");gui:SetAttribute("LayoutMode","Compact")
     local drag = make("TextButton", panel, {Name = "DragTitle", BackgroundTransparency = 1, Text = "",
         Size = UDim2.new(1, -212, 0, 42), Selectable = false})
     local openButton, visualizer, resize
@@ -164,7 +165,7 @@ function UI.start()
     local function sourceForBody()
         local snapshot=visualizer and visualizer.originalAppearance
         local weapon=visualizer and visualizer.Weapon and visualizer.Weapon.prepared
-        return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model
+        return snapshot and snapshot.bodyDisplay and snapshot.bodyDisplay.model or player.Character,weapon and weapon.model,not(visualizer and visualizer.avatarBusy)
     end
     state.previewStates.combat=KitsunePreview.new(player,sourceForBody,tell)
     state.previewStates.magnetCombat=MagnetPreview.new(player,sourceForBody,tell)
@@ -178,10 +179,8 @@ function UI.start()
     state.previewStates.swordCombat=DarkBladePreview.new(player,sourceForBody,function()
         local cache=playerGui:FindFirstChild("PreviewWeaponAssetCache")
         if not cache or not cache:FindFirstChild("Dark Blade")then
-            -- The game's View request streams a display model; it does not equip or purchase the weapon.
-            require(game.ReplicatedStorage.Modules.Net):RemoteEvent("PrepareWeaponPreviewModel"):FireServer("Dark Blade")
-            cache=cache or playerGui:WaitForChild("PreviewWeaponAssetCache",5)
-            assert(cache and cache:WaitForChild("Dark Blade",5),"Game chưa tải mẫu xem Dark Blade")
+            if not cache then cache=Instance.new("Folder",playerGui);cache.Name="PreviewWeaponAssetCache"end
+            local model=PortableModels.load("sword");model.Name="Dark Blade";model.Parent=cache
         end
         return cache["Dark Blade"]
     end,tell,function()
@@ -838,7 +837,7 @@ function UI.start()
                 else
                     text(card, "Count", "×" .. stock.count, UDim2.fromOffset(10, 88), UDim2.new(0.4, 0, 0, 22), 12)
                 end
-                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.equipped then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
+                button(card, "Equip", skinnedBase and "Base"or genuinePermanent and "Equip real"or stock.equipped and (item.category=="Permanent"and "Previewing"or "Equipped")or item.category=="Permanent"and "Preview"or hotbarOnly and "Hotbar"or available and "Equip" or "No model", UDim2.new(1, -168, 1, -48), UDim2.fromOffset(76, 42), function() if skinnedBase or not stock.tool or stock.tool.Parent~=player.Character then equip(item)end end, (available or hotbarOnly)and colors.green or colors.surface)
                 button(card, "Clear", "Clear", UDim2.new(1, -84, 1, -48), UDim2.fromOffset(76, 42), function()
                     local ok, err = Inventory.clear(state, item.id)
                     updateQuantity(); render(); tell(ok and "Item cleared from the local inventory." or ("Clear failed: " .. tostring(err)))

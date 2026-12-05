@@ -8,6 +8,13 @@ return function(States)
     assert(tools[1]=="Awakening"and tools[2]=="Water Body"and tools[3]=="Summon Sea Beast")
     assert(States.statusTools("Draco")[2]=="Primordial Reign")
     assert(States.race("Fishman").name=="Shark"and States.race("Rabbit").legacy=="Mink")
+    local human=Instance.new("Model")
+    Instance.new("Accessory",human).Name="FishmanAccessory"
+    Instance.new("Accessory",human).Name="DracoAccessory"
+    local hair=Instance.new("Accessory",human);hair.Name="Hair"
+    States.pruneRace(human,"Human")
+    assert(#human:GetChildren()==1 and hair.Parent==human,"Human restoration removes stale Shark/Draco anatomy without deleting avatar cosmetics")
+    human:Destroy()
     local character=Instance.new("Model")
     local head=Instance.new("Part",character);head.Name="Head"
     local accessory=Instance.new("Accessory",character);accessory.Name="DracoAccessory"
@@ -105,7 +112,7 @@ return function(States)
             assert(controller.stateSlots[5]:GetAttribute("ItemId")==1237 and controller.stateSlots[7]:GetAttribute("ItemId")==1158,
                 "Native IDs are required for state Tools to appear in the real hotbar")
             controller:selectRace("Human")
-            assert(race.Value=="Human"and controller.stateSlots[6].Name=="Last Resort","Race in native Items/Build and the selected hotbar ability follow the body")
+            assert(race.Value=="Fishman"and controller:currentRace().name=="Human"and controller.stateSlots[6].Name=="Last Resort","Preview changes the selected ability without rewriting the genuine race")
             assert(tool.Parent==controller.stateStash,"Keep a different genuine race ability safely stashed during preview")
             local oldRace=Instance.new("Accessory",player.Character);oldRace.Name="FishmanAccessory"
             local fin=Instance.new("Part",oldRace);fin.Name="Handle"
@@ -121,7 +128,7 @@ return function(States)
             repeat task.wait()until lateRoot.LocalTransparencyModifier==1 or os.clock()>deadline
             assert(lateWing:GetAttribute("BloxCatalogVisualHidden")==true and lateRoot.LocalTransparencyModifier==1,"Suppress native wings created after selecting a race, including children added later")
             controller:restoreRace(true)
-            assert(lateWing.Parent==player.Character.Head and lateWing:GetAttribute("BloxCatalogVisualHidden")==nil and lateRoot.LocalTransparencyModifier==0,"Restore preserves genuine nested wings and their prior visibility")
+            assert(not lateWing.Parent,"Restore removes anatomy generated during a different race preview rather than exposing it on the native race")
             assert(not pcall(controller.setDracoColor,controller,"Red"),"Only the two requested Draco palettes are selectable")
             lateWing:Destroy()
             local tail=Instance.new("Model",player.Character);tail.Name="KitsuneTail1"

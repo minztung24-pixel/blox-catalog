@@ -1,0 +1,148 @@
+{
+  "version": "12.65",
+  "date": "2026-12-05",
+  "scope": "Local visual/animation preview",
+  "clientSha256": "ee73aaa04e39b82a8e18884db68ef86f7071219fbe3dcf09bf9060abe1bd749a",
+  "tests": {
+    "luau": {
+      "1": {
+        "ok": true,
+        "suite": "DarkBladePreview",
+        "result": "true"
+      },
+      "2": {
+        "ok": true,
+        "suite": "NativeAbilities",
+        "result": "Native ability slot assertions passed"
+      },
+      "3": {
+        "ok": true,
+        "suite": "KitsunePreview",
+        "result": "Pivot-safe placement, planar dash, cooldown UI/expiry, meter stages, passive fill, source cleanup and combo passed"
+      },
+      "4": {
+        "ok": true,
+        "suite": "MagnetPreview",
+        "result": "Arcsteel linking, native icon, stock checks, combo and cleanup passed"
+      },
+      "5": {
+        "ok": true,
+        "suite": "Equipment",
+        "result": "Equipment assertions passed: clean local Tool, preserved source, safe welds, explicit missing model"
+      },
+      "6": {
+        "ok": true,
+        "suite": "AvatarWearables",
+        "result": "Missing worn models, duplicate names, attachments, geometry refresh, removal and source isolation passed"
+      },
+      "7": {
+        "ok": true,
+        "suite": "CharacterStates",
+        "result": "Missing T/J/E/R, native order, duplicate prevention and race-state tools passed"
+      },
+      "8": {
+        "ok": true,
+        "suite": "FightingGunPreview",
+        "result": "true"
+      },
+      "9": {
+        "ok": true,
+        "suite": "PortableModels",
+        "result": "true"
+      }
+    },
+    "python": {
+      "passed": 9
+    }
+  },
+  "runtime": {
+    "combat": {
+      "complete": true,
+      "steps": 18,
+      "errors": 0,
+      "unrelatedNativeErrors": 1,
+      "visibleHandMotion": [
+        {
+          "distance": 4.809626579284668,
+          "kind": "Dark Blade"
+        },
+        {
+          "distance": 4.839070796966553,
+          "kind": "Dark Blade"
+        },
+        {
+          "distance": 2.275524139404297,
+          "kind": "Godhuman"
+        },
+        {
+          "distance": 1.7240036725997925,
+          "kind": "Godhuman"
+        },
+        {
+          "distance": 2.8934051990509033,
+          "kind": "Godhuman"
+        },
+        {
+          "distance": 4.780662536621094,
+          "kind": "Godhuman"
+        },
+        {
+          "distance": 1.2490395307540894,
+          "kind": "Skull Guitar"
+        },
+        {
+          "distance": 0.6939911842346191,
+          "kind": "Godhuman"
+        }
+      ]
+    },
+    "kitsune": {
+      "complete": true,
+      "steps": 13,
+      "errors": 0,
+      "unrelatedNativeErrors": 0
+    },
+    "portable": {
+      "complete": true,
+      "errors": 0,
+      "unrelatedNativeErrors": 0,
+      "models": {
+        "sword": {
+          "parts": 92
+        },
+        "guitar": {
+          "parts": 25
+        },
+        "draco": {
+          "parts": 143
+        }
+      }
+    },
+    "lifecycle": {
+      "complete": true,
+      "errors": 0,
+      "unrelatedNativeErrors": 0,
+      "equipCycles": 10,
+      "actualRootMotion": {
+        "C": {
+          "height": 0,
+          "distance": 8.203913688659668
+        },
+        "Z": {
+          "height": 3.0517578125e-05,
+          "distance": 9.185760498046875
+        }
+      }
+    }
+  },
+  "limits": [
+    "No second physical computer; prefab import tested directly from bundled XML without the private capture files",
+    "No frame-by-frame native Godhuman ownership comparison; server damage and timings are not claimed"
+  ],
+  "nativeReferences": {
+    "driverAnimationBlendSeconds": 0.1,
+    "darkBladePreviewMastery": 50
+  },
+  "personalCaptureFilesPublished": false,
+  "bundledVisualGeometry": true
+}

@@ -1,4 +1,9 @@
 return function(Preview)
+    local before,after={},{}
+    local actor={render={},renderSource=before,activeTrack={Looped=true,IsPlaying=true}}
+    assert(Preview.sourceChanged(actor,after,true)and not Preview.sourceChanged(actor,after,false),"Apply rebuilds the preview body only after the new avatar is ready")
+    actor.activeTrack.Looped=false
+    assert(not Preview.sourceChanged(actor,after,true),"Changing avatar waits for an active attack instead of cutting its pose")
     local actor={transformed=false,cooldowns={V=9},busyUntil=8}
     assert(not pcall(Preview.transform,actor,function()error("missing rig")end))
     assert(not actor.transformed and actor.cooldowns.V==0 and actor.busyUntil==0,"A failed V must remain retryable without leaving the player transformed")

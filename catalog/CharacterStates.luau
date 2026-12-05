@@ -1,5 +1,6 @@
 local KitsuneSkin = require(script.Parent.KitsuneSkin)
 local CharacterControls = require(script.Parent.CharacterControls)
+local PortableModels = require(script.Parent.PortableModels)
 local States={}
 States.controls={
     {key="T",name="Race Ability",action="BoundActionRaceAbility",order=1,offset=Vector2.new(321,0)},
@@ -36,6 +37,12 @@ end
 local raceAccessories={MinkAccessory="Rabbit",FishmanAccessory="Shark",SkypieaAccessory="Angel",
     GhoulAccessory="Ghoul",CyborgAccessory="Cyborg",DracoAccessory="Draco"}
 function States.isRaceAccessory(item)return raceAccessories[item.Name]~=nil or item.Name=="WingV2"and item:IsA("Model")end
+function States.pruneRace(character,race)
+    for _,item in ipairs(character:GetDescendants())do
+        local owner=raceAccessories[item.Name]or item.Name=="WingV2"and item:IsA("Model")and "Draco"
+        if owner and owner~=race then item:Destroy()end
+    end
+end
 States.dracoColors={{id="Black",name="Vàng · viền đen"},{id="Green",name="Vàng · viền xanh"}}
 function States.startEmbers(root,effect,world)
     local before={}
@@ -157,6 +164,8 @@ function States.new(player)
     end
     readTemplates()
     local function loadSavedDraco()
+        local hasHorns=false
+        for _,entry in ipairs(self.templates.Draco or {})do if entry.copy.Name=="DracoAccessory"then hasHorns=true end end
         for _,entry in ipairs(self.templates.Draco or {})do if entry.copy.Name=="WingV2"then
             local plate=entry.copy:FindFirstChild("Cube.007")
             local surface=plate and plate:FindFirstChildOfClass("SurfaceAppearance")
@@ -164,8 +173,18 @@ function States.new(player)
                 States.colorDraco(entry.copy,cached(storage.Assets.SkinnedRigs.Wings.DracoWings).Black)
                 entry.copy:SetAttribute("RaceWingPalette","Black")
             end
-            return
+            if hasHorns then return end
         end end
+        local bundledOk,bundled=pcall(PortableModels.load,"draco")
+        if bundledOk then
+            for _,copy in ipairs(bundled:GetChildren())do
+                local old=templateCache:FindFirstChild(copy.Name)
+                if old and (typeof(old:GetAttribute("RaceC0"))~="CFrame"or typeof(old:GetAttribute("RaceC1"))~="CFrame")then old:Destroy();old=nil end
+                if not old then copy.Parent=templateCache end
+            end
+            bundled:Destroy();readTemplates()
+            if self.templates.Draco and #self.templates.Draco>=2 then return end
+        else self.savedRaceError=tostring(bundled)end
         local indexFile="blox-catalog-saved-draco-index.json"
         if type(isfile)~="function"or type(readfile)~="function"or type(getcustomasset)~="function"or not isfile(indexFile)then return end
         local objects
@@ -339,14 +358,22 @@ function States.new(player)
         self.wingProjection=nil
         for _,item in ipairs(self.visuals)do item:Destroy()end;table.clear(self.visuals)
         for part,value in pairs(self.hidden)do if part.Parent then part.LocalTransparencyModifier=value end end
-        for model,saved in pairs(self.hiddenModels)do if model.Parent then model:SetAttribute("BloxCatalogVisualHidden",saved.value)end end
+        local data=player:FindFirstChild("Data");local actual=data and data:FindFirstChild("Race")
+        local native=States.race(actual and actual.Value or "Human")
+        for model,saved in pairs(self.hiddenModels)do if model.Parent then
+            local owner=raceAccessories[model.Name]or model.Name=="WingV2"and "Draco"
+            if saved.generated and owner and native and owner~=native.name then model:Destroy()
+            else model:SetAttribute("BloxCatalogVisualHidden",saved.value)end
+        end end
         table.clear(self.hiddenModels)
+        self.raceOriginalItems=nil
         table.clear(self.hidden);self.selected=nil
+        if player.Character and actual and native then States.pruneRace(player.Character,native.name)end
         if not internal and self.stateSlots[6]then self:addState(6)end
     end
     function self:hideRaceItem(item)
         if not States.isRaceAccessory(item)or item:GetAttribute("BloxCatalogOwned")then return end
-        if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden")}end
+        if not self.hiddenModels[item]then self.hiddenModels[item]={value=item:GetAttribute("BloxCatalogVisualHidden"),generated=self.raceOriginalItems and not self.raceOriginalItems[item]}end
         item:SetAttribute("BloxCatalogVisualHidden",true)
         for _,part in ipairs(item:GetDescendants())do if part:IsA("BasePart")then
             if self.hidden[part]==nil then self.hidden[part]=part.LocalTransparencyModifier end
@@ -428,6 +455,8 @@ function States.new(player)
             self.selected=race;if self.stateSlots[6]then self:addState(6)end;return true
         end
         local ok,message=pcall(function()
+        self.raceOriginalItems={}
+        for _,item in ipairs(character:GetDescendants())do if States.isRaceAccessory(item)then self.raceOriginalItems[item]=true end end
         for _,item in ipairs(character:GetDescendants())do
             self:hideRaceItem(item)
         end
@@ -470,7 +499,8 @@ function States.new(player)
         end
         self.selected=race
         if actual and actual.Value~=race.legacy then
-            self.raceProjection={node=actual,original=actual.Value,written=race.legacy};actual.Value=race.legacy
+            -- Preview state must not trigger the game's real race accessory controller.
+            self.raceProjection={node=actual,original=actual.Value,written=actual.Value}
         end
         if self.stateSlots[6]then self:addState(6)end
         end)

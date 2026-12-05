@@ -1,5 +1,6 @@
 local KitsunePreview = require(script.Parent.KitsunePreview)
 local DarkBladePreview = require(script.Parent.DarkBladePreview)
+local PortableModels = require(script.Parent.PortableModels)
 local Preview,Sword=KitsunePreview,DarkBladePreview
 local Combat={}
 function Combat.supports(id)return id==1240 or id==1238 end
@@ -29,6 +30,15 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
     local renderName="BloxCatalogCombat_"..game.HttpService:GenerateGUID(false)
     function driver:animation(name)return name end
     function driver:updateUI()end
+    function driver:push(goal,duration)
+        local root=assert(player.Character and player.Character:FindFirstChild("HumanoidRootPart"))
+        local delta=goal-root.Position
+        local params=RaycastParams.new();params.FilterType=Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances={player.Character,workspace.CurrentCamera,workspace:FindFirstChild("_WorldOrigin")}
+        local hit=workspace:Raycast(root.Position,delta,params)
+        if hit then delta=delta.Unit*math.max(0,hit.Distance-2)end
+        require(storage.Util).BodyMover.new(player.Character):Create("BodyVelocity",{Duration=duration,Velocity=delta/duration})
+    end
     function driver:frame(a,frame)
         if not a.charge and (a.activeTrack and a.activeTrack.Looped or os.clock()>=(a.activeUntil or 0))then a.aimYaw=nil end
         return a.aimYaw and CFrame.new(frame.Position)*a.aimYaw or frame
@@ -75,15 +85,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
         if not source then
             for _,model in ipairs(retained:GetChildren())do if model:GetAttribute("VisualSourceId")=="native1238"then source=model;break end end
         end
-        if not source then
-            require(storage.Modules.Net):RemoteEvent("PrepareWeaponPreviewModel"):FireServer("Skull Guitar")
-            local deadline=os.clock()+5
-            repeat
-                cache=player.PlayerGui:FindFirstChild("PreviewWeaponAssetCache")
-                source=cache and cache:FindFirstChild("Skull Guitar")
-                if not source then task.wait(.05)end
-            until source or os.clock()>deadline
-        end
+        if not source then source=PortableModels.load("guitar");source:SetAttribute("VisualSourceId","native1238");source.Parent=retained end
         assert(source,"Game chưa tải model Skull Guitar")
         archive:save("native1238","Skull Guitar",source)
         return source
@@ -187,8 +189,16 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     end)
                 else
                     self.comboIndex=Sword.combo(self.comboIndex,now-self.lastM1);self.lastM1=now
-                    self:playVisual(driver.definition.Moveset.Basic[self.comboIndex].AnimationId)
+                    local move=driver.definition.Moveset.Basic[self.comboIndex]
+                    local track=self:playVisual(move.AnimationId)
+                    local speed=Sword.attackSpeed(move,player.Character,require(storage.Modules.FruitM1Speed).getWeaponCooldownScale(player.Character,"Melee"))
+                    track:AdjustSpeed(speed)
+                    if track.Length>0 then
+                        local length=track.Length/speed;self.busyUntil=now+length*.8;self.activeUntil=now+length+.15
+                        self.durations.M1=length*.8;self.cooldowns.M1=self.busyUntil
+                    end
                     require(storage.Util).Sound:Play(driver.definition.SwingSound,root)
+                    require(storage.Util.CameraShaker):Shake(require(storage.Util.CameraShaker.Main).Presets.CombatBump)
                 end
             elseif driver.gun then
                 self:playVisual("Guitar"..key.."Charge",true)
@@ -213,7 +223,7 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                             emit("SuperhumanV2.X",{Stage=3,Character=model,CFrame=root.CFrame,Timestamp=require(storage.Util).MasterClock:GetTime(),ClapDelay=.2,HeldScale=math.clamp(os.clock()-started,0.5,1)})
                         else
                             self:playVisual("SuperhumanV2XTap")
-                            local position=Instance.new("Vector3Value",self.tool);self.proxies[position]=true
+                            local position=Instance.new("Vector3Value",self.tool);position.Value=root.Position;self.proxies[position]=true
                             emit("SuperhumanV2.X",{Stage=2,Character=model,CFrame=root.CFrame,Lifetime=.4,Distance=(target-root.Position).Magnitude,PositionObject=position,Timestamp=require(storage.Util).MasterClock:GetTime()})
                             self:deferVisual(.4,function()position.Value=target end)
                             self:deferVisual(2,function()position:Destroy();self.proxies[position]=nil end)
@@ -221,11 +231,11 @@ function Combat.new(player,sourceFor,notify,syncBody,archive)
                     elseif key=="Z"then
                         self:playVisual("SuperhumanV2Z")
                         emit("SuperhumanV2.Z",{Stage=2,Character=model,Root=root,Humanoid=humanoid,Duration=.35,Timestamp=require(storage.Util).MasterClock:GetTime(),Velocity=direction*120})
-                        self:dashVisual(target,.35)
+                        driver:push(target,.35)
                     else
                         self:playVisual("SuperhumanV2C")
                         emit("SuperhumanV2.C",{Stage=2,Char=model,TargetPosition=target,Timestamp=require(storage.Util).MasterClock:GetTime(),TravelTime=.4})
-                        self:dashVisual(target,.4)
+                        driver:push(target,.4)
                     end
                     self:deferVisual(1,function()
                         local index=table.find(self.holds,hold);if index then table.remove(self.holds,index)end

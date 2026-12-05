@@ -3,6 +3,7 @@ return function(Abilities)
     assert(Abilities.unlockedMastery({mastery=17,combat={Lvl={Z=1,X=50,C=100,V=300,F=200}}})==600,"Max mastery is distinct from the last skill threshold")
     assert(Abilities.unlockedMastery({mastery=450,combat={Lvl={Z=1,V=300}}})==600,"Permanent previews use the native maximum")
     assert(not Abilities.unlockedMastery({mastery=1}),"Missing skill data cannot claim a full unlock")
+    assert(Abilities.unlockedMastery({id=1250,mastery=600,combat={Lvl={Z=1,X=50}}})==50,"A stale max-mastery preview cannot force Dark Blade to MAX again")
     assert(not Abilities.supports({category="Swords",idType="Tool"}),"Admin Tools must not be advertised as native movesets")
     local root=Instance.new("Folder",workspace)
     local player=assert(game:GetService("Players").LocalPlayer,"Run the ability equip suite in a client playtest")
@@ -12,7 +13,7 @@ return function(Abilities)
     local shown
     local swordAttached,swordDetached
     state.previewStates={permanent=function(_,name)shown=name end,clearPermanent=function()shown=nil end,
-        swordCombat={attach=function(_,tool,metadata)swordAttached={tool=tool,metadata=metadata}end,detach=function()swordDetached=true end}}
+        swordCombat={attach=function(self,tool,metadata)self.tool=tool;swordAttached={tool=tool,metadata=metadata}end,detach=function(self)self.tool=nil;swordDetached=true end}}
     local original=Instance.new("Tool",backpack);original.Name="Real melee";original.ToolTip="Melee";original.RequiresHandle=false
     local fruit=Instance.new("Tool",backpack);fruit.Name="Real fruit";fruit.ToolTip="Blox Fruit";fruit.RequiresHandle=false
     local calls,closed={},0
@@ -91,7 +92,9 @@ return function(Abilities)
         local sword={id="1250",name="Dark Blade",category="Swords"}
         state.items[sword.id]={item=sword,count=1}
         assert(binding:equip(sword))
-        assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==600 and calls[#calls].slot==3,"Dark Blade attaches only the owned local proxy, with both skills unlocked in slot 3")
+        assert(swordAttached.tool==state.items[sword.id].tool and swordAttached.tool.Level.Value==50 and calls[#calls].slot==3,"Dark Blade unlocks its last native skill threshold in slot 3 without forcing max mastery")
+        local sameSword=state.items[sword.id].tool
+        character.Humanoid:UnequipTools();assert(binding:equip(sword)and state.items[sword.id].tool==sameSword and sameSword.Parent==character,"Re-selecting a stowed preview reuses its Tool instead of rebuilding the pose and hotbar")
         assert(binding:equip(sword,"V3")and state.items[sword.id].tool:GetAttribute("BloxCatalogDarkBladeStage")==3,"V3 survives replacement of the local sword proxy")
         assert(Abilities.previewSkin(state.items[sword.id].tool,1437)==1438,"Owned V3 previews request the native Slayer skin from the game's image resolver")
         local genuine=Instance.new("Tool");genuine:SetAttribute("ItemId",1250);genuine:SetAttribute("BloxCatalogDarkBladeStage",3)

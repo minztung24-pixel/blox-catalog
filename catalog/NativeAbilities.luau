@@ -34,21 +34,19 @@ function NativeAbilities.unlockedMastery(metadata)
     if type(levels)~="table"then return nil end
     local mastery
     for _,value in pairs(levels)do
-        if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or metadata.mastery,value)end
+        if type(value)=="number"and value==value and value>=1 and value<=600 and value%1==0 then mastery=math.max(mastery or 1,value)end
     end
     -- The native skill UI caps mastery at 600, separately from skill thresholds.
-    return mastery and 600
+    return mastery and (metadata.id==1250 and mastery or 600)
 end
 
 local function connect(player)
-    assert(type(getloadedmodules)=="function"and type(hookfunction)=="function"
+    assert(type(hookfunction)=="function"
         and debug and type(debug.getupvalues)=="function"and type(getconnections)=="function",
         "Native ability UI needs cached modules and readable UI connections")
-    local loaded={}
-    for _,node in pairs(getloadedmodules())do loaded[node]=true end
     local storage=game:GetService("ReplicatedStorage")
     local function cached(node)
-        assert(node and loaded[node],"Open Items and equip a real ability once, then Rescan")
+        assert(node,"Native ability UI resource unavailable")
         local result
         local worker=task.spawn(function()result=table.pack(pcall(require,node))end)
         local deadline=os.clock()+3
@@ -325,6 +323,14 @@ function NativeAbilities.new(state,player,connector)
             end
             local slot=slots[item.category]
             hotbarOnly=metadata.hotbarOnly
+            local entry=self.slots[slot]
+            local combat=state.previewStates and (item.id=="1250"and state.previewStates.swordCombat or item.id=="1240"and state.previewStates.meleeCombat or item.id=="1238"and state.previewStates.gunCombat)
+            if entry and entry.id==item.id and entry.tool.Parent and combat and combat.tool==entry.tool
+                and entry.skinId==(skin and skin.id)and (variant==nil or item.id=="1250"and entry.tool:GetAttribute("BloxCatalogDarkBladeStage")== (variant=="V3"and 3 or 1))then
+                humanoid:EquipTool(entry.tool)
+                assert(entry.tool.Parent==character,"Local ability Tool did not re-equip")
+                row.equipped=true;return
+            end
             if self.slots[slot]then self:remove(self.slots[slot].id)end
             if not skin and item.category=="Permanent"then
                 local real=realTool(player,metadata)

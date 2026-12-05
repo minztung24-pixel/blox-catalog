@@ -1,6 +1,10 @@
 local AvatarWearables = require(script.Parent.AvatarWearables)
 local AvatarBody = require(script.Parent.AvatarBody)
 local Preview={}
+function Preview.sourceChanged(actor,source,ready)
+    return ready~=false and actor.render~=nil and not actor.transformed and actor.renderSource~=source
+        and not actor.charge and (not actor.activeTrack or actor.activeTrack.Looped or not actor.activeTrack.IsPlaying)
+end
 function Preview.noContacts(model,collisionGroup)
     local connections={}
     local function watch(part)
@@ -371,12 +375,12 @@ function Preview.new(player,sourceFor,notify,driver)
             entry={animation=animation,track=track};self.tracks[name]=entry
         end
         if self.activeTrack~=entry.track then
-            if self.activeTrack then self.activeTrack:Stop(.08)end
+            if self.activeTrack then self.activeTrack:Stop(driver and .1 or .08)end
             self.activeTrack=entry.track
         end
         entry.track.Looped=looped==true;entry.track.Priority=looped and Enum.AnimationPriority.Movement or Enum.AnimationPriority.Action4
         if not looped then self.idleName=nil end
-        entry.track:Play(.08)
+        entry.track:Play(driver and .1 or .08)
         self.tool:SetAttribute("BloxCatalogCombatAnimation",name)
         return entry.track
     end
@@ -582,6 +586,8 @@ function Preview.new(player,sourceFor,notify,driver)
             end
             self:updateUI(now)
             if not self.render then if driver then driver:update(self,dt)end;return end
+            local body,_,ready=sourceFor()
+            if Preview.sourceChanged(self,body or player.Character,ready)and now>=(self.busyUntil or 0)then makeRender()end
             local character=player.Character;local root=character and character:FindFirstChild("HumanoidRootPart")
             if not current()or not root then self:stopRender();return end
             if self.charge or now<(self.aimTrackUntil or 0)then
